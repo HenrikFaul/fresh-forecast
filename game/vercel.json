@@ -82,5 +82,7 @@
       ],
       "source": "/assets/(.*)"
     }
-  ]
+  ],
+  "buildCommand": "python3 tools/unpack_assets.py",
+  "outputDirectory": "."
 }
