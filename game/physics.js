@@ -43,7 +43,7 @@
    * instead of one shared point, so entering shoppers never stack. */
   function spawnPoint(index) {
     var lane = ((index % 5) + 5) % 5;
-    return { x: 9.62 - (lane % 3) * 0.42, y: 3.92 + lane * 0.27 };
+    return { x: 9.62 - (lane % 2) * 0.34, y: 4.02 + lane * 0.22 };
   }
 
   /* Painter's-algorithm depth keys. A fixture sorts by the centre of its
