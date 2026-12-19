@@ -1,10 +1,10 @@
 /* Fresh Forecast service worker: cache-first for static assets, network-first for APIs. */
-const CACHE = 'fresh-forecast-v8-physics';
+const CACHE = 'fresh-forecast-v9-assets-fix';
 const CORE = ['./', './index.html', './styles.css', './engine.js', './intelligence.js', './catalog-data.js', './catalog-ui.js', './physics.js', './app.js',
   './assets/key-art-store.webp', './assets/boardroom.webp', './assets/favicon.svg',
   './assets/sprites/v13/characters.png', './assets/sprites/v13/products_hd.png', './assets/sprites/v13/props.png', './assets/sprites/v13/fx/starburst_akcio.png', './assets/sprites/v13/decor/garland.png'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(CORE.map(u => c.add(u)))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(

@@ -1057,6 +1057,7 @@
       hudCard('#d97706', '≡', 'Queue', 'hudQueue', '0', 'at ' + G.checkouts + ' checkouts') +
       hudCard('#b4232a', '!', 'Waste risk', 'hudWaste', 'Low', 'near-expiry lines') +
     '</div>' +
+    '<figure class="store-keyart"><img src="assets/key-art-store.webp" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
     '<div class="store-layout">' +
       '<div class="store-stage" id="stage"><canvas id="storeCanvas" aria-label="Isometric live store simulation"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">Day ' + (G.dayIndex + 1) + ' · 08:00</span>' +
@@ -1152,9 +1153,9 @@
       { archetype: 8, role: 'cashier', x: 6.37, y: 6.62 },
       { archetype: 8, role: 'cashier', x: 7.37, y: 6.62 },
       { archetype: 9, role: 'restocker', x: 1.7, y: 1.85 },
-      { archetype: 9, role: 'restocker', x: 7.25, y: 4.35 },
-      { archetype: 10, role: 'manager', x: 5.6, y: 4.32 },
-      { archetype: 11, role: 'warehouse', x: 2.95, y: 6.15 }
+      { archetype: 9, role: 'restocker', x: 9.05, y: 2.12 },
+      { archetype: 10, role: 'manager', x: 3.05, y: 4.32 },
+      { archetype: 11, role: 'warehouse', x: 3.35, y: 6.35 }
     ];
     for (var i = 0; i < 20; i++) {
       var staff = i < staffRoles.length;
@@ -1192,7 +1193,7 @@
           sim.agents[i].state = 'enter';
         }
         sim.agents[i].tx = sim.agents[i].x; sim.agents[i].ty = sim.agents[i].y;
-        sim.agents[i].wait = rng() * 2.4;
+        sim.agents[i].wait = rng() * 2.4 + (sim.agents[i].state === 'enter' ? (ci - 13) * 1.6 : 0);
         sim.agents[i].radius = sim.agents[i].cart ? 0.34 : 0.29;
       }
       if (staff) {
@@ -1531,7 +1532,8 @@
 
     // One fixed isometric camera. tw = tile width; the whole 10x7 floor
     // plus fixture height spans ~5.05*tw vertically, centred in the stage.
-    var tw = Math.min(W / (W < 560 ? 8.0 : 8.6), H / 5.15);
+    var compact = W < 560;
+    var tw = Math.min(W / (compact ? 8.15 : 8.6), H / (compact ? 5.35 : 5.15));
     var ox = W / 2;
     var oy = Math.max(4, (H - tw * 5.05) / 2) + tw * 0.80;
     function iso(x, y, z) {
@@ -1600,6 +1602,7 @@
     // Catalogue packshot as a neat display card (the 512px packshots have
     // a light studio background, so a rounded card reads as packaging).
     function catalogCard(cid, cx, groundY, w) {
+      if (compact) return false;
       var img = CATALOG_IMG[cid];
       if (!meshyReady(img)) return false;
       var h = w; // square packshot
@@ -1808,7 +1811,7 @@
           }
           else if (L.dept === 'meat') counterUnit(ux, L.gy, prod, fillRatio, di * 10 + half, false);
           else counterUnit(ux, L.gy, prod, fillRatio, di * 10 + half, true);
-          if (half === 1) {
+          if (half === 1 && !compact) {
               // single price tag: deepest-discount line, else the lead line
               var best = products[0], bestDisc = -1;
               products.forEach(function (p) {
@@ -1930,7 +1933,7 @@
     drawParticles(ctx, iso, tw, now);
 
     // Small AKCIÓ badge pinned to the promo island's corner.
-    if (meshyReady(FX['fx/starburst_akcio'])) {
+    if (!compact && meshyReady(FX['fx/starburst_akcio'])) {
       var sb = FX['fx/starburst_akcio'];
       var sbW = tw * 0.52 * (1 + 0.04 * Math.sin(now / 500));
       var sbH = sbW * sb.naturalHeight / sb.naturalWidth;
