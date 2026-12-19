@@ -1,0 +1,50 @@
+# Fresh Forecast — CI for the API + MCP provider.
+#
+# NOTE: GitHub only picks this up if repo/ is the repository root
+# (i.e. the .github folder sits at the top of the git repo). If the
+# whole project (game/ + repo/) is one repository, copy this file to
+# the project-root .github/workflows/ and prefix the test paths with
+# repo/ — the tests themselves need no changes either way, and they
+# pass both with the game engine present and with the fallback
+# catalogue (repo/ alone).
+#
+# No dependencies to install: the provider is dependency-free Node.
+
+name: Fresh Forecast API + MCP
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  smoke-tests:
+    name: API + MCP smoke tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Syntax-check serverless handlers
+        run: |
+          for f in api/health.js api/products.js api/forecast.js \
+                   api/simulate.js api/ab-test.js \
+                   api/observability/events.js \
+                   api/_lib/engine.js api/_lib/common.js; do
+            node --check "$f"
+          done
+          node --check mcp/server.mjs
+
+      - name: API smoke tests
+        run: node tests/api-smoke.mjs
+
+      - name: MCP smoke tests
+        run: node tests/mcp-smoke.mjs

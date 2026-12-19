@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Dairy department">
+<title>Dairy department</title>
+<circle cx="48" cy="48" r="43" fill="#F7FAFD" stroke="#DCE6F1" stroke-width="1.5"/>
+<line x1="24" y1="82" x2="72" y2="82" stroke="#DCE6F1" stroke-width="2" stroke-linecap="round"/>
+<g stroke-width="2.6">
+<path d="M29 35 L40 26 L51 35 L51 82 L29 82Z" fill="#FFFFFF" stroke="#16324F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 35 L51 35 L51 46 L29 46Z" fill="#0050AA"/>
+<rect x="34" y="18" width="12" height="8" rx="2" fill="#FFFFFF" stroke="#16324F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M40 56 C44 62 45 65 45 68 C45 71 43 73 40 73 C37 73 35 71 35 68 C35 65 36 62 40 56Z" fill="#7FB3D9"/>
+<path d="M51 73 L76 57 C80 54 84 58 84 62 L84 75 C84 79 81 82 76 82 L58 82 C52 82 47 77 51 73Z" fill="#EAC06E" stroke="#16324F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="67" cy="71" r="4.5" fill="#C98F52"/><circle cx="76" cy="64" r="3" fill="#C98F52"/></g>
+</svg>

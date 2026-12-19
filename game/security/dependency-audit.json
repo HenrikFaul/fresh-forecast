@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-12-19T10:28:30.671Z",
+  "runtimeDependencies": [],
+  "devDependencies": [],
+  "verdict": "zero third-party dependencies — nothing to patch, no transitive supply chain",
+  "platform": "Node >=18 built-ins + browser platform APIs only",
+  "externalServices": [
+    {
+      "name": "Open-Meteo",
+      "auth": "none (keyless)",
+      "dataSent": "coordinates only"
+    },
+    {
+      "name": "Nager.Date",
+      "auth": "none (keyless)",
+      "dataSent": "country code + year"
+    },
+    {
+      "name": "Frankfurter",
+      "auth": "none (keyless)",
+      "dataSent": "currency pair"
+    },
+    {
+      "name": "Open Food Facts",
+      "auth": "none (keyless)",
+      "dataSent": "barcode"
+    }
+  ]
+}

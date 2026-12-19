@@ -1,0 +1,353 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-19T10:28:30.671Z",
+    "tools": [
+      {
+        "vendor": "Fresh Forecast",
+        "name": "security-audit.mjs",
+        "version": "1.0.0"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "name": "fresh-forecast-game",
+      "version": "1.1.0",
+      "description": "Zero-dependency browser game + Vercel serverless API. No third-party runtime components."
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "name": "ASSET_UPGRADE.md",
+      "bom-ref": "file:ASSET_UPGRADE.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e962c45ee63695a20313d0838e1fd69e7c29d3cee20d5d39c0d89080cd7d54aa"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "TECH_STACK.md",
+      "bom-ref": "file:TECH_STACK.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "53c47be189609ae329d0d0a6155e619a87bcfef811af3fa7abc714860f4c673c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "api/ab-test.mjs",
+      "bom-ref": "file:api/ab-test.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8f79071e91477d9f4f85fb28669b17b48592da3bd3b43d45fa0161d2cf4c262a"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "api/data-quality.mjs",
+      "bom-ref": "file:api/data-quality.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "55fd24cc39d134dcf7f7d3705dfed1a3e4979ee0717a2e3d6bceba6934bf65a5"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "api/forecast.mjs",
+      "bom-ref": "file:api/forecast.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3d85d0f9c5f485b4ccc1be3632c99d8a5f750bf13a9b6c1bd3c9af4affe40624"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "api/health.mjs",
+      "bom-ref": "file:api/health.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3de77f822b32fbc3002e983fe8ea56c81365c506290dad9523bf27d1074513fd"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "api/observability.mjs",
+      "bom-ref": "file:api/observability.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d6d88778456aef451d9669492be191a4439288865146d5ff4a058a248e5adf9a"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "api/observability/incident.mjs",
+      "bom-ref": "file:api/observability/incident.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e9318aa628296bb249de1cc6e03a2ea873d7b774f72569214553fb435ced0802"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "api/products.mjs",
+      "bom-ref": "file:api/products.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "346a14e167acdda0e9dae1b9b9570d858ed9964c91d511bc0747af3519d06ca4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "api/security.mjs",
+      "bom-ref": "file:api/security.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7f3a1640928ea094ebdcb54f8e21a15c9ea538c5b096f31ae8eeb8560ae0e8ed"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "api/simulate.mjs",
+      "bom-ref": "file:api/simulate.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "043728c6ca4077d6c817764c3175c59ddc1827ae58a4844865850a35cfdffecc"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "app.js",
+      "bom-ref": "file:app.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6c118fc97903f53dae5e354216332fd6064cf52a45bb1931e27495c4d8bbf226"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "engine.js",
+      "bom-ref": "file:engine.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "aa6b0d19a5dcff86f442342f3b67799f494c23ceda6eed9187766234f140a31b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "external-apis/clients.mjs",
+      "bom-ref": "file:external-apis/clients.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "10c917a9098fe158d5ecbb90c49b1a70386dac0c49fead8b1ccc5bbac7834ca8"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "index.html",
+      "bom-ref": "file:index.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "848efc1a02ab78ea30c9e56a6ca9b349f111d6c8faa826eaeb5f6fd7f240a9ab"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/core.mjs",
+      "bom-ref": "file:lib/core.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3152d4cb49c6864b86abefe0e5fef43242fa5ea9bf75684b68bb3f774a403477"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/handlers.mjs",
+      "bom-ref": "file:lib/handlers.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "de6f088ba81de16e2f0ee70289ae476e1ac9537b153e4a4b6fb61c3e63f2e57b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/observability.mjs",
+      "bom-ref": "file:lib/observability.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "70075044c7ba9b662e9a8f2dd3b3da727cdba9aff120b937883e67fde5641a08"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/security.mjs",
+      "bom-ref": "file:lib/security.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1e3ea0e2376b24674d73017ca811b0fa9706852876674df3055291b1a84fa798"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "manifest.webmanifest",
+      "bom-ref": "file:manifest.webmanifest",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "33a7a742e025968b7871f25583b01e1970cf1cb6c656be23f2f463eae2092f3f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "meshy-prompts.json",
+      "bom-ref": "file:meshy-prompts.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e715fb25d053050a3fcef9e5ed612609d29cbbb699ed24461c22ca282b363740"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "observability-ui.mjs",
+      "bom-ref": "file:observability-ui.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6c524d6b7f03ec027f1025712b7c1bcf1406d7b374db061bd7dc6bc3296b134f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "openapi.yaml",
+      "bom-ref": "file:openapi.yaml",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2d7c053fe1ec375ff8ea21fde75e5a1a5f734b6f366ad271d88669ecf8e5ab3c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "styles.css",
+      "bom-ref": "file:styles.css",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5e69f47b7926273013590bf94d205e20f39a790a0c930b92438a2b43dfd7703b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "sw.js",
+      "bom-ref": "file:sw.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4c2d6e4e88fcf88742d3a98b0060753a5b99a8a62f86a40b3158904217d8faa7"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "tests/engine.test.mjs",
+      "bom-ref": "file:tests/engine.test.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c5b253aabdc9ad2eb41d4433164a617f01aab82f8bea468c39fc4af6b7848111"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "tests/qa.mjs",
+      "bom-ref": "file:tests/qa.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "80cadaf8db516ab9ec2deffb92dd7e1d373102aef92cd24f4157b00558464ba4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "tests/security.test.mjs",
+      "bom-ref": "file:tests/security.test.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8006135b2a258d1eb8fc592851ae9d93bf412423cf3e1072c69b3eb10165a231"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "tools/security-audit.mjs",
+      "bom-ref": "file:tools/security-audit.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "27b683f07672d6cfb2581c745f03b2e43e7ab4121f2e3b5066ce8d08853b902f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "vercel.json",
+      "bom-ref": "file:vercel.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c8d9c51704c8b8cd065ad27db1295d19ab675ef8d56950bb2f4cc7e07bd7c670"
+        }
+      ]
+    }
+  ]
+}

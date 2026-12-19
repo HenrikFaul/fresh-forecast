@@ -1,0 +1,14 @@
+# Fresh Forecast notebook-equivalent — dependencies
+# Required: the script runs end-to-end with only these two.
+numpy>=1.24
+pandas>=2.0
+
+# Optional: if installed, scikit-learn is used for the regression /
+# classification models; otherwise the script falls back to NumPy
+# implementations and prints that it did so.
+scikit-learn>=1.3
+
+# Optional (not required): scipy is NOT needed — the A/B test's normal
+# CDF is computed with math.erf. Listed only for users who want it for
+# their own extensions.
+# scipy>=1.10

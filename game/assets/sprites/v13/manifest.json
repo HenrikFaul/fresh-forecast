@@ -1,0 +1,923 @@
+{
+ "version": "1.3.0",
+ "anchor_note": "anchor x/y are fractions of width/height; draw at (cx - anchor.x*w, groundY - anchor.y*h)",
+ "sprites": [
+  {
+   "file": "characters.png",
+   "width": 2280,
+   "height": 1920,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 829528,
+   "category": "atlas-enhanced",
+   "usage": "drop-in replacement, identical cell layout",
+   "source": "characters.png"
+  },
+  {
+   "file": "products.png",
+   "width": 1152,
+   "height": 128,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 66431,
+   "category": "atlas-enhanced",
+   "usage": "drop-in replacement, identical cell layout",
+   "source": "products.png"
+  },
+  {
+   "file": "props.png",
+   "width": 1408,
+   "height": 160,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 84618,
+   "category": "atlas-enhanced",
+   "usage": "drop-in replacement, identical cell layout",
+   "source": "props.png"
+  },
+  {
+   "file": "meshy/char_elderly_woman_135.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 11270,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_elderly_woman_135.webp"
+  },
+  {
+   "file": "meshy/char_elderly_woman_225.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 10286,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_elderly_woman_225.webp"
+  },
+  {
+   "file": "meshy/char_elderly_woman_315.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 13542,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_elderly_woman_315.webp"
+  },
+  {
+   "file": "meshy/char_elderly_woman_45.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 12840,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_elderly_woman_45.webp"
+  },
+  {
+   "file": "meshy/char_elderly_woman_walk.webp",
+   "width": 1920,
+   "height": 1280,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 180102,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_elderly_woman_walk.webp"
+  },
+  {
+   "file": "meshy/char_middle_aged_man_135.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 13622,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_middle_aged_man_135.webp"
+  },
+  {
+   "file": "meshy/char_middle_aged_man_225.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 12286,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_middle_aged_man_225.webp"
+  },
+  {
+   "file": "meshy/char_middle_aged_man_315.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 15254,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_middle_aged_man_315.webp"
+  },
+  {
+   "file": "meshy/char_middle_aged_man_45.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 15524,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_middle_aged_man_45.webp"
+  },
+  {
+   "file": "meshy/char_middle_aged_man_walk.webp",
+   "width": 1920,
+   "height": 1280,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 201644,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_middle_aged_man_walk.webp"
+  },
+  {
+   "file": "meshy/char_store_worker_135.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 10680,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_store_worker_135.webp"
+  },
+  {
+   "file": "meshy/char_store_worker_225.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 9994,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_store_worker_225.webp"
+  },
+  {
+   "file": "meshy/char_store_worker_315.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 12166,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_store_worker_315.webp"
+  },
+  {
+   "file": "meshy/char_store_worker_45.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 12614,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_store_worker_45.webp"
+  },
+  {
+   "file": "meshy/char_store_worker_walk.webp",
+   "width": 1920,
+   "height": 1280,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 179454,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_store_worker_walk.webp"
+  },
+  {
+   "file": "meshy/char_young_man_backpack_135.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 13020,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_young_man_backpack_135.webp"
+  },
+  {
+   "file": "meshy/char_young_man_backpack_225.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 12334,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_young_man_backpack_225.webp"
+  },
+  {
+   "file": "meshy/char_young_man_backpack_315.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 15020,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_young_man_backpack_315.webp"
+  },
+  {
+   "file": "meshy/char_young_man_backpack_45.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 15610,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_young_man_backpack_45.webp"
+  },
+  {
+   "file": "meshy/char_young_man_backpack_walk.webp",
+   "width": 1920,
+   "height": 1280,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 203606,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_young_man_backpack_walk.webp"
+  },
+  {
+   "file": "meshy/char_young_woman_135.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 14878,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_young_woman_135.webp"
+  },
+  {
+   "file": "meshy/char_young_woman_225.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 14470,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_young_woman_225.webp"
+  },
+  {
+   "file": "meshy/char_young_woman_315.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 15916,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_young_woman_315.webp"
+  },
+  {
+   "file": "meshy/char_young_woman_45.webp",
+   "width": 360,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 16778,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_young_woman_45.webp"
+  },
+  {
+   "file": "meshy/char_young_woman_walk.webp",
+   "width": 1920,
+   "height": 1280,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.985
+   },
+   "bytes": 216914,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/char_young_woman_walk.webp"
+  },
+  {
+   "file": "meshy/prop_bakery_shelf_45.webp",
+   "width": 560,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 77588,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/prop_bakery_shelf_45.webp"
+  },
+  {
+   "file": "meshy/prop_checkout_counter_45.webp",
+   "width": 560,
+   "height": 440,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 22218,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/prop_checkout_counter_45.webp"
+  },
+  {
+   "file": "meshy/prop_delivery_truck_135.webp",
+   "width": 720,
+   "height": 440,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 26442,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/prop_delivery_truck_135.webp"
+  },
+  {
+   "file": "meshy/prop_delivery_truck_45.webp",
+   "width": 720,
+   "height": 440,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 24102,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/prop_delivery_truck_45.webp"
+  },
+  {
+   "file": "meshy/prop_fridge_45.webp",
+   "width": 560,
+   "height": 480,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 35306,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/prop_fridge_45.webp"
+  },
+  {
+   "file": "meshy/prop_pallet_jack_135.webp",
+   "width": 480,
+   "height": 360,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 24924,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/prop_pallet_jack_135.webp"
+  },
+  {
+   "file": "meshy/prop_pallet_jack_45.webp",
+   "width": 480,
+   "height": 360,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 24054,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/prop_pallet_jack_45.webp"
+  },
+  {
+   "file": "meshy/prop_shopping_basket_135.webp",
+   "width": 400,
+   "height": 360,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 32874,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/prop_shopping_basket_135.webp"
+  },
+  {
+   "file": "meshy/prop_shopping_basket_45.webp",
+   "width": 400,
+   "height": 360,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 32610,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/prop_shopping_basket_45.webp"
+  },
+  {
+   "file": "meshy/prop_shopping_cart_135.webp",
+   "width": 480,
+   "height": 400,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 56522,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/prop_shopping_cart_135.webp"
+  },
+  {
+   "file": "meshy/prop_shopping_cart_45.webp",
+   "width": 480,
+   "height": 400,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 56722,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/prop_shopping_cart_45.webp"
+  },
+  {
+   "file": "meshy/prop_vegetable_crate_45.webp",
+   "width": 480,
+   "height": 400,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 63268,
+   "category": "meshy-enhanced",
+   "usage": "drop-in replacement, same frame/azimuth layout",
+   "source": "meshy/prop_vegetable_crate_45.webp"
+  },
+  {
+   "file": "fx/shadow_blob.png",
+   "width": 256,
+   "height": 128,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "bytes": 16964,
+   "category": "fx",
+   "usage": "under agents/props; scale x/y freely"
+  },
+  {
+   "file": "fx/sparkle.png",
+   "width": 128,
+   "height": 128,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "bytes": 16981,
+   "category": "fx",
+   "usage": "pick/promo sparkle; pulse scale+alpha"
+  },
+  {
+   "file": "fx/sparkle_gold.png",
+   "width": 128,
+   "height": 128,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "bytes": 17770,
+   "category": "fx",
+   "usage": "pick/promo sparkle; pulse scale+alpha"
+  },
+  {
+   "file": "fx/steam_puff.png",
+   "width": 256,
+   "height": 192,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.85
+   },
+   "bytes": 12670,
+   "category": "fx",
+   "usage": "bakery steam; rise+fade loop, anchor at base"
+  },
+  {
+   "file": "fx/cold_mist.png",
+   "width": 256,
+   "height": 192,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.85
+   },
+   "bytes": 29834,
+   "category": "fx",
+   "usage": "fridge/freezer cold vapour spilling down"
+  },
+  {
+   "file": "fx/dust_mote.png",
+   "width": 256,
+   "height": 192,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.85
+   },
+   "bytes": 15159,
+   "category": "fx",
+   "usage": "ambient dust in light shafts; slow drift"
+  },
+  {
+   "file": "fx/starburst_akcio.png",
+   "width": 256,
+   "height": 256,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "bytes": 45097,
+   "category": "fx",
+   "usage": "promo burst; rotate slowly"
+  },
+  {
+   "file": "fx/coupon_icon.png",
+   "width": 256,
+   "height": 160,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "bytes": 23983,
+   "category": "fx",
+   "usage": "loyalty coupon HUD/pickup"
+  },
+  {
+   "file": "fx/phone_marker.png",
+   "width": 160,
+   "height": 192,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 17939,
+   "category": "fx",
+   "usage": "above phone-checking customer; anchor at pin tip"
+  },
+  {
+   "file": "fx/alert_bubble.png",
+   "width": 128,
+   "height": 160,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 7792,
+   "category": "fx",
+   "usage": "low-stock / incident marker"
+  },
+  {
+   "file": "decor/garland.png",
+   "width": 512,
+   "height": 160,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.0
+   },
+   "bytes": 47260,
+   "category": "decor",
+   "usage": "seasonal bunting; tile horizontally, anchor top-centre"
+  },
+  {
+   "file": "decor/snowflake.png",
+   "width": 192,
+   "height": 192,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "bytes": 34084,
+   "category": "decor",
+   "usage": "winter decor / falling snow; rotate slowly"
+  },
+  {
+   "file": "decor/spring_flower.png",
+   "width": 192,
+   "height": 224,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 22138,
+   "category": "decor",
+   "usage": "spring decor; anchor at stem base"
+  },
+  {
+   "file": "props/price_tag_yellow.png",
+   "width": 256,
+   "height": 160,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.0
+   },
+   "bytes": 17511,
+   "category": "prop",
+   "usage": "shelf-edge tag template; redraw price text in renderer if dynamic"
+  },
+  {
+   "file": "props/price_tag_red.png",
+   "width": 256,
+   "height": 160,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.0
+   },
+   "bytes": 19012,
+   "category": "prop",
+   "usage": "shelf-edge tag template; redraw price text in renderer if dynamic"
+  },
+  {
+   "file": "props/pallet_empty.png",
+   "width": 384,
+   "height": 300,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.92
+   },
+   "bytes": 16339,
+   "category": "prop",
+   "usage": "warehouse pallet; anchor near ground contact"
+  },
+  {
+   "file": "props/pallet_boxes_wrap.png",
+   "width": 384,
+   "height": 300,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.92
+   },
+   "bytes": 25533,
+   "category": "prop",
+   "usage": "warehouse pallet; anchor near ground contact"
+  },
+  {
+   "file": "props/box_closed.png",
+   "width": 288,
+   "height": 256,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9
+   },
+   "bytes": 16605,
+   "category": "prop",
+   "usage": "delivery/restock box; anchor near ground contact"
+  },
+  {
+   "file": "props/box_open_produce.png",
+   "width": 288,
+   "height": 256,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9
+   },
+   "bytes": 23378,
+   "category": "prop",
+   "usage": "delivery/restock box; anchor near ground contact"
+  },
+  {
+   "file": "props/crate_blue_produce.png",
+   "width": 320,
+   "height": 240,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9
+   },
+   "bytes": 26524,
+   "category": "prop",
+   "usage": "produce crate variant"
+  },
+  {
+   "file": "products/banana.png",
+   "width": 192,
+   "height": 256,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 33366,
+   "category": "product-hd",
+   "usage": "single pack, cell 0 of products_hd atlas"
+  },
+  {
+   "file": "products/tomato.png",
+   "width": 192,
+   "height": 256,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 23563,
+   "category": "product-hd",
+   "usage": "single pack, cell 1 of products_hd atlas"
+  },
+  {
+   "file": "products/croissant.png",
+   "width": 192,
+   "height": 256,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 27233,
+   "category": "product-hd",
+   "usage": "single pack, cell 2 of products_hd atlas"
+  },
+  {
+   "file": "products/bread.png",
+   "width": 192,
+   "height": 256,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 16853,
+   "category": "product-hd",
+   "usage": "single pack, cell 3 of products_hd atlas"
+  },
+  {
+   "file": "products/milk.png",
+   "width": 192,
+   "height": 256,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 13194,
+   "category": "product-hd",
+   "usage": "single pack, cell 4 of products_hd atlas"
+  },
+  {
+   "file": "products/yogurt.png",
+   "width": 192,
+   "height": 256,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 21946,
+   "category": "product-hd",
+   "usage": "single pack, cell 5 of products_hd atlas"
+  },
+  {
+   "file": "products/chicken.png",
+   "width": 192,
+   "height": 256,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 17980,
+   "category": "product-hd",
+   "usage": "single pack, cell 6 of products_hd atlas"
+  },
+  {
+   "file": "products/ham.png",
+   "width": 192,
+   "height": 256,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 20415,
+   "category": "product-hd",
+   "usage": "single pack, cell 7 of products_hd atlas"
+  },
+  {
+   "file": "products/icecream.png",
+   "width": 192,
+   "height": 256,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 18419,
+   "category": "product-hd",
+   "usage": "single pack, cell 8 of products_hd atlas"
+  },
+  {
+   "file": "products/pizza.png",
+   "width": 192,
+   "height": 256,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 24678,
+   "category": "product-hd",
+   "usage": "single pack, cell 9 of products_hd atlas"
+  },
+  {
+   "file": "products/water.png",
+   "width": 192,
+   "height": 256,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 10742,
+   "category": "product-hd",
+   "usage": "single pack, cell 10 of products_hd atlas"
+  },
+  {
+   "file": "products/cola.png",
+   "width": 192,
+   "height": 256,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 11889,
+   "category": "product-hd",
+   "usage": "single pack, cell 11 of products_hd atlas"
+  },
+  {
+   "file": "products_hd.png",
+   "width": 2304,
+   "height": 256,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   },
+   "bytes": 236803,
+   "category": "product-hd-atlas",
+   "usage": "12 cells 192x256, order banana,tomato,croissant,bread,milk,yogurt,chicken,ham,icecream,pizza,water,cola; renderer: frame 192x256",
+   "source": "products.png"
+  }
+ ]
+}

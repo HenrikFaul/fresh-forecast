@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Fresh Forecast — A Retail Data &amp; AI Simulation</title>
+<meta name="description" content="A playable FMCG Data & AI portfolio simulation: demand forecasting, a flagship Security & Trust Center with timed incident response, an AI decision copilot with tool traces, prescriptive optimization, A/B testing, data quality, MLOps drift governance and executive dashboards.">
+<meta property="og:title" content="Fresh Forecast — Retail Data & AI Simulation">
+<meta property="og:description" content="Three days. One store. Every decision is data.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0050aa">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#app">Skip to content</a>
+<header class="topbar">
+  <button class="brand" id="brandBtn" aria-label="Fresh Forecast home">
+    <span class="brand-tag" aria-hidden="true">FF</span>
+    <span class="brand-text">FRESH<strong>FORECAST</strong></span>
+  </button>
+  <nav class="topnav" aria-label="Main">
+    <button data-nav="landing">Play</button>
+    <button data-nav="how">How it works</button>
+    <button data-nav="dataroom">Data Room</button>
+    <button data-nav="catalog">🛒 Catalogue · 255</button>
+    <button data-nav="mlops">MLOps</button>
+    <button data-nav="intelligence">🧠 Intelligence</button>
+    <button data-nav="security">🛡 Security</button>
+    <button id="navCopilot">✦ AI Copilot</button>
+    <button data-nav="ops">API &amp; Observability</button>
+    <button data-nav="help">Help / Guide</button>
+    <span class="nav-badge" title="Unofficial portfolio concept">Portfolio demo</span>
+  </nav>
+</header>
+
+<main id="app" tabindex="-1"></main>
+
+<footer class="footer">
+  <p><strong>Fresh Forecast</strong> is an unofficial portfolio concept created for a Data &amp; AI Specialist application. It is not affiliated with or endorsed by Lidl. All products are generic; all data is synthetic and generated in your browser.</p>
+  <p class="footer-hu">Nem hivatalos portfóliókoncepció · Szintetikus adatok · Minden számítás a böngésződben fut</p>
+</footer>
+
+<noscript><div class="noscript">Fresh Forecast needs JavaScript: the forecasting models and store simulation run locally in your browser.</div></noscript>
+<script src="engine.js"></script>
+<script src="intelligence.js"></script>
+<script src="catalog-data.js"></script>
+<script src="catalog-ui.js"></script>
+<script src="physics.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 150" width="260" height="150" role="img" aria-label="Delivery truck">
+<title>Delivery truck</title>
+
+<line x1="14" y1="130" x2="246" y2="130" stroke="#DCE6F1" stroke-width="3" stroke-linecap="round"/>
+<path d="M20 32 C20 26 24 22 30 22 L148 22 C154 22 158 26 158 32 L158 102 L20 102Z" fill="#FFFFFF" stroke="#16324F" stroke-width="2.6"/>
+<line x1="20" y1="84" x2="158" y2="84" stroke="#0050AA" stroke-width="3"/>
+<line x1="20" y1="90" x2="158" y2="90" stroke="#FCE300" stroke-width="3"/>
+<path d="M42 62 C42 46 54 36 68 38 C66 52 56 62 42 62Z" fill="none" stroke="#5E8C5A" stroke-width="2.6"/>
+<path d="M46 58 C54 51 61 45 66 40" fill="none" stroke="#5E8C5A" stroke-width="2"/>
+<g fill="#0050AA"><rect x="90" y="52" width="8" height="14" rx="1.5"/><rect x="103" y="44" width="8" height="22" rx="1.5"/><rect x="116" y="36" width="8" height="30" rx="1.5" fill="#16324F"/></g>
+<path d="M158 54 L194 54 C202 54 208 58 214 66 L230 84 C236 91 238 96 238 102 L158 102Z" fill="#EAF1F8" stroke="#16324F" stroke-width="2.6"/>
+<path d="M168 62 L192 62 C198 62 202 65 207 71 L216 80 L168 80Z" fill="#C9DFF0" stroke="#16324F" stroke-width="2.2"/>
+<rect x="226" y="92" width="12" height="6" rx="2" fill="#FCE300" stroke="#16324F" stroke-width="1.8"/>
+<circle cx="58" cy="112" r="16" fill="#FFFFFF" stroke="#16324F" stroke-width="3"/><circle cx="58" cy="112" r="6" fill="#16324F"/>
+<circle cx="196" cy="112" r="16" fill="#FFFFFF" stroke="#16324F" stroke-width="3"/><circle cx="196" cy="112" r="6" fill="#16324F"/>
+</svg>

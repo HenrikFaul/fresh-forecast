@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Ice cream">
+<title>Ice cream</title>
+<circle cx="48" cy="48" r="43" fill="#F7FAFD" stroke="#DCE6F1" stroke-width="1.5"/>
+<line x1="24" y1="82" x2="72" y2="82" stroke="#DCE6F1" stroke-width="2" stroke-linecap="round"/>
+<g stroke-width="2.6">
+<path d="M35 52 L61 52 L50 84 C49 87 47 87 46 84Z" fill="#C99A63" stroke="#16324F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M39 60 L55 72 M57 60 L43 74" stroke="#A67C4A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="39" cy="43" r="12" fill="#D9A0B4" stroke="#16324F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="57" cy="43" r="12" fill="#F0E6D8" stroke="#16324F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="48" cy="31" r="13" fill="#9FC6DC" stroke="#16324F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="48" cy="15" r="5" fill="#B94A3F" stroke="#16324F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 11 q2-5 7-6" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#4E7A4E" stroke-width="2"/></g>
+</svg>

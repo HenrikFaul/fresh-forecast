@@ -1,0 +1,576 @@
+{
+ "characters.png": {
+  "before": {
+   "laplacian_var": 3286.2,
+   "fringe_pct": 18.01,
+   "opaque_pct": 25.1
+  },
+  "after": {
+   "laplacian_var": 6967.2,
+   "fringe_pct": 14.48,
+   "opaque_pct": 24.4
+  },
+  "bytes_before": 764507,
+  "bytes_after": 829528
+ },
+ "products.png": {
+  "before": {
+   "laplacian_var": 4562.9,
+   "fringe_pct": 27.02,
+   "opaque_pct": 39.1
+  },
+  "after": {
+   "laplacian_var": 8695.0,
+   "fringe_pct": 21.21,
+   "opaque_pct": 38.1
+  },
+  "bytes_before": 71827,
+  "bytes_after": 66431
+ },
+ "props.png": {
+  "before": {
+   "laplacian_var": 1606.4,
+   "fringe_pct": 26.33,
+   "opaque_pct": 36.8
+  },
+  "after": {
+   "laplacian_var": 3146.3,
+   "fringe_pct": 22.6,
+   "opaque_pct": 35.8
+  },
+  "bytes_before": 81894,
+  "bytes_after": 84618
+ },
+ "meshy/char_elderly_woman_135.webp": {
+  "before": {
+   "laplacian_var": 808.8,
+   "fringe_pct": 2.5,
+   "opaque_pct": 24.4
+  },
+  "after": {
+   "laplacian_var": 3371.5,
+   "fringe_pct": 2.5,
+   "opaque_pct": 24.4
+  },
+  "bytes_before": 9066,
+  "bytes_after": 11270
+ },
+ "meshy/char_elderly_woman_225.webp": {
+  "before": {
+   "laplacian_var": 738.7,
+   "fringe_pct": 2.5,
+   "opaque_pct": 24.4
+  },
+  "after": {
+   "laplacian_var": 3061.7,
+   "fringe_pct": 2.5,
+   "opaque_pct": 24.4
+  },
+  "bytes_before": 8056,
+  "bytes_after": 10286
+ },
+ "meshy/char_elderly_woman_315.webp": {
+  "before": {
+   "laplacian_var": 1043.4,
+   "fringe_pct": 2.55,
+   "opaque_pct": 25.5
+  },
+  "after": {
+   "laplacian_var": 3876.1,
+   "fringe_pct": 2.55,
+   "opaque_pct": 25.5
+  },
+  "bytes_before": 10622,
+  "bytes_after": 13542
+ },
+ "meshy/char_elderly_woman_45.webp": {
+  "before": {
+   "laplacian_var": 1156.4,
+   "fringe_pct": 2.5,
+   "opaque_pct": 25.4
+  },
+  "after": {
+   "laplacian_var": 3969.8,
+   "fringe_pct": 2.5,
+   "opaque_pct": 25.4
+  },
+  "bytes_before": 10222,
+  "bytes_after": 12840
+ },
+ "meshy/char_elderly_woman_walk.webp": {
+  "before": {
+   "laplacian_var": 1482.9,
+   "fringe_pct": 4.01,
+   "opaque_pct": 19.7
+  },
+  "after": {
+   "laplacian_var": 5335.6,
+   "fringe_pct": 4.01,
+   "opaque_pct": 19.7
+  },
+  "bytes_before": 142210,
+  "bytes_after": 180102
+ },
+ "meshy/char_middle_aged_man_135.webp": {
+  "before": {
+   "laplacian_var": 1015.6,
+   "fringe_pct": 3.47,
+   "opaque_pct": 21.5
+  },
+  "after": {
+   "laplacian_var": 4812.2,
+   "fringe_pct": 3.47,
+   "opaque_pct": 21.5
+  },
+  "bytes_before": 10600,
+  "bytes_after": 13622
+ },
+ "meshy/char_middle_aged_man_225.webp": {
+  "before": {
+   "laplacian_var": 1040.7,
+   "fringe_pct": 3.45,
+   "opaque_pct": 21.5
+  },
+  "after": {
+   "laplacian_var": 4730.6,
+   "fringe_pct": 3.45,
+   "opaque_pct": 21.5
+  },
+  "bytes_before": 9606,
+  "bytes_after": 12286
+ },
+ "meshy/char_middle_aged_man_315.webp": {
+  "before": {
+   "laplacian_var": 1462.2,
+   "fringe_pct": 3.51,
+   "opaque_pct": 22.2
+  },
+  "after": {
+   "laplacian_var": 6369.2,
+   "fringe_pct": 3.51,
+   "opaque_pct": 22.2
+  },
+  "bytes_before": 12448,
+  "bytes_after": 15254
+ },
+ "meshy/char_middle_aged_man_45.webp": {
+  "before": {
+   "laplacian_var": 1721.0,
+   "fringe_pct": 3.45,
+   "opaque_pct": 22.2
+  },
+  "after": {
+   "laplacian_var": 6456.1,
+   "fringe_pct": 3.45,
+   "opaque_pct": 22.2
+  },
+  "bytes_before": 12434,
+  "bytes_after": 15524
+ },
+ "meshy/char_middle_aged_man_walk.webp": {
+  "before": {
+   "laplacian_var": 2027.5,
+   "fringe_pct": 5.19,
+   "opaque_pct": 16.8
+  },
+  "after": {
+   "laplacian_var": 8479.7,
+   "fringe_pct": 5.19,
+   "opaque_pct": 16.8
+  },
+  "bytes_before": 161440,
+  "bytes_after": 201644
+ },
+ "meshy/char_store_worker_135.webp": {
+  "before": {
+   "laplacian_var": 658.1,
+   "fringe_pct": 3.51,
+   "opaque_pct": 20.3
+  },
+  "after": {
+   "laplacian_var": 3247.6,
+   "fringe_pct": 3.51,
+   "opaque_pct": 20.3
+  },
+  "bytes_before": 8494,
+  "bytes_after": 10680
+ },
+ "meshy/char_store_worker_225.webp": {
+  "before": {
+   "laplacian_var": 604.4,
+   "fringe_pct": 3.6,
+   "opaque_pct": 20.3
+  },
+  "after": {
+   "laplacian_var": 2727.4,
+   "fringe_pct": 3.6,
+   "opaque_pct": 20.3
+  },
+  "bytes_before": 8026,
+  "bytes_after": 9994
+ },
+ "meshy/char_store_worker_315.webp": {
+  "before": {
+   "laplacian_var": 774.0,
+   "fringe_pct": 3.59,
+   "opaque_pct": 21.1
+  },
+  "after": {
+   "laplacian_var": 3440.5,
+   "fringe_pct": 3.59,
+   "opaque_pct": 21.1
+  },
+  "bytes_before": 9942,
+  "bytes_after": 12166
+ },
+ "meshy/char_store_worker_45.webp": {
+  "before": {
+   "laplacian_var": 924.8,
+   "fringe_pct": 3.63,
+   "opaque_pct": 21.1
+  },
+  "after": {
+   "laplacian_var": 3393.8,
+   "fringe_pct": 3.63,
+   "opaque_pct": 21.1
+  },
+  "bytes_before": 10290,
+  "bytes_after": 12614
+ },
+ "meshy/char_store_worker_walk.webp": {
+  "before": {
+   "laplacian_var": 1392.7,
+   "fringe_pct": 5.26,
+   "opaque_pct": 16.2
+  },
+  "after": {
+   "laplacian_var": 5687.1,
+   "fringe_pct": 5.26,
+   "opaque_pct": 16.2
+  },
+  "bytes_before": 146372,
+  "bytes_after": 179454
+ },
+ "meshy/char_young_man_backpack_135.webp": {
+  "before": {
+   "laplacian_var": 1023.2,
+   "fringe_pct": 2.98,
+   "opaque_pct": 22.6
+  },
+  "after": {
+   "laplacian_var": 3564.6,
+   "fringe_pct": 2.98,
+   "opaque_pct": 22.6
+  },
+  "bytes_before": 10402,
+  "bytes_after": 13020
+ },
+ "meshy/char_young_man_backpack_225.webp": {
+  "before": {
+   "laplacian_var": 946.7,
+   "fringe_pct": 3.01,
+   "opaque_pct": 22.5
+  },
+  "after": {
+   "laplacian_var": 3498.4,
+   "fringe_pct": 3.01,
+   "opaque_pct": 22.5
+  },
+  "bytes_before": 9940,
+  "bytes_after": 12334
+ },
+ "meshy/char_young_man_backpack_315.webp": {
+  "before": {
+   "laplacian_var": 1155.7,
+   "fringe_pct": 3.27,
+   "opaque_pct": 23.0
+  },
+  "after": {
+   "laplacian_var": 4330.5,
+   "fringe_pct": 3.27,
+   "opaque_pct": 23.0
+  },
+  "bytes_before": 12180,
+  "bytes_after": 15020
+ },
+ "meshy/char_young_man_backpack_45.webp": {
+  "before": {
+   "laplacian_var": 1614.8,
+   "fringe_pct": 3.21,
+   "opaque_pct": 22.9
+  },
+  "after": {
+   "laplacian_var": 5138.6,
+   "fringe_pct": 3.21,
+   "opaque_pct": 22.9
+  },
+  "bytes_before": 12750,
+  "bytes_after": 15610
+ },
+ "meshy/char_young_man_backpack_walk.webp": {
+  "before": {
+   "laplacian_var": 1877.9,
+   "fringe_pct": 4.77,
+   "opaque_pct": 17.9
+  },
+  "after": {
+   "laplacian_var": 6447.3,
+   "fringe_pct": 4.77,
+   "opaque_pct": 17.9
+  },
+  "bytes_before": 166394,
+  "bytes_after": 203606
+ },
+ "meshy/char_young_woman_135.webp": {
+  "before": {
+   "laplacian_var": 1463.3,
+   "fringe_pct": 4.08,
+   "opaque_pct": 19.0
+  },
+  "after": {
+   "laplacian_var": 6690.1,
+   "fringe_pct": 4.08,
+   "opaque_pct": 19.0
+  },
+  "bytes_before": 12118,
+  "bytes_after": 14878
+ },
+ "meshy/char_young_woman_225.webp": {
+  "before": {
+   "laplacian_var": 1227.2,
+   "fringe_pct": 4.06,
+   "opaque_pct": 19.1
+  },
+  "after": {
+   "laplacian_var": 5645.0,
+   "fringe_pct": 4.06,
+   "opaque_pct": 19.1
+  },
+  "bytes_before": 11772,
+  "bytes_after": 14470
+ },
+ "meshy/char_young_woman_315.webp": {
+  "before": {
+   "laplacian_var": 1586.0,
+   "fringe_pct": 4.09,
+   "opaque_pct": 19.6
+  },
+  "after": {
+   "laplacian_var": 7071.2,
+   "fringe_pct": 4.09,
+   "opaque_pct": 19.6
+  },
+  "bytes_before": 12884,
+  "bytes_after": 15916
+ },
+ "meshy/char_young_woman_45.webp": {
+  "before": {
+   "laplacian_var": 1887.4,
+   "fringe_pct": 4.1,
+   "opaque_pct": 20.0
+  },
+  "after": {
+   "laplacian_var": 7109.3,
+   "fringe_pct": 4.1,
+   "opaque_pct": 20.0
+  },
+  "bytes_before": 13574,
+  "bytes_after": 16778
+ },
+ "meshy/char_young_woman_walk.webp": {
+  "before": {
+   "laplacian_var": 2201.7,
+   "fringe_pct": 5.97,
+   "opaque_pct": 15.1
+  },
+  "after": {
+   "laplacian_var": 9338.6,
+   "fringe_pct": 5.97,
+   "opaque_pct": 15.1
+  },
+  "bytes_before": 178722,
+  "bytes_after": 216914
+ },
+ "meshy/prop_bakery_shelf_45.webp": {
+  "before": {
+   "laplacian_var": 1899.0,
+   "fringe_pct": 0.56,
+   "opaque_pct": 71.0
+  },
+  "after": {
+   "laplacian_var": 6619.0,
+   "fringe_pct": 0.56,
+   "opaque_pct": 71.0
+  },
+  "bytes_before": 61246,
+  "bytes_after": 77588
+ },
+ "meshy/prop_checkout_counter_45.webp": {
+  "before": {
+   "laplacian_var": 1142.7,
+   "fringe_pct": 1.11,
+   "opaque_pct": 43.2
+  },
+  "after": {
+   "laplacian_var": 4049.8,
+   "fringe_pct": 1.11,
+   "opaque_pct": 43.2
+  },
+  "bytes_before": 17024,
+  "bytes_after": 22218
+ },
+ "meshy/prop_delivery_truck_135.webp": {
+  "before": {
+   "laplacian_var": 568.8,
+   "fringe_pct": 0.94,
+   "opaque_pct": 58.5
+  },
+  "after": {
+   "laplacian_var": 1965.2,
+   "fringe_pct": 0.94,
+   "opaque_pct": 58.5
+  },
+  "bytes_before": 20046,
+  "bytes_after": 26442
+ },
+ "meshy/prop_delivery_truck_45.webp": {
+  "before": {
+   "laplacian_var": 748.6,
+   "fringe_pct": 0.9,
+   "opaque_pct": 58.4
+  },
+  "after": {
+   "laplacian_var": 2446.8,
+   "fringe_pct": 0.9,
+   "opaque_pct": 58.4
+  },
+  "bytes_before": 18836,
+  "bytes_after": 24102
+ },
+ "meshy/prop_fridge_45.webp": {
+  "before": {
+   "laplacian_var": 1620.9,
+   "fringe_pct": 0.56,
+   "opaque_pct": 52.2
+  },
+  "after": {
+   "laplacian_var": 5377.9,
+   "fringe_pct": 0.56,
+   "opaque_pct": 52.2
+  },
+  "bytes_before": 27634,
+  "bytes_after": 35306
+ },
+ "meshy/prop_pallet_jack_135.webp": {
+  "before": {
+   "laplacian_var": 757.6,
+   "fringe_pct": 1.58,
+   "opaque_pct": 58.4
+  },
+  "after": {
+   "laplacian_var": 2789.5,
+   "fringe_pct": 1.58,
+   "opaque_pct": 58.4
+  },
+  "bytes_before": 19706,
+  "bytes_after": 24924
+ },
+ "meshy/prop_pallet_jack_45.webp": {
+  "before": {
+   "laplacian_var": 813.6,
+   "fringe_pct": 1.46,
+   "opaque_pct": 58.4
+  },
+  "after": {
+   "laplacian_var": 2817.3,
+   "fringe_pct": 1.46,
+   "opaque_pct": 58.4
+  },
+  "bytes_before": 19040,
+  "bytes_after": 24054
+ },
+ "meshy/prop_shopping_basket_135.webp": {
+  "before": {
+   "laplacian_var": 659.2,
+   "fringe_pct": 3.79,
+   "opaque_pct": 57.3
+  },
+  "after": {
+   "laplacian_var": 3023.9,
+   "fringe_pct": 3.79,
+   "opaque_pct": 57.3
+  },
+  "bytes_before": 26424,
+  "bytes_after": 32874
+ },
+ "meshy/prop_shopping_basket_45.webp": {
+  "before": {
+   "laplacian_var": 772.8,
+   "fringe_pct": 4.07,
+   "opaque_pct": 56.8
+  },
+  "after": {
+   "laplacian_var": 3190.9,
+   "fringe_pct": 4.07,
+   "opaque_pct": 56.8
+  },
+  "bytes_before": 25954,
+  "bytes_after": 32610
+ },
+ "meshy/prop_shopping_cart_135.webp": {
+  "before": {
+   "laplacian_var": 5375.9,
+   "fringe_pct": 23.25,
+   "opaque_pct": 31.8
+  },
+  "after": {
+   "laplacian_var": 27152.4,
+   "fringe_pct": 23.25,
+   "opaque_pct": 31.8
+  },
+  "bytes_before": 46446,
+  "bytes_after": 56522
+ },
+ "meshy/prop_shopping_cart_45.webp": {
+  "before": {
+   "laplacian_var": 6227.8,
+   "fringe_pct": 23.46,
+   "opaque_pct": 31.8
+  },
+  "after": {
+   "laplacian_var": 25522.3,
+   "fringe_pct": 23.46,
+   "opaque_pct": 31.8
+  },
+  "bytes_before": 46752,
+  "bytes_after": 56722
+ },
+ "meshy/prop_vegetable_crate_45.webp": {
+  "before": {
+   "laplacian_var": 1692.5,
+   "fringe_pct": 0.68,
+   "opaque_pct": 76.5
+  },
+  "after": {
+   "laplacian_var": 6456.3,
+   "fringe_pct": 0.68,
+   "opaque_pct": 76.5
+  },
+  "bytes_before": 51444,
+  "bytes_after": 63268
+ },
+ "products_hd.png": {
+  "before": {
+   "laplacian_var": 4562.9,
+   "fringe_pct": 27.02,
+   "opaque_pct": 39.1
+  },
+  "after": {
+   "laplacian_var": 3220.2,
+   "fringe_pct": 25.93,
+   "opaque_pct": 39.7
+  },
+  "bytes_before": 71827,
+  "bytes_after": 236803
+ }
+}

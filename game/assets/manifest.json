@@ -1,0 +1,476 @@
+{
+  "name": "Fresh Forecast asset pack",
+  "version": "3.0.0",
+  "description": "Original vector assets for an unofficial portfolio retail Data and AI simulation demo. Premium enterprise style. Generic products only; no real brand packaging or logos; no external references or hotlinks. hero-store.svg is a fallback illustration; landing key art is handled separately.",
+  "engineProducts": [
+    "banana",
+    "tomato",
+    "croissant",
+    "bread",
+    "milk",
+    "yogurt",
+    "chicken",
+    "ham",
+    "icecream",
+    "pizza",
+    "water",
+    "cola"
+  ],
+  "departments": [
+    "produce",
+    "bakery",
+    "dairy",
+    "meat",
+    "frozen",
+    "drinks"
+  ],
+  "statesNote": "Base artwork is the default state. Additional listed states are applied in-game via CSS transforms and overlays (price tag, alert indicator, dimming for out-of-stock, subtle bobbing for walk).",
+  "styleGuide": {
+    "artDirection": "Premium enterprise SaaS aesthetic: deep navy, white surfaces, restrained retail blue, minimal yellow accent, thin editorial line work, architectural isometric store, natural human proportions. No coins, XP, levels, badges, mascots or playful oversized forms.",
+    "colors": {
+      "deepNavy": "#003B7A",
+      "navyLine": "#16324F",
+      "retailBlue": "#0050AA",
+      "signalYellow": "#FCE300",
+      "ink": "#10233F",
+      "mutedText": "#5B6B82",
+      "line": "#DCE6F1",
+      "background": "#F7FAFD"
+    },
+    "departmentColors": {
+      "produce": "#5E8C5A",
+      "bakery": "#B98A45",
+      "dairy": "#0050AA",
+      "meat": "#B94A3F",
+      "frozen": "#5E93B8",
+      "drinks": "#16324F"
+    },
+    "rules": [
+      "Yellow is a minimal accent only: price-tag stripe, sign rule, forecast marker",
+      "Red is muted and used only inside product artwork and promotion context",
+      "Thin navy line work (2.6px on 96px icons), muted flat fills, white surfaces",
+      "Generic products only; no real brand packaging or logos",
+      "State is signalled by label or indicator, never by colour alone"
+    ],
+    "typography": "Editorial grotesque display type with wide letter-spacing for labels; clean sans for UI; tabular numbers for KPIs."
+  },
+  "assets": [
+    {
+      "id": "hero-store",
+      "file": "hero-store.svg",
+      "category": "hero",
+      "viewBox": "0 0 960 640",
+      "states": [
+        "default"
+      ],
+      "required": false,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "product_banana",
+      "file": "product-banana.svg",
+      "category": "product",
+      "viewBox": "0 0 96 96",
+      "states": [
+        "default",
+        "promo",
+        "near-expiry",
+        "out-of-stock"
+      ],
+      "required": true,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "product_bread",
+      "file": "product-bread.svg",
+      "category": "product",
+      "viewBox": "0 0 96 96",
+      "states": [
+        "default",
+        "promo",
+        "near-expiry",
+        "out-of-stock"
+      ],
+      "required": true,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "product_chicken",
+      "file": "product-chicken.svg",
+      "category": "product",
+      "viewBox": "0 0 96 96",
+      "states": [
+        "default",
+        "promo",
+        "near-expiry",
+        "out-of-stock"
+      ],
+      "required": true,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "product_cola",
+      "file": "product-cola.svg",
+      "category": "product",
+      "viewBox": "0 0 96 96",
+      "states": [
+        "default",
+        "promo",
+        "near-expiry",
+        "out-of-stock"
+      ],
+      "required": true,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "product_croissant",
+      "file": "product-croissant.svg",
+      "category": "product",
+      "viewBox": "0 0 96 96",
+      "states": [
+        "default",
+        "promo",
+        "near-expiry",
+        "out-of-stock"
+      ],
+      "required": true,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "product_ham",
+      "file": "product-ham.svg",
+      "category": "product",
+      "viewBox": "0 0 96 96",
+      "states": [
+        "default",
+        "promo",
+        "near-expiry",
+        "out-of-stock"
+      ],
+      "required": true,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "product_icecream",
+      "file": "product-icecream.svg",
+      "category": "product",
+      "viewBox": "0 0 96 96",
+      "states": [
+        "default",
+        "promo",
+        "near-expiry",
+        "out-of-stock"
+      ],
+      "required": true,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "product_milk",
+      "file": "product-milk.svg",
+      "category": "product",
+      "viewBox": "0 0 96 96",
+      "states": [
+        "default",
+        "promo",
+        "near-expiry",
+        "out-of-stock"
+      ],
+      "required": true,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "product_pizza",
+      "file": "product-pizza.svg",
+      "category": "product",
+      "viewBox": "0 0 96 96",
+      "states": [
+        "default",
+        "promo",
+        "near-expiry",
+        "out-of-stock"
+      ],
+      "required": true,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "product_tomato",
+      "file": "product-tomato.svg",
+      "category": "product",
+      "viewBox": "0 0 96 96",
+      "states": [
+        "default",
+        "promo",
+        "near-expiry",
+        "out-of-stock"
+      ],
+      "required": true,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "product_water",
+      "file": "product-water.svg",
+      "category": "product",
+      "viewBox": "0 0 96 96",
+      "states": [
+        "default",
+        "promo",
+        "near-expiry",
+        "out-of-stock"
+      ],
+      "required": true,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "product_yogurt",
+      "file": "product-yogurt.svg",
+      "category": "product",
+      "viewBox": "0 0 96 96",
+      "states": [
+        "default",
+        "promo",
+        "near-expiry",
+        "out-of-stock"
+      ],
+      "required": true,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "dept_bakery",
+      "file": "dept-bakery.svg",
+      "category": "department",
+      "viewBox": "0 0 96 96",
+      "states": [
+        "default",
+        "selected",
+        "alert"
+      ],
+      "required": true,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "dept_dairy",
+      "file": "dept-dairy.svg",
+      "category": "department",
+      "viewBox": "0 0 96 96",
+      "states": [
+        "default",
+        "selected",
+        "alert"
+      ],
+      "required": true,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "dept_drinks",
+      "file": "dept-drinks.svg",
+      "category": "department",
+      "viewBox": "0 0 96 96",
+      "states": [
+        "default",
+        "selected",
+        "alert"
+      ],
+      "required": true,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "dept_frozen",
+      "file": "dept-frozen.svg",
+      "category": "department",
+      "viewBox": "0 0 96 96",
+      "states": [
+        "default",
+        "selected",
+        "alert"
+      ],
+      "required": true,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "dept_meat",
+      "file": "dept-meat.svg",
+      "category": "department",
+      "viewBox": "0 0 96 96",
+      "states": [
+        "default",
+        "selected",
+        "alert"
+      ],
+      "required": true,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "dept_produce",
+      "file": "dept-produce.svg",
+      "category": "department",
+      "viewBox": "0 0 96 96",
+      "states": [
+        "default",
+        "selected",
+        "alert"
+      ],
+      "required": true,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "customer_a",
+      "file": "customer-a.svg",
+      "category": "character",
+      "viewBox": "0 0 120 240",
+      "states": [
+        "idle",
+        "walk",
+        "interact"
+      ],
+      "required": false,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "customer_b",
+      "file": "customer-b.svg",
+      "category": "character",
+      "viewBox": "0 0 120 240",
+      "states": [
+        "idle",
+        "walk",
+        "interact"
+      ],
+      "required": false,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "customer_c",
+      "file": "customer-c.svg",
+      "category": "character",
+      "viewBox": "0 0 120 240",
+      "states": [
+        "idle",
+        "walk",
+        "interact"
+      ],
+      "required": false,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "staff",
+      "file": "staff.svg",
+      "category": "character",
+      "viewBox": "0 0 120 240",
+      "states": [
+        "idle",
+        "walk",
+        "interact"
+      ],
+      "required": false,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "truck",
+      "file": "truck.svg",
+      "category": "vehicle",
+      "viewBox": "0 0 260 150",
+      "states": [
+        "idle",
+        "arriving",
+        "loading"
+      ],
+      "required": false,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "favicon",
+      "file": "favicon.svg",
+      "category": "ui",
+      "viewBox": "0 0 64 64",
+      "states": [
+        "default"
+      ],
+      "required": false,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "price-tag",
+      "file": "price-tag.svg",
+      "category": "ui",
+      "viewBox": "0 0 96 96",
+      "states": [
+        "default",
+        "promo"
+      ],
+      "required": false,
+      "license": "Original vector artwork created for this portfolio demo"
+    },
+    {
+      "id": "key-art-store",
+      "file": "key-art-store.webp",
+      "category": "key-art",
+      "viewBox": null,
+      "states": [
+        "default"
+      ],
+      "required": true,
+      "license": "AI-generated concept art created for this portfolio demo; unofficial, no Lidl logo"
+    },
+    {
+      "id": "boardroom",
+      "file": "boardroom.webp",
+      "category": "illustration",
+      "viewBox": null,
+      "states": [
+        "default"
+      ],
+      "required": true,
+      "license": "AI-generated concept art created for this portfolio demo; unofficial, no Lidl logo"
+    }
+  ],
+  "assetUpgrade": {
+    "date": "2026-12-19",
+    "summary": "Detailed sprite pass: 12 animated characters (8 customers + 4 staff, 4 directions, 4-frame walk, idle/pick/pay), 12 product packs, 8 props, detailed fixtures, plus Meshy GLB assets rendered to isometric sprites.",
+    "atlases": [
+      {
+        "file": "assets/sprites/characters.png",
+        "frame": "120x160",
+        "grid": "19 cols (4 dirs x 4 walk + idle/pick/pay) x 12 archetypes",
+        "source": "Original procedural artwork, assets/generate_assets.py (Pillow, 3x supersampling)",
+        "license": "Original work for this portfolio demo"
+      },
+      {
+        "file": "assets/sprites/products.png",
+        "frame": "96x128",
+        "grid": "12 SKUs",
+        "source": "Original procedural artwork, assets/generate_assets.py",
+        "license": "Original work; generic packaging, no real brands"
+      },
+      {
+        "file": "assets/sprites/props.png",
+        "frame": "176x160",
+        "grid": "cart, basket, crate, pallet-jack, forklift, plant, pallet-boxes, promo-sign",
+        "source": "Original procedural artwork, assets/generate_assets.py",
+        "license": "Original work"
+      }
+    ],
+    "meshy": {
+      "source": "Meshy text-to-3D GLB models generated 2026-12-19, rendered offline to isometric transparent PNG sprites (three.js, orthographic 26.565deg elevation, azimuths 45/135/225/315) in assets/sprites/meshy/",
+      "provenance": "Prompts, task IDs and credit costs: assets-src/meshy/state.json (outside game bundle); plan: ASSET_UPGRADE.md",
+      "license": "Meshy-generated assets used under the account holder's Meshy plan terms at generation time; unofficial portfolio demo, no real brands/logos in prompts",
+      "characters": [
+        "char_young_woman",
+        "char_middle_aged_man",
+        "char_elderly_woman",
+        "char_young_man_backpack",
+        "char_store_worker"
+      ],
+      "props": [
+        "prop_shopping_cart",
+        "prop_shopping_basket",
+        "prop_pallet_jack",
+        "prop_fridge",
+        "prop_bakery_shelf",
+        "prop_vegetable_crate",
+        "prop_checkout_counter",
+        "prop_delivery_truck"
+      ],
+      "fallback": "If a Meshy sprite is missing, the game falls back to the procedural atlas automatically."
+    }
+  }
+}

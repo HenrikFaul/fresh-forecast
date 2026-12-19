@@ -1,0 +1,1011 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "Fresh Forecast — Lidl-hangulatú izometrikus áruházszimulátor (nem hivatalos portfóliódemó)",
+  "purpose": "Meshy 3D asset-előkészítés: promptok, prioritás, GLB-specifikáció, rig/animáció és izometrikus sprite-render terv. API-kulcsot ez a fájl nem tartalmaz és nem is kér.",
+  "apiKeyPolicy": "A Meshy API-kulcsot László később, biztonságos felületen adja meg. Kulcsot soha ne írj ebbe a fájlba, a repóba, promptba vagy logba; környezeti változóból / secure vaultból olvasd, és a .gitignore fedje le.",
+  "styleGuide": {
+    "look": "Játékos, jól olvasható, stilizált félig realisztikus supermarket-dioráma; nem fotorealizmus, nem chibi.",
+    "palette": {
+      "deepNavy": "#003B7A",
+      "retailBlue": "#0050AA",
+      "signalYellow": "#FCE300",
+      "ink": "#10233F",
+      "background": "#F7FAFD"
+    },
+    "rules": [
+      "Nincs Lidl-logó, márkanév vagy védett csomagolás; minden termék és egyenruha generikus.",
+      "Sárga csak kis akcentus (csík, ártábla), nem domináns felület.",
+      "Nincs olvasható szöveg a modellen: feliratot, árat, kijelzőtartalmat a játék rajzol 2D-ben.",
+      "Sziluett kis méretben (kb. 60–110 px magas karakter) is felismerhető legyen."
+    ]
+  },
+  "globalNegativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object",
+  "targetFormat": {
+    "format": "GLB (binary glTF 2.0)",
+    "upAxis": "+Y",
+    "facing": "+Z",
+    "units": "metres",
+    "materials": "PBR metallic-roughness, baseColor texture kötelező, normal/roughness opcionális",
+    "compression": "Draco vagy meshopt csak akkor, ha a renderelő pipeline támogatja; sprite-renderhez tömörítetlen GLB az archív master"
+  },
+  "renderSpec": {
+    "projection": "orthographic, 2:1 dimetric — illeszkedik a meglévő canvas iso() vetítéséhez: screenX = ox + (x-y)*tw/2, screenY = oy + (x+y)*tw/4 - z*tw/2",
+    "cameraElevationDeg": 26.565,
+    "cameraAzimuthDegPerDirection": {
+      "SE (+x grid)": 45,
+      "SW (+y grid)": 135,
+      "NW (-x grid)": 225,
+      "NE (-y grid)": 315
+    },
+    "azimuthNote": "A pontos előjelet a pilot karakteren kell egyszer kalibrálni a canvas mozgásirányához; utána minden asset ugyanazt a konvenciót használja.",
+    "directions": 4,
+    "background": "transparent (RGBA PNG master), nincs talaj, nincs beégetett árnyék — árnyékot a játék rajzol ellipszisként",
+    "lighting": "fix hárompontos stúdióvilág minden asseten és irányban azonos; irányváltáskor a fény a kamerához képest marad, nem a modellhez képest",
+    "anchor": "talppont (feet/footprint centre) a cella alsó középpontjától fix pixeltávolságra; az anchor koordinátát az atlasz-metadatába kell írni",
+    "supersampling": "2x render, majd Lanczos kicsinyítés a cellaméretre; master PNG-k megőrzendők",
+    "atlas": {
+      "format": "WebP (fallback PNG)",
+      "maxSheetPx": [
+        2048,
+        2048
+      ],
+      "paddingPx": 2,
+      "metadata": "JSON: frame rect + anchor + direction + animation + frameIndex",
+      "budgetNote": "Karakterenként külön sheet vagy 2 karakter/sheet; a teljes készlet célja < 8 MB WebP összesen."
+    }
+  },
+  "animationSpec": {
+    "idle": {
+      "frames": 4,
+      "loop": true,
+      "use": "várakozás sorban / polc előtt (agent wait > 0)"
+    },
+    "walk": {
+      "frames": 8,
+      "loop": true,
+      "use": "mozgás a célpont felé; sebességhez igazított frame-ütem, lábcsúszás ellen"
+    },
+    "pick": {
+      "frames": 6,
+      "loop": false,
+      "use": "termék levétele polcról / láda emelése; utolsó frame tartható"
+    },
+    "pay": {
+      "frames": 6,
+      "loop": false,
+      "use": "vásárló: fizetés/kártyaérintés; pénztáros: szkennelés és átadás"
+    },
+    "directionPolicy": "walk + idle mind a 4 irányban; pick + pay elsődlegesen a 2 kamera felé néző irányban (SE, SW), a hátulsó 2 irány csak ha a pilot után marad keret — hátulnézetben a mozdulat amúgy is alig látszik.",
+    "rigReuse": "Minden karakter ugyanazt a humanoid riget és animációs könyvtárat használja; új karakter = új mesh + retarget, nem új animációgenerálás."
+  },
+  "priorityTiers": [
+    {
+      "tier": "P0-pilot",
+      "assets": [
+        "customer_01",
+        "shopping_cart"
+      ],
+      "goal": "Teljes pipeline bizonyítása (generálás → rig → animáció → GLB → sprite → canvas) minimális kredittel, mielőtt a többit elindítanánk."
+    },
+    {
+      "tier": "P1-core",
+      "assets": [
+        "staff_cashier",
+        "checkout_counter",
+        "customer_02",
+        "staff_restocker",
+        "produce_crate",
+        "bakery_stand",
+        "refrigerated_counter"
+      ],
+      "goal": "A fő játékhurok vizuális magja: vásárló, dolgozó, kocsi, kassza, három kiemelt osztály-berendezés."
+    },
+    {
+      "tier": "P2-variety",
+      "assets": [
+        "delivery_truck",
+        "forklift",
+        "customer_03",
+        "staff_bakery",
+        "customer_04",
+        "staff_manager",
+        "customer_05"
+      ],
+      "goal": "Raktári jelenet és karakterváltozatosság."
+    },
+    {
+      "tier": "P3-variety",
+      "assets": [
+        "customer_06",
+        "customer_07",
+        "customer_08"
+      ],
+      "goal": "További vásárlók, elsősorban átfestéssel/újratextúrázással, nem új generálással."
+    }
+  ],
+  "notWorthGenerating": [
+    {
+      "asset": "kis termékek (banán, tej, croissant stb.)",
+      "reason": "Meglévő SVG ikonok jobbak kis méretben; 3D-ben olvashatatlanok és drágák."
+    },
+    {
+      "asset": "ártábla, polccímke, kijelzőfelirat",
+      "reason": "Szöveget a játék rajzol 2D-ben; AI-szöveg hibás lenne."
+    },
+    {
+      "asset": "padló, fal, polcsor alapteste, akciósziget",
+      "reason": "Canvas box() rajzolással skálázható és állapotfüggő (készletfogyás); sprite-tal merev lenne."
+    },
+    {
+      "asset": "növény, láda-rakat, kartondoboz",
+      "reason": "Egyszerű 2D/canvas forma elég; a produce_crate újrahasználható."
+    }
+  ],
+  "costModel": {
+    "principle": "Kulcs és aktuális árlista nélkül nem állítunk konkrét kreditárat. Generálás előtt a Meshy felületén ellenőrizendő az akkori egységár, és az alábbi képletbe helyettesítendő.",
+    "variables": {
+      "preview": "text-to-3D preview generálás egységára",
+      "refine": "refine/textúrázás egységára",
+      "remesh": "remesh/decimate egységára, ha külön fizetős",
+      "rig": "auto-rig egységára karakterenként",
+      "anim": "animációgenerálás egységára klipenként",
+      "retryFactor": "1.3–1.5 (elrontott generálások pótlása)"
+    },
+    "formula": "total = retryFactor * [ Σ_assets(preview + refine) + Σ_characters(rig) + Σ_newClips(anim) ]",
+    "savings": [
+      "Preview először minden assetre, refine csak a kiválasztott változatra.",
+      "Egy rig + egy animációs könyvtár minden karakterre (retarget), nem karakterenként új animáció.",
+      "customer_06–08 és a staff-variánsok átfestéssel készülnek, ha a pilot minősége ezt megengedi.",
+      "Prop-variánsok (üres/teli láda, kassza nyitva/zárva) textúra- vagy 2D overlay-váltással, nem új generálással.",
+      "Pick/pay csak 2 irányban renderelendő (renderidő és atlaszméret, nem kredit, de ugyanaz a fegyelem)."
+    ],
+    "scenarios": [
+      {
+        "name": "Pilot",
+        "generations": "2 preview + legfeljebb 2 refine + 1 rig + 4 animációs klip",
+        "decision": "Csak akkor lépünk tovább, ha a sprite a canvasban a meglévő rajzolt figuránál egyértelműen jobban néz ki."
+      },
+      {
+        "name": "Core (P0+P1)",
+        "generations": "9 asset preview+refine, 4 rig, animáció csak az első karakteren",
+        "decision": "Ez adja a játék vizuális magját; a többi már változatosság."
+      },
+      {
+        "name": "Full (P0–P3)",
+        "generations": "19 asset, de ebből legalább 3–5 átfestés; rig minden karakteren, animáció továbbra is közös könyvtárból",
+        "decision": "Csak a core kész és tesztelt állapota után."
+      }
+    ],
+    "worksheet": "Generáláskor minden assethez rögzítendő: dátum, modellverzió, preview/refine/rig/anim tényleges kreditköltség, task ID, kiválasztott változat. Ebből a második kör már pontosan becsülhető."
+  },
+  "provenanceAndLicence": {
+    "recordPerAsset": [
+      "asset id",
+      "prompt + negative prompt (ebből a fájlból)",
+      "generálás dátuma",
+      "Meshy modellverzió és task ID",
+      "előfizetési szint a generáláskor",
+      "tényleges kreditköltség",
+      "GLB fájlnév és hash",
+      "utómunka (remesh, textúrajavítás) leírása"
+    ],
+    "rules": [
+      "A Meshy aktuális felhasználási feltételeit a generálás napján ellenőrizni és a lényegét (kereskedelmi használat, tulajdonjog) a provenance-bejegyzésbe másolni; ez a dokumentum nem helyettesíti azt.",
+      "Nincs Lidl-logó, márkanév, védett csomagolás vagy valós személy hasonmása egyetlen asseten sem.",
+      "A játék felületén és a repóban maradjon a 'nem hivatalos portfóliódemó' jelölés, és a creditsben szerepeljen: egyes 3D assetek Meshy AI-val készültek, sprite-ként renderelve.",
+      "A master GLB-k és a promptok együtt archiválandók (assets/meshy/ + provenance.json), hogy minden sprite eredete visszakereshető legyen."
+    ]
+  },
+  "integrationSteps": [
+    "1. Kulcs átvétele biztonságos felületen; környezeti változóba, soha nem fájlba/repóba/logba.",
+    "2. Pilot: customer_01 + shopping_cart preview generálása a fenti promptokkal; a legjobb változat refine-ja.",
+    "3. Remesh a cél-polycountra, textúra ellenőrzése (nincs szöveg/logó), GLB export, eredet rögzítése.",
+    "4. Auto-rig a karakteren; idle/walk/pick/pay klip beszerzése vagy generálása; retarget-próba a második karakteren.",
+    "5. Blender (vagy azzal egyenértékű) render-script: ortografikus kamera, 26.565° eleváció, 4 azimut, átlátszó háttér, fix világítás, 2x supersampling.",
+    "6. Frame-ek csomagolása atlaszba (WebP + JSON metadat anchorral); master PNG-k és GLB-k archiválása.",
+    "7. Canvas-integráció: sprite-loader előtöltéssel; ha az atlasz hiányzik vagy hibás, marad a meglévő drawPerson/box rajzolás fallbackként.",
+    "8. Agent-állapotgép bekötése: mozgás → walk + irány a sebességvektorból; wait → idle; polcnál → pick; sor/kassza → pay. A mélységi rendezés (x+y) és a talppont-anchor változatlan.",
+    "9. Berendezés-sprite-ok a meglévő layout-koordinátákra (DEPT_LAYOUT, kasszasor, raktár); a készletfogyást és nyitva/zárva állapotot továbbra is 2D overlay jelzi.",
+    "10. Teljesítmény- és vizuális QA: 42 agenttel, mobil és desktop screenshot, atlaszméret-ellenőrzés, service worker cache-verzió emelése.",
+    "11. Csak ezután a P1, majd P2/P3 kör, minden kör után provenance- és költségnapló-frissítéssel."
+  ],
+  "assets": [
+    {
+      "id": "customer_01",
+      "nameHu": "Vásárló 01 – fiatal nő, piros kabát",
+      "category": "customer",
+      "priority": 1,
+      "tier": "P0-pilot",
+      "strategy": "generate-first",
+      "promptEn": "Full-body stylized 3D game character, a cheerful woman in her early 30s with a dark brown ponytail, red winter jacket, white top, blue jeans and white sneakers, small crossbody bag worn close to the torso, natural human proportions with slightly enlarged head and hands for readability at small sprite size, standing in a clean T-pose, arms straight out to the sides, legs straight, feet slightly apart, neutral friendly expression, empty hands, no held props, stylized semi-realistic game asset, chunky readable silhouette, clean smooth PBR surfaces, bright supermarket lighting baked into the albedo only lightly, saturated but harmonious colours, retail blue and deep navy with a small signal-yellow accent, generic unbranded design, no text, no logo, single isolated object, full object in frame, neutral studio presentation",
+      "negativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object, sitting, crouching, action pose, crossed arms, arms down touching torso, holding shopping bag, holding phone, skirt covering legs, long coat covering legs, high heels",
+      "targetFormat": "GLB",
+      "dimensionsMeters": [
+        0.55,
+        0.35,
+        1.75
+      ],
+      "polycountTriangles": [
+        8000,
+        15000
+      ],
+      "textureResolutionPx": 1024,
+      "rigging": "humanoid auto-rig required (T-pose source)",
+      "animations": [
+        "idle",
+        "walk",
+        "pick",
+        "pay"
+      ],
+      "origin": "feet centre, ground plane y=0",
+      "facing": "+Z (glTF convention)",
+      "variants": "palette/clothing retexture variants preferred over new generations",
+      "sprite": {
+        "directions": 4,
+        "cellPx": [
+          192,
+          256
+        ],
+        "framesPerDirection": {
+          "idle": 4,
+          "walk": 8,
+          "pick": 6,
+          "pay": 6
+        }
+      },
+      "notesHu": "Alap testmodell: ezen validáljuk a riget, az animációt és a sprite-renderelést, mielőtt bármi másra kreditet költenénk."
+    },
+    {
+      "id": "staff_cashier",
+      "nameHu": "Dolgozó 01 – pénztáros",
+      "category": "staff",
+      "priority": 2,
+      "tier": "P1-core",
+      "strategy": "generate",
+      "promptEn": "Full-body stylized 3D game character, a supermarket cashier woman in her 30s with brown hair in a neat bun, generic navy-blue polo shirt with a small yellow chest stripe and no logo, dark trousers and black flat shoes, blank name badge with no text, natural human proportions with slightly enlarged head and hands for readability at small sprite size, standing in a clean T-pose, arms straight out to the sides, legs straight, feet slightly apart, neutral friendly expression, empty hands, no held props, stylized semi-realistic game asset, chunky readable silhouette, clean smooth PBR surfaces, bright supermarket lighting baked into the albedo only lightly, saturated but harmonious colours, retail blue and deep navy with a small signal-yellow accent, generic unbranded design, no text, no logo, single isolated object, full object in frame, neutral studio presentation",
+      "negativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object, sitting, crouching, action pose, crossed arms, arms down touching torso, holding shopping bag, holding phone, skirt covering legs, long coat covering legs, high heels",
+      "targetFormat": "GLB",
+      "dimensionsMeters": [
+        0.55,
+        0.35,
+        1.75
+      ],
+      "polycountTriangles": [
+        8000,
+        15000
+      ],
+      "textureResolutionPx": 1024,
+      "rigging": "humanoid auto-rig required (T-pose source)",
+      "animations": [
+        "idle",
+        "walk",
+        "pick",
+        "pay"
+      ],
+      "origin": "feet centre, ground plane y=0",
+      "facing": "+Z (glTF convention)",
+      "variants": "palette/clothing retexture variants preferred over new generations",
+      "sprite": {
+        "directions": 4,
+        "cellPx": [
+          192,
+          256
+        ],
+        "framesPerDirection": {
+          "idle": 4,
+          "walk": 8,
+          "pick": 6,
+          "pay": 6
+        }
+      },
+      "notesHu": "A pay/scan animáció gazdája; a kasszával együtt mozog a képernyőn, ezért korai prioritás."
+    },
+    {
+      "id": "shopping_cart",
+      "nameHu": "Bevásárlókocsi",
+      "category": "prop",
+      "priority": 3,
+      "tier": "P1-core",
+      "strategy": "generate",
+      "promptEn": "Stylized 3D game prop, a European supermarket shopping cart with a shiny galvanised wire basket, blue plastic handle grip and corner bumpers, a small fold-down child seat flap, four swivel caster wheels, empty basket, clean product-design look, stylized semi-realistic game asset, chunky readable silhouette, clean smooth PBR surfaces, bright supermarket lighting baked into the albedo only lightly, saturated but harmonious colours, retail blue and deep navy with a small signal-yellow accent, generic unbranded design, no text, no logo, single isolated object, full object in frame, neutral studio presentation",
+      "negativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object, people, hands, clutter, scattered items, open doors, transparent glass artefacts, thin fragile wires",
+      "targetFormat": "GLB",
+      "dimensionsMeters": [
+        1.05,
+        0.6,
+        1.05
+      ],
+      "polycountTriangles": [
+        4000,
+        9000
+      ],
+      "textureResolutionPx": 1024,
+      "rigging": "none (static); optional separate wheel/fork nodes",
+      "animations": [],
+      "origin": "footprint centre, ground plane y=0",
+      "facing": "+Z (glTF convention)",
+      "variants": "colour/state variants via texture or 2D overlay, not new generations",
+      "sprite": {
+        "directions": 4,
+        "cellPx": [
+          320,
+          288
+        ],
+        "framesPerDirection": {
+          "static": 1
+        }
+      },
+      "notesHu": "Üres kosárral generálandó; a termékek külön 2D overlay-ként kerülnek bele játék közben. Vékony drótszálak miatt a polycount alsó határa nem csökkenthető agresszíven, különben sprite méretben eltűnik a rács."
+    },
+    {
+      "id": "checkout_counter",
+      "nameHu": "Kassza / pénztárpult",
+      "category": "prop",
+      "priority": 4,
+      "tier": "P1-core",
+      "strategy": "generate",
+      "promptEn": "Stylized 3D game prop, a modern European supermarket checkout counter with a dark conveyor belt, stainless-steel packing area, a small card payment terminal on a stand, a blank glowing checkout display screen with no text, retail-blue side panels with a thin yellow stripe, no logo, stylized semi-realistic game asset, chunky readable silhouette, clean smooth PBR surfaces, bright supermarket lighting baked into the albedo only lightly, saturated but harmonious colours, retail blue and deep navy with a small signal-yellow accent, generic unbranded design, no text, no logo, single isolated object, full object in frame, neutral studio presentation",
+      "negativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object, people, hands, clutter, scattered items, open doors, transparent glass artefacts, thin fragile wires",
+      "targetFormat": "GLB",
+      "dimensionsMeters": [
+        2.2,
+        0.95,
+        0.95
+      ],
+      "polycountTriangles": [
+        6000,
+        12000
+      ],
+      "textureResolutionPx": 1024,
+      "rigging": "none (static); optional separate wheel/fork nodes",
+      "animations": [],
+      "origin": "footprint centre, ground plane y=0",
+      "facing": "+Z (glTF convention)",
+      "variants": "colour/state variants via texture or 2D overlay, not new generations",
+      "sprite": {
+        "directions": 4,
+        "cellPx": [
+          320,
+          288
+        ],
+        "framesPerDirection": {
+          "static": 1
+        }
+      },
+      "notesHu": "A kijelző üresen világítson: a számokat/árakat a játék rajzolja rá 2D-ben, így nem lesz olvashatatlan AI-szöveg a modellen."
+    },
+    {
+      "id": "customer_02",
+      "nameHu": "Vásárló 02 – középkorú férfi, zöld pulóver",
+      "category": "customer",
+      "priority": 5,
+      "tier": "P1-core",
+      "strategy": "generate",
+      "promptEn": "Full-body stylized 3D game character, a friendly man in his mid 40s with short greying hair and glasses, green knit sweater, beige chinos and brown shoes, natural human proportions with slightly enlarged head and hands for readability at small sprite size, standing in a clean T-pose, arms straight out to the sides, legs straight, feet slightly apart, neutral friendly expression, empty hands, no held props, stylized semi-realistic game asset, chunky readable silhouette, clean smooth PBR surfaces, bright supermarket lighting baked into the albedo only lightly, saturated but harmonious colours, retail blue and deep navy with a small signal-yellow accent, generic unbranded design, no text, no logo, single isolated object, full object in frame, neutral studio presentation",
+      "negativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object, sitting, crouching, action pose, crossed arms, arms down touching torso, holding shopping bag, holding phone, skirt covering legs, long coat covering legs, high heels",
+      "targetFormat": "GLB",
+      "dimensionsMeters": [
+        0.55,
+        0.35,
+        1.75
+      ],
+      "polycountTriangles": [
+        8000,
+        15000
+      ],
+      "textureResolutionPx": 1024,
+      "rigging": "humanoid auto-rig required (T-pose source)",
+      "animations": [
+        "idle",
+        "walk",
+        "pick",
+        "pay"
+      ],
+      "origin": "feet centre, ground plane y=0",
+      "facing": "+Z (glTF convention)",
+      "variants": "palette/clothing retexture variants preferred over new generations",
+      "sprite": {
+        "directions": 4,
+        "cellPx": [
+          192,
+          256
+        ],
+        "framesPerDirection": {
+          "idle": 4,
+          "walk": 8,
+          "pick": 6,
+          "pay": 6
+        }
+      },
+      "notesHu": "Második testalkat/korosztály; a bevásárlókocsis jelenetek fő szereplője."
+    },
+    {
+      "id": "staff_restocker",
+      "nameHu": "Dolgozó 02 – árufeltöltő",
+      "category": "staff",
+      "priority": 6,
+      "tier": "P1-core",
+      "strategy": "generate",
+      "promptEn": "Full-body stylized 3D game character, a supermarket shelf restocker man in his 20s with short black hair, generic retail-blue polo shirt with a small yellow chest stripe and no logo, grey work trousers, safety shoes and a blank name badge with no text, natural human proportions with slightly enlarged head and hands for readability at small sprite size, standing in a clean T-pose, arms straight out to the sides, legs straight, feet slightly apart, neutral friendly expression, empty hands, no held props, stylized semi-realistic game asset, chunky readable silhouette, clean smooth PBR surfaces, bright supermarket lighting baked into the albedo only lightly, saturated but harmonious colours, retail blue and deep navy with a small signal-yellow accent, generic unbranded design, no text, no logo, single isolated object, full object in frame, neutral studio presentation",
+      "negativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object, sitting, crouching, action pose, crossed arms, arms down touching torso, holding shopping bag, holding phone, skirt covering legs, long coat covering legs, high heels",
+      "targetFormat": "GLB",
+      "dimensionsMeters": [
+        0.55,
+        0.35,
+        1.75
+      ],
+      "polycountTriangles": [
+        8000,
+        15000
+      ],
+      "textureResolutionPx": 1024,
+      "rigging": "humanoid auto-rig required (T-pose source)",
+      "animations": [
+        "idle",
+        "walk",
+        "pick",
+        "pay"
+      ],
+      "origin": "feet centre, ground plane y=0",
+      "facing": "+Z (glTF convention)",
+      "variants": "palette/clothing retexture variants preferred over new generations",
+      "sprite": {
+        "directions": 4,
+        "cellPx": [
+          192,
+          256
+        ],
+        "framesPerDirection": {
+          "idle": 4,
+          "walk": 8,
+          "pick": 6,
+          "pay": 6
+        }
+      },
+      "notesHu": "A pick/carry animáció gazdája; ládával a kezében külön prop-csatolás kell (lásd integráció)."
+    },
+    {
+      "id": "produce_crate",
+      "nameHu": "Zöldséges láda",
+      "category": "prop",
+      "priority": 7,
+      "tier": "P1-core",
+      "strategy": "generate",
+      "promptEn": "Stylized 3D game prop, a stackable grey-blue plastic produce crate with ventilation slots and reinforced rim, filled with glossy red tomatoes and green leafy vegetables, generic unbranded crate with no text, stylized semi-realistic game asset, chunky readable silhouette, clean smooth PBR surfaces, bright supermarket lighting baked into the albedo only lightly, saturated but harmonious colours, retail blue and deep navy with a small signal-yellow accent, generic unbranded design, no text, no logo, single isolated object, full object in frame, neutral studio presentation",
+      "negativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object, people, hands, clutter, scattered items, open doors, transparent glass artefacts, thin fragile wires",
+      "targetFormat": "GLB",
+      "dimensionsMeters": [
+        0.6,
+        0.4,
+        0.32
+      ],
+      "polycountTriangles": [
+        3000,
+        7000
+      ],
+      "textureResolutionPx": 1024,
+      "rigging": "none (static); optional separate wheel/fork nodes",
+      "animations": [],
+      "origin": "footprint centre, ground plane y=0",
+      "facing": "+Z (glTF convention)",
+      "variants": "colour/state variants via texture or 2D overlay, not new generations",
+      "sprite": {
+        "directions": 4,
+        "cellPx": [
+          320,
+          288
+        ],
+        "framesPerDirection": {
+          "static": 1
+        }
+      },
+      "notesHu": "Egyetlen láda elég: játékban egymásra rakva, elforgatva és színvariánsban (paradicsom / leveles / üres) újrahasználható. Az üres változat textúraváltással készüljön, ne új generálással."
+    },
+    {
+      "id": "bakery_stand",
+      "nameHu": "Pékségi állvány",
+      "category": "prop",
+      "priority": 8,
+      "tier": "P1-core",
+      "strategy": "generate",
+      "promptEn": "Stylized 3D game prop, a warm wooden supermarket bakery display stand with three slanted shelves, wicker baskets filled with golden croissants, bread rolls and round loaves, a small blank yellow price sign with no text, cosy artisan bakery look, stylized semi-realistic game asset, chunky readable silhouette, clean smooth PBR surfaces, bright supermarket lighting baked into the albedo only lightly, saturated but harmonious colours, retail blue and deep navy with a small signal-yellow accent, generic unbranded design, no text, no logo, single isolated object, full object in frame, neutral studio presentation",
+      "negativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object, people, hands, clutter, scattered items, open doors, transparent glass artefacts, thin fragile wires",
+      "targetFormat": "GLB",
+      "dimensionsMeters": [
+        1.6,
+        0.8,
+        1.5
+      ],
+      "polycountTriangles": [
+        7000,
+        14000
+      ],
+      "textureResolutionPx": 1024,
+      "rigging": "none (static); optional separate wheel/fork nodes",
+      "animations": [],
+      "origin": "footprint centre, ground plane y=0",
+      "facing": "+Z (glTF convention)",
+      "variants": "colour/state variants via texture or 2D overlay, not new generations",
+      "sprite": {
+        "directions": 4,
+        "cellPx": [
+          320,
+          288
+        ],
+        "framesPerDirection": {
+          "static": 1
+        }
+      },
+      "notesHu": "A péksütemények a modell részei; fogyásuk állapotát a játék fényerő/overlay jelzi, nem külön modell."
+    },
+    {
+      "id": "refrigerated_counter",
+      "nameHu": "Hűtőpult",
+      "category": "prop",
+      "priority": 9,
+      "tier": "P1-core",
+      "strategy": "generate",
+      "promptEn": "Stylized 3D game prop, an open-front supermarket refrigerated display counter with a curved glass top edge, bright cool-white interior lighting, three shelves stocked with generic unbranded milk cartons, yogurt pots and cheese blocks in plain blue-white-yellow packaging with no text, retail-blue base panel, stylized semi-realistic game asset, chunky readable silhouette, clean smooth PBR surfaces, bright supermarket lighting baked into the albedo only lightly, saturated but harmonious colours, retail blue and deep navy with a small signal-yellow accent, generic unbranded design, no text, no logo, single isolated object, full object in frame, neutral studio presentation",
+      "negativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object, people, hands, clutter, scattered items, open doors, transparent glass artefacts, thin fragile wires",
+      "targetFormat": "GLB",
+      "dimensionsMeters": [
+        2.4,
+        0.9,
+        1.9
+      ],
+      "polycountTriangles": [
+        8000,
+        16000
+      ],
+      "textureResolutionPx": 1024,
+      "rigging": "none (static); optional separate wheel/fork nodes",
+      "animations": [],
+      "origin": "footprint centre, ground plane y=0",
+      "facing": "+Z (glTF convention)",
+      "variants": "colour/state variants via texture or 2D overlay, not new generations",
+      "sprite": {
+        "directions": 4,
+        "cellPx": [
+          320,
+          288
+        ],
+        "framesPerDirection": {
+          "static": 1
+        }
+      },
+      "notesHu": "Nyitott front, üvegajtó nélkül: az üveg átlátszósága sprite-renderen gyakran hibás. A csomagolásokon ne legyen szöveg."
+    },
+    {
+      "id": "delivery_truck",
+      "nameHu": "Szállító teherautó",
+      "category": "prop",
+      "priority": 10,
+      "tier": "P2-variety",
+      "strategy": "generate",
+      "promptEn": "Stylized 3D game prop, a clean European supermarket delivery box truck with a white cargo box, plain retail-blue stripe along the side and a blank side panel with no logo and no text, blue cab, large windshield, black wheels with silver hubcaps, rear roller door closed, stylized semi-realistic game asset, chunky readable silhouette, clean smooth PBR surfaces, bright supermarket lighting baked into the albedo only lightly, saturated but harmonious colours, retail blue and deep navy with a small signal-yellow accent, generic unbranded design, no text, no logo, single isolated object, full object in frame, neutral studio presentation",
+      "negativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object, people, hands, clutter, scattered items, open doors, transparent glass artefacts, thin fragile wires",
+      "targetFormat": "GLB",
+      "dimensionsMeters": [
+        6.5,
+        2.5,
+        3.2
+      ],
+      "polycountTriangles": [
+        12000,
+        25000
+      ],
+      "textureResolutionPx": 2048,
+      "rigging": "none (static); optional separate wheel/fork nodes",
+      "animations": [],
+      "origin": "footprint centre, ground plane y=0",
+      "facing": "+Z (glTF convention)",
+      "variants": "colour/state variants via texture or 2D overlay, not new generations",
+      "sprite": {
+        "directions": 4,
+        "cellPx": [
+          384,
+          320
+        ],
+        "framesPerDirection": {
+          "static": 1
+        }
+      },
+      "notesHu": "Az oldalpanel szándékosan üres: a 'Fresh Forecast' feliratot a játék teszi rá 2D-ben. Kerékforgás sprite-ban nem kell, csak érkezési mozgás."
+    },
+    {
+      "id": "forklift",
+      "nameHu": "Targonca",
+      "category": "prop",
+      "priority": 11,
+      "tier": "P2-variety",
+      "strategy": "generate",
+      "promptEn": "Stylized 3D game prop, a compact electric warehouse forklift in signal yellow and dark grey, with a black overhead guard frame, two front forks lowered near the ground, a small operator seat and steering wheel, chunky black tyres, no driver, no logo, no text, stylized semi-realistic game asset, chunky readable silhouette, clean smooth PBR surfaces, bright supermarket lighting baked into the albedo only lightly, saturated but harmonious colours, retail blue and deep navy with a small signal-yellow accent, generic unbranded design, no text, no logo, single isolated object, full object in frame, neutral studio presentation",
+      "negativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object, people, hands, clutter, scattered items, open doors, transparent glass artefacts, thin fragile wires, driver, person sitting",
+      "targetFormat": "GLB",
+      "dimensionsMeters": [
+        2.3,
+        1.1,
+        2.1
+      ],
+      "polycountTriangles": [
+        8000,
+        15000
+      ],
+      "textureResolutionPx": 1024,
+      "rigging": "none (static); optional separate wheel/fork nodes",
+      "animations": [],
+      "origin": "footprint centre, ground plane y=0",
+      "facing": "+Z (glTF convention)",
+      "variants": "colour/state variants via texture or 2D overlay, not new generations",
+      "sprite": {
+        "directions": 4,
+        "cellPx": [
+          320,
+          288
+        ],
+        "framesPerDirection": {
+          "static": 1
+        }
+      },
+      "notesHu": "Vezető nélkül generálandó; a staff_restocker sprite ülő pózban külön animációt igényelne, ezért első körben a targonca üresen, raktári díszletként és ládaemelő animációval szerepel."
+    },
+    {
+      "id": "customer_03",
+      "nameHu": "Vásárló 03 – idős nő, lila kardigán",
+      "category": "customer",
+      "priority": 12,
+      "tier": "P2-variety",
+      "strategy": "generate-or-retexture",
+      "promptEn": "Full-body stylized 3D game character, a kind elderly woman in her 70s with a silver bun hairstyle, lilac cardigan, floral blouse, dark skirt above the knees with leggings and comfortable flat shoes, natural human proportions with slightly enlarged head and hands for readability at small sprite size, standing in a clean T-pose, arms straight out to the sides, legs straight, feet slightly apart, neutral friendly expression, empty hands, no held props, stylized semi-realistic game asset, chunky readable silhouette, clean smooth PBR surfaces, bright supermarket lighting baked into the albedo only lightly, saturated but harmonious colours, retail blue and deep navy with a small signal-yellow accent, generic unbranded design, no text, no logo, single isolated object, full object in frame, neutral studio presentation",
+      "negativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object, sitting, crouching, action pose, crossed arms, arms down touching torso, holding shopping bag, holding phone, skirt covering legs, long coat covering legs, high heels",
+      "targetFormat": "GLB",
+      "dimensionsMeters": [
+        0.55,
+        0.35,
+        1.75
+      ],
+      "polycountTriangles": [
+        8000,
+        15000
+      ],
+      "textureResolutionPx": 1024,
+      "rigging": "humanoid auto-rig required (T-pose source)",
+      "animations": [
+        "idle",
+        "walk",
+        "pick",
+        "pay"
+      ],
+      "origin": "feet centre, ground plane y=0",
+      "facing": "+Z (glTF convention)",
+      "variants": "palette/clothing retexture variants preferred over new generations",
+      "sprite": {
+        "directions": 4,
+        "cellPx": [
+          192,
+          256
+        ],
+        "framesPerDirection": {
+          "idle": 4,
+          "walk": 8,
+          "pick": 6,
+          "pay": 6
+        }
+      },
+      "notesHu": "Ha szűk a kredit: customer_01 átfestése ősz hajjal és más ruhaszínekkel is elfogadható pótlék."
+    },
+    {
+      "id": "staff_bakery",
+      "nameHu": "Dolgozó 03 – pékségi eladó",
+      "category": "staff",
+      "priority": 13,
+      "tier": "P2-variety",
+      "strategy": "generate-or-retexture",
+      "promptEn": "Full-body stylized 3D game character, a supermarket bakery assistant woman in her 40s with auburn hair under a simple white baker cap, white shirt, generic navy apron with a yellow stripe and no logo, dark trousers and flat shoes, natural human proportions with slightly enlarged head and hands for readability at small sprite size, standing in a clean T-pose, arms straight out to the sides, legs straight, feet slightly apart, neutral friendly expression, empty hands, no held props, stylized semi-realistic game asset, chunky readable silhouette, clean smooth PBR surfaces, bright supermarket lighting baked into the albedo only lightly, saturated but harmonious colours, retail blue and deep navy with a small signal-yellow accent, generic unbranded design, no text, no logo, single isolated object, full object in frame, neutral studio presentation",
+      "negativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object, sitting, crouching, action pose, crossed arms, arms down touching torso, holding shopping bag, holding phone, skirt covering legs, long coat covering legs, high heels",
+      "targetFormat": "GLB",
+      "dimensionsMeters": [
+        0.55,
+        0.35,
+        1.75
+      ],
+      "polycountTriangles": [
+        8000,
+        15000
+      ],
+      "textureResolutionPx": 1024,
+      "rigging": "humanoid auto-rig required (T-pose source)",
+      "animations": [
+        "idle",
+        "walk",
+        "pick"
+      ],
+      "origin": "feet centre, ground plane y=0",
+      "facing": "+Z (glTF convention)",
+      "variants": "palette/clothing retexture variants preferred over new generations",
+      "sprite": {
+        "directions": 4,
+        "cellPx": [
+          192,
+          256
+        ],
+        "framesPerDirection": {
+          "idle": 4,
+          "walk": 8,
+          "pick": 6,
+          "pay": 6
+        }
+      },
+      "notesHu": "Kötény a törzsre simuljon, ne lógjon szabadon a láb elé."
+    },
+    {
+      "id": "customer_04",
+      "nameHu": "Vásárló 04 – fiatal férfi, kapucnis pulóver",
+      "category": "customer",
+      "priority": 14,
+      "tier": "P2-variety",
+      "strategy": "generate-or-retexture",
+      "promptEn": "Full-body stylized 3D game character, a young man in his 20s with curly black hair, mustard-yellow hoodie, black joggers and colourful sneakers, slim backpack worn on both shoulders, natural human proportions with slightly enlarged head and hands for readability at small sprite size, standing in a clean T-pose, arms straight out to the sides, legs straight, feet slightly apart, neutral friendly expression, empty hands, no held props, stylized semi-realistic game asset, chunky readable silhouette, clean smooth PBR surfaces, bright supermarket lighting baked into the albedo only lightly, saturated but harmonious colours, retail blue and deep navy with a small signal-yellow accent, generic unbranded design, no text, no logo, single isolated object, full object in frame, neutral studio presentation",
+      "negativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object, sitting, crouching, action pose, crossed arms, arms down touching torso, holding shopping bag, holding phone, skirt covering legs, long coat covering legs, high heels",
+      "targetFormat": "GLB",
+      "dimensionsMeters": [
+        0.55,
+        0.35,
+        1.75
+      ],
+      "polycountTriangles": [
+        8000,
+        15000
+      ],
+      "textureResolutionPx": 1024,
+      "rigging": "humanoid auto-rig required (T-pose source)",
+      "animations": [
+        "idle",
+        "walk",
+        "pick",
+        "pay"
+      ],
+      "origin": "feet centre, ground plane y=0",
+      "facing": "+Z (glTF convention)",
+      "variants": "palette/clothing retexture variants preferred over new generations",
+      "sprite": {
+        "directions": 4,
+        "cellPx": [
+          192,
+          256
+        ],
+        "framesPerDirection": {
+          "idle": 4,
+          "walk": 8,
+          "pick": 6,
+          "pay": 6
+        }
+      },
+      "notesHu": "Hátizsák csak szorosan a hátra simulva, különben rigeléskor torzul."
+    },
+    {
+      "id": "staff_manager",
+      "nameHu": "Dolgozó 04 – üzletvezető",
+      "category": "staff",
+      "priority": 15,
+      "tier": "P2-variety",
+      "strategy": "generate-or-retexture",
+      "promptEn": "Full-body stylized 3D game character, a supermarket store manager man in his 40s with neatly combed dark hair, generic navy softshell jacket with a small yellow chest stripe and no logo over a light shirt, dark trousers and black shoes, blank name badge with no text, natural human proportions with slightly enlarged head and hands for readability at small sprite size, standing in a clean T-pose, arms straight out to the sides, legs straight, feet slightly apart, neutral friendly expression, empty hands, no held props, stylized semi-realistic game asset, chunky readable silhouette, clean smooth PBR surfaces, bright supermarket lighting baked into the albedo only lightly, saturated but harmonious colours, retail blue and deep navy with a small signal-yellow accent, generic unbranded design, no text, no logo, single isolated object, full object in frame, neutral studio presentation",
+      "negativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object, sitting, crouching, action pose, crossed arms, arms down touching torso, holding shopping bag, holding phone, skirt covering legs, long coat covering legs, high heels",
+      "targetFormat": "GLB",
+      "dimensionsMeters": [
+        0.55,
+        0.35,
+        1.75
+      ],
+      "polycountTriangles": [
+        8000,
+        15000
+      ],
+      "textureResolutionPx": 1024,
+      "rigging": "humanoid auto-rig required (T-pose source)",
+      "animations": [
+        "idle",
+        "walk",
+        "pick"
+      ],
+      "origin": "feet centre, ground plane y=0",
+      "facing": "+Z (glTF convention)",
+      "variants": "palette/clothing retexture variants preferred over new generations",
+      "sprite": {
+        "directions": 4,
+        "cellPx": [
+          192,
+          256
+        ],
+        "framesPerDirection": {
+          "idle": 4,
+          "walk": 8,
+          "pick": 6,
+          "pay": 6
+        }
+      },
+      "notesHu": "Vezetői jelenetekhez és a dashboard/boardroom illusztrációk kiváltására is használható render."
+    },
+    {
+      "id": "customer_05",
+      "nameHu": "Vásárló 05 – nő, üzleti öltözet",
+      "category": "customer",
+      "priority": 16,
+      "tier": "P2-variety",
+      "strategy": "generate-or-retexture",
+      "promptEn": "Full-body stylized 3D game character, a confident businesswoman in her late 30s with a black bob haircut, navy blazer, white blouse, grey tailored trousers and flat loafers, natural human proportions with slightly enlarged head and hands for readability at small sprite size, standing in a clean T-pose, arms straight out to the sides, legs straight, feet slightly apart, neutral friendly expression, empty hands, no held props, stylized semi-realistic game asset, chunky readable silhouette, clean smooth PBR surfaces, bright supermarket lighting baked into the albedo only lightly, saturated but harmonious colours, retail blue and deep navy with a small signal-yellow accent, generic unbranded design, no text, no logo, single isolated object, full object in frame, neutral studio presentation",
+      "negativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object, sitting, crouching, action pose, crossed arms, arms down touching torso, holding shopping bag, holding phone, skirt covering legs, long coat covering legs, high heels",
+      "targetFormat": "GLB",
+      "dimensionsMeters": [
+        0.55,
+        0.35,
+        1.75
+      ],
+      "polycountTriangles": [
+        8000,
+        15000
+      ],
+      "textureResolutionPx": 1024,
+      "rigging": "humanoid auto-rig required (T-pose source)",
+      "animations": [
+        "idle",
+        "walk",
+        "pick",
+        "pay"
+      ],
+      "origin": "feet centre, ground plane y=0",
+      "facing": "+Z (glTF convention)",
+      "variants": "palette/clothing retexture variants preferred over new generations",
+      "sprite": {
+        "directions": 4,
+        "cellPx": [
+          192,
+          256
+        ],
+        "framesPerDirection": {
+          "idle": 4,
+          "walk": 8,
+          "pick": 6,
+          "pay": 6
+        }
+      },
+      "notesHu": "Munka utáni gyorsbevásárló karakter; jól olvasható sötét sziluett."
+    },
+    {
+      "id": "customer_06",
+      "nameHu": "Vásárló 06 – férfi, kockás ing",
+      "category": "customer",
+      "priority": 17,
+      "tier": "P3-variety",
+      "strategy": "retexture-preferred",
+      "promptEn": "Full-body stylized 3D game character, a sturdy man in his 50s with a short beard, red-and-blue checked flannel shirt, dark jeans and work boots, natural human proportions with slightly enlarged head and hands for readability at small sprite size, standing in a clean T-pose, arms straight out to the sides, legs straight, feet slightly apart, neutral friendly expression, empty hands, no held props, stylized semi-realistic game asset, chunky readable silhouette, clean smooth PBR surfaces, bright supermarket lighting baked into the albedo only lightly, saturated but harmonious colours, retail blue and deep navy with a small signal-yellow accent, generic unbranded design, no text, no logo, single isolated object, full object in frame, neutral studio presentation",
+      "negativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object, sitting, crouching, action pose, crossed arms, arms down touching torso, holding shopping bag, holding phone, skirt covering legs, long coat covering legs, high heels",
+      "targetFormat": "GLB",
+      "dimensionsMeters": [
+        0.55,
+        0.35,
+        1.75
+      ],
+      "polycountTriangles": [
+        8000,
+        15000
+      ],
+      "textureResolutionPx": 1024,
+      "rigging": "humanoid auto-rig required (T-pose source)",
+      "animations": [
+        "idle",
+        "walk",
+        "pick",
+        "pay"
+      ],
+      "origin": "feet centre, ground plane y=0",
+      "facing": "+Z (glTF convention)",
+      "variants": "palette/clothing retexture variants preferred over new generations",
+      "sprite": {
+        "directions": 4,
+        "cellPx": [
+          192,
+          256
+        ],
+        "framesPerDirection": {
+          "idle": 4,
+          "walk": 8,
+          "pick": 6,
+          "pay": 6
+        }
+      },
+      "notesHu": "Elsősorban átfestés/újratextúrázás jelölt, nem feltétlenül új generálás."
+    },
+    {
+      "id": "customer_07",
+      "nameHu": "Vásárló 07 – fiatal nő, sportos",
+      "category": "customer",
+      "priority": 18,
+      "tier": "P3-variety",
+      "strategy": "retexture-preferred",
+      "promptEn": "Full-body stylized 3D game character, an athletic young woman in her 20s with a high blonde ponytail and a sports cap, teal zip-up sports jacket, black leggings and running shoes, natural human proportions with slightly enlarged head and hands for readability at small sprite size, standing in a clean T-pose, arms straight out to the sides, legs straight, feet slightly apart, neutral friendly expression, empty hands, no held props, stylized semi-realistic game asset, chunky readable silhouette, clean smooth PBR surfaces, bright supermarket lighting baked into the albedo only lightly, saturated but harmonious colours, retail blue and deep navy with a small signal-yellow accent, generic unbranded design, no text, no logo, single isolated object, full object in frame, neutral studio presentation",
+      "negativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object, sitting, crouching, action pose, crossed arms, arms down touching torso, holding shopping bag, holding phone, skirt covering legs, long coat covering legs, high heels",
+      "targetFormat": "GLB",
+      "dimensionsMeters": [
+        0.55,
+        0.35,
+        1.75
+      ],
+      "polycountTriangles": [
+        8000,
+        15000
+      ],
+      "textureResolutionPx": 1024,
+      "rigging": "humanoid auto-rig required (T-pose source)",
+      "animations": [
+        "idle",
+        "walk",
+        "pick",
+        "pay"
+      ],
+      "origin": "feet centre, ground plane y=0",
+      "facing": "+Z (glTF convention)",
+      "variants": "palette/clothing retexture variants preferred over new generations",
+      "sprite": {
+        "directions": 4,
+        "cellPx": [
+          192,
+          256
+        ],
+        "framesPerDirection": {
+          "idle": 4,
+          "walk": 8,
+          "pick": 6,
+          "pay": 6
+        }
+      },
+      "notesHu": "Sapka a fejre simuljon; a copf ne lógjon a vállba, mert animációnál átvághat a modellen."
+    },
+    {
+      "id": "customer_08",
+      "nameHu": "Vásárló 08 – férfi, nyári öltözet",
+      "category": "customer",
+      "priority": 19,
+      "tier": "P3-variety",
+      "strategy": "retexture-preferred",
+      "promptEn": "Full-body stylized 3D game character, a relaxed man in his 30s with short dark hair and sunglasses pushed up on his head, light blue short-sleeve shirt, khaki shorts and sneakers, natural human proportions with slightly enlarged head and hands for readability at small sprite size, standing in a clean T-pose, arms straight out to the sides, legs straight, feet slightly apart, neutral friendly expression, empty hands, no held props, stylized semi-realistic game asset, chunky readable silhouette, clean smooth PBR surfaces, bright supermarket lighting baked into the albedo only lightly, saturated but harmonious colours, retail blue and deep navy with a small signal-yellow accent, generic unbranded design, no text, no logo, single isolated object, full object in frame, neutral studio presentation",
+      "negativePromptEn": "logo, brand name, readable text, letters, watermark, trademark packaging, photorealistic skin pores, horror, deformed anatomy, extra limbs, extra fingers, fused fingers, blurry texture, low-poly faceting, background scenery, floor, shadow catcher, multiple objects, cropped object, duplicate object, sitting, crouching, action pose, crossed arms, arms down touching torso, holding shopping bag, holding phone, skirt covering legs, long coat covering legs, high heels",
+      "targetFormat": "GLB",
+      "dimensionsMeters": [
+        0.55,
+        0.35,
+        1.75
+      ],
+      "polycountTriangles": [
+        8000,
+        15000
+      ],
+      "textureResolutionPx": 1024,
+      "rigging": "humanoid auto-rig required (T-pose source)",
+      "animations": [
+        "idle",
+        "walk",
+        "pick",
+        "pay"
+      ],
+      "origin": "feet centre, ground plane y=0",
+      "facing": "+Z (glTF convention)",
+      "variants": "palette/clothing retexture variants preferred over new generations",
+      "sprite": {
+        "directions": 4,
+        "cellPx": [
+          192,
+          256
+        ],
+        "framesPerDirection": {
+          "idle": 4,
+          "walk": 8,
+          "pick": 6,
+          "pay": 6
+        }
+      },
+      "notesHu": "Rövidnadrág miatt a láb-rig hibái jobban látszanak: walk ciklusnál ellenőrizendő."
+    }
+  ]
+}

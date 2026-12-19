@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Frozen pizza">
+<title>Frozen pizza</title>
+<circle cx="48" cy="48" r="43" fill="#F7FAFD" stroke="#DCE6F1" stroke-width="1.5"/>
+<line x1="24" y1="82" x2="72" y2="82" stroke="#DCE6F1" stroke-width="2" stroke-linecap="round"/>
+<g stroke-width="2.6">
+<circle cx="48" cy="48" r="33" fill="#DDA968" stroke="#16324F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="48" cy="48" r="27" fill="#EAC06E"/>
+<path d="M48 21 L48 75 M25 35 L71 61 M71 35 L25 61" stroke="#C98F52" stroke-width="2"/>
+<circle cx="38" cy="39" r="5.5" fill="#B94A3F"/><circle cx="59" cy="43" r="5.5" fill="#B94A3F"/>
+<circle cx="46" cy="61" r="5.5" fill="#B94A3F"/>
+<path d="M55 29 q5-3 8 1 q-4 4-8-1Z M31 54 q5-3 8 1 q-4 4-8-1Z" fill="#5E8C5A"/></g>
+</svg>

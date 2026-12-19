@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Drinks department">
+<title>Drinks department</title>
+<circle cx="48" cy="48" r="43" fill="#F7FAFD" stroke="#DCE6F1" stroke-width="1.5"/>
+<line x1="24" y1="82" x2="72" y2="82" stroke="#DCE6F1" stroke-width="2" stroke-linecap="round"/>
+<g stroke-width="2.6">
+<rect x="23" y="36" width="22" height="46" rx="5" fill="#8E2F38" stroke="#16324F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="23" y="36" width="22" height="9" rx="4" fill="#C7D2DE"/>
+<path d="M27 60 q3.5-4 7 0 q3.5 4 7 0" fill="none" stroke="#F3E9DC" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M59 24 L69 24 L72 35 C75 40 76 44 76 51 L76 77 C76 81 73 84 69 84 L59 84 C55 84 52 81 52 77 L52 51 C52 44 53 40 56 35Z" fill="#DCEEF7" stroke="#16324F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="58" y="14" width="12" height="9" rx="2" fill="#FFFFFF" stroke="#16324F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="52" y="59" width="24" height="12" fill="#FFFFFF"/>
+<path d="M55 65 q3-3.5 6 0 q3 3.5 6 0 q3-3.5 5 0" fill="none" stroke="#0050AA" stroke-width="2.2" stroke-linecap="round"/></g>
+</svg>

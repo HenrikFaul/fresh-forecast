@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Fresh Forecast favicon">
+<title>Fresh Forecast favicon</title>
+
+<rect x="2" y="2" width="60" height="60" rx="13" fill="#003B7A"/>
+<g transform="rotate(-12 32 34)">
+<path d="M14 21 L38 21 L52 35 L35 53 C32 56 28 56 25 53 L14 42Z" fill="none" stroke="#FCE300" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="22" cy="29" r="3" fill="#FCE300"/>
+<text x="34" y="46" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">FF</text>
+</g>
+</svg>

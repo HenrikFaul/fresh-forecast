@@ -1,0 +1,237 @@
+openapi: 3.0.3
+info:
+  title: Fresh Forecast API
+  version: 1.0.0
+  description: |
+    Retail Data & AI simulation API (unofficial portfolio concept for a
+    Lidl Data & AI Specialist application). Deterministic, seeded,
+    dependency-free. Every response carries `x-request-id` and `x-trace-id`
+    headers and is traced in the observability layer.
+    Money is HUF. Weekday: 0 = Monday ... 6 = Sunday.
+    Security: field allowlists + validation, 64 KiB body cap, per-client
+    token-bucket rate limiting (429 + Retry-After), narrowed CORS,
+    security headers, hash-chained audit log (see GET /security).
+servers:
+  - url: /api
+    description: Same-origin (Vercel deployment)
+  - url: http://localhost:3000/api
+    description: Local dev
+tags:
+  - name: core
+  - name: analytics
+  - name: observability
+  - name: security
+paths:
+  /health:
+    get:
+      tags: [core]
+      summary: Liveness, version, route catalogue
+      operationId: getHealth
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+  /products:
+    get:
+      tags: [core]
+      summary: Product catalogue (12 SKUs, 6 departments)
+      operationId: listProducts
+      parameters:
+        - name: dept
+          in: query
+          schema: { type: string, enum: [produce, bakery, dairy, meat, frozen, drinks] }
+          example: dairy
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /forecast:
+    post:
+      tags: [analytics]
+      summary: Demand forecast for one product
+      operationId: forecastDemand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ForecastRequest' }
+            examples:
+              heatwaveWater:
+                summary: Heatwave Friday, water on promotion
+                value: { productId: water, horizonDays: 7, startWeekday: 4, temperatureC: 34, discountPct: 20, model: regression, seed: 42 }
+              naiveBaseline:
+                summary: Naive baseline for comparison
+                value: { productId: croissant, model: naive }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /simulate:
+    post:
+      tags: [analytics]
+      summary: Simulate one trading day across the catalogue
+      operationId: simulateDay
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SimulateRequest' }
+            examples:
+              paydayFriday:
+                value:
+                  seed: 42
+                  weekday: 4
+                  temperatureC: 28
+                  payday: true
+                  decisions:
+                    water: { orderUnits: 420, discountPct: 15 }
+                    croissant: { orderUnits: 180, discountPct: 30 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /ab-test:
+    post:
+      tags: [analytics]
+      summary: Evaluate an A/B test (two-proportion z-test)
+      operationId: evaluateABTest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ABTestRequest' }
+            examples:
+              promoVariant:
+                value: { controlVisitors: 4200, controlConversions: 1344, variantVisitors: 4150, variantConversions: 1458 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /data-quality:
+    post:
+      tags: [analytics]
+      summary: Bronze to Silver data-quality checks
+      operationId: checkDataQuality
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [records]
+              properties:
+                records:
+                  type: array
+                  maxItems: 5000
+                  items:
+                    type: object
+                    properties:
+                      productId: { type: string, example: milk }
+                      date: { type: string, format: date, example: '2026-12-18' }
+                      demand: { type: number, example: 212 }
+            examples:
+              dirtyFeed:
+                value:
+                  records:
+                    - { productId: milk, date: '2026-12-18', demand: 212 }
+                    - { productId: milk, date: '2026-12-18', demand: 212 }
+                    - { productId: unknown-sku, date: '2026-12-18', demand: 50 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /observability:
+    get:
+      tags: [observability]
+      summary: Traces, service map, logs, lineage, incidents (Dynatrace-style)
+      operationId: getObservability
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+  /observability/incident:
+    post:
+      tags: [observability]
+      summary: Simulate an incident to demo root-cause views
+      operationId: simulateIncident
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type: { type: string, enum: [latency_spike, error_burst, stalled_stage], default: stalled_stage }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /security:
+    get:
+      tags: [security]
+      summary: Security controls, rate limits, audit-chain integrity (no live SOC/SIEM claimed)
+      operationId: getSecurity
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '429': { description: Rate limited — see Retry-After header }
+components:
+  schemas:
+    ForecastRequest:
+      type: object
+      required: [productId]
+      properties:
+        productId: { type: string, enum: [banana, tomato, croissant, bread, milk, yogurt, chicken, ham, icecream, pizza, water, cola] }
+        horizonDays: { type: integer, minimum: 1, maximum: 28, default: 7 }
+        startWeekday: { type: integer, minimum: 0, maximum: 6, description: '0 = Monday' }
+        temperatureC: { type: number, minimum: -20, maximum: 45 }
+        discountPct: { type: number, minimum: 0, maximum: 90 }
+        payday: { type: boolean, default: false }
+        holiday: { type: boolean, default: false }
+        model: { type: string, enum: [naive, moving_average, regression], default: regression }
+        seed: { type: integer, default: 42 }
+    SimulateRequest:
+      type: object
+      properties:
+        seed: { type: integer, default: 42 }
+        weekday: { type: integer, minimum: 0, maximum: 6 }
+        temperatureC: { type: number, minimum: -20, maximum: 45 }
+        payday: { type: boolean }
+        holiday: { type: boolean }
+        decisions:
+          type: object
+          description: Per-product overrides; missing products use the AI recommendation.
+          additionalProperties:
+            type: object
+            properties:
+              orderUnits: { type: integer, minimum: 0 }
+              discountPct: { type: number, minimum: 0, maximum: 90 }
+    ABTestRequest:
+      type: object
+      required: [controlVisitors, controlConversions, variantVisitors, variantConversions]
+      properties:
+        controlVisitors: { type: integer, minimum: 1 }
+        controlConversions: { type: integer, minimum: 0 }
+        variantVisitors: { type: integer, minimum: 1 }
+        variantConversions: { type: integer, minimum: 0 }
+        alpha: { type: number, default: 0.05 }
+    Envelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        requestId: { type: string, example: req_m3k9x2ab }
+        traceId: { type: string, example: trace_m3k9x2cd }
+        data: { type: object, description: Endpoint-specific payload }
+    ErrorEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean, example: false }
+        requestId: { type: string }
+        traceId: { type: string }
+        error:
+          type: object
+          properties:
+            code: { type: string, example: validation_error }
+            message: { type: string }
+            details: { nullable: true }
+  responses:
+    Ok:
+      description: Success envelope
+      headers:
+        x-request-id: { schema: { type: string } }
+        x-trace-id: { schema: { type: string } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Envelope' }
+    BadRequest:
+      description: Validation or routing error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
