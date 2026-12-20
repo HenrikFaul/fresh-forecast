@@ -5,8 +5,8 @@
   var I = window.FreshForecastIntelligence;
   var app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
-  var ASSET_V = '?v=20261220j';
-  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220j'; }
+  var ASSET_V = '?v=20261220k';
+  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220k'; }
 
   /* ---------------- helpers ---------------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -457,7 +457,7 @@
         'Every model in this game really runs in your browser.</p>' +
       '</div>' +
       '<div class="hero-art">' +
-        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261220j" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
+        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261220k" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
         '<div class="float-card fc-weather"><small>☀ Budapest now · Open-Meteo live</small><b id="liveWeather">21°C</b> <span class="up" id="liveWeatherSub">seeded · updating live</span></div>' +
         '<div class="float-card fc-stock"><small>▥ Stock availability</small><b id="liveStock">92%</b> <span class="up" id="liveDemand">+18% demand signal</span><div class="mini-bar"><i id="liveStockBar" style="width:92%"></i></div></div>' +
         '<div class="float-card fc-today"><small>🧾 Today\'s sales · live</small><b id="liveSales">€12,480</b> <span class="up">counting…</span></div>' +
@@ -472,7 +472,7 @@
       '<div class="hero-ctas"><button class="btn btn-primary" id="showcaseLive">🏪 Open Live Store</button>' +
       '<button class="btn btn-blue" id="showcasePlay">▶ Play Recruiter Mode · 3 min</button>' +
       '<button class="btn btn-ghost" id="showcaseFull">Full pilot · 3 days</button></div></div>' +
-      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220j" alt="Fresh Forecast isometric store game">' +
+      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220k" alt="Fresh Forecast isometric store game">' +
       '<span class="fx-burst b3" aria-hidden="true">AKCIÓ<br>-30%</span><span class="game-play-badge">▶ PLAY</span></button></section>' +
     parksideStripHtml() +
     '<section class="mode-strip">' +
@@ -1124,7 +1124,7 @@
 
   /* ---------------- live store (canvas isometric) ---------------- */
   var sim = null;
-  function stopStoreSim() { if (sim && sim.raf) cancelAnimationFrame(sim.raf); sim = null; }
+  function stopStoreSim() { if (sim && sim.raf) cancelAnimationFrame(sim.raf); if (window.FF3D) window.FF3D.stop(); sim = null; }
 
   // Fixtures are 2.3 x 0.8 tiles; columns/rows leave 0.7-wide vertical
   // gaps and 1.65-wide horizontal aisles so the scene reads as a store,
@@ -1204,25 +1204,22 @@
         '<div class="event-feed" id="eventFeed" aria-live="polite"></div></aside>' +
     '</div>' +
     '<section class="card panel" style="margin-top:14px"><h3>What you are watching</h3>' +
-      '<p>Full HD photoreal store plate, walk-cycle sprites from rigged Meshy models on a mapped aisle graph with separation, ' +
+      '<p>True real-time 3D store (Three.js, Diablo-style architecture): orbit camera with mouse/touch/keyboard (WASD pan, Q/E rotate, R/F zoom), ' +
+      'grid navmesh with A* routing so nobody walks through furniture, varied articulated people with stride-locked walk cycles, ' +
       'price-elastic footfall, promo-driven stock depletion, Erlang-style queueing at 1–4 tills, item-by-item ' +
       'scanning with bag packing, and restockers who fetch the emptiest department first. ' +
-      'Honest label: a photoreal generated store plate with live sprite-animated agents — not real-time 3D, and every number is synthetic.</p></section>',
+      'Honest label: procedural low-poly 3D, not photorealism — but every movement, queue and shelf number is really simulated.</p></section>',
     'livestore');
     startStoreSim(Infinity, { sandbox: true });
-    document.getElementById('lsCamPrev').onclick = function () { setCamera((sim.camera || 0) - 1); };
-    document.getElementById('lsCamNext').onclick = function () { setCamera((sim.camera || 0) + 1); };
-    document.getElementById('lsCamName').onclick = function () { setCamera((sim.camera || 0) + 1); };
-    if (sim) document.getElementById('lsCamName').textContent = '📷 ' + CAMERAS[sim.camera || 0].name;
+    document.getElementById('lsCamPrev').onclick = function () { cyclePreset(-1); };
+    document.getElementById('lsCamNext').onclick = function () { cyclePreset(1); };
+    document.getElementById('lsCamName').onclick = function () { cyclePreset(1); };
+    document.getElementById('lsCamName').textContent = '📷 Overview';
     document.getElementById('lsLabels').onclick = function () {
-      if (sim) sim.labels = !sim.labels;
-      this.classList.toggle('off', sim && !sim.labels);
+      var on = window.FF3D ? window.FF3D.toggleLabels() : true;
+      this.classList.toggle('off', !on);
     };
-    document.getElementById('lsZoom').onclick = function () {
-      var st = document.getElementById('stage');
-      st.classList.toggle('zoomed');
-      this.textContent = st.classList.contains('zoomed') ? '🔍 Reset' : '🔍 Zoom';
-    };
+    document.getElementById('lsZoom').onclick = function () { cyclePreset(1); };
     (function () {
       var st = document.getElementById('stage'), cv = document.getElementById('storeCanvas');
       var drag = null;
@@ -1339,7 +1336,7 @@
       hudCard('#d97706', '≡', 'Queue', 'hudQueue', '0', 'at ' + G.checkouts + ' checkouts') +
       hudCard('#b4232a', '!', 'Waste risk', 'hudWaste', 'Low', 'near-expiry lines') +
     '</div>' +
-    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220j" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
+    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220k" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
     '<div class="store-layout">' +
       '<div class="store-stage" id="stage"><canvas id="storeCanvas" aria-label="Isometric live store simulation"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">Day ' + (G.dayIndex + 1) + ' · 08:00</span>' +
@@ -1371,10 +1368,10 @@
     (function () {
       var prev = document.getElementById('lsCamPrev'), next = document.getElementById('lsCamNext'),
           name = document.getElementById('lsCamName');
-      if (prev) prev.onclick = function () { setCamera((sim.camera || 0) - 1); };
-      if (next) next.onclick = function () { setCamera((sim.camera || 0) + 1); };
-      if (name) { name.onclick = function () { setCamera((sim.camera || 0) + 1); };
-        if (sim) name.textContent = '📷 ' + CAMERAS[sim.camera || 0].name; }
+      if (prev) prev.onclick = function () { cyclePreset(-1); };
+      if (next) next.onclick = function () { cyclePreset(1); };
+      if (name) { name.onclick = function () { cyclePreset(1); };
+        name.textContent = '📷 Overview'; }
     })();
     document.getElementById('actCheckout').onclick = function () { intervene('extraCheckout', this, 'Extra checkout opened — queue draining faster.'); };
     document.getElementById('actRestock').onclick = function () { intervene('restock', this, 'Restock priority set — warehouse team moving fresh lines to shelves.'); };
@@ -1431,9 +1428,64 @@
     while (feed.children.length > 7) feed.removeChild(feed.lastChild);
   }
 
+
+  /* True 3D Live Store (store3d.js, Three.js + OrbitControls).
+     Falls back to the photoreal plate sim if WebGL/module load fails. */
+  function start3DSim(duration, opts) {
+    var canvas = document.getElementById('storeCanvas');
+    if (!opts.sandbox) {
+      LS.cashiers = clamp(G.checkouts || 2, 1, 4);
+      LS.restockers = 2; LS.price = 0;
+      LS.promo = E.PRODUCTS.some(function (p) {
+        return G.decisions[p.id] && G.decisions[p.id].discountPct > 0;
+      });
+    }
+    sim = { t: 0, duration: duration, speed: 1, last: performance.now(), raf: null,
+      projection: projectDay(), agents: [], eventsFired: {}, finished: false,
+      metrics: null, worstOverlaps: 0, minAgentDist: Infinity,
+      sandbox: !!opts.sandbox, nextId: 100, plate: false, threeD: true,
+      stock: { produce: 84, bakery: 78, dairy: 88, meat: 72, frozen: 90, drinks: 82, promo: 68 },
+      salesEur: 0, lostSales: 0, served: 0, entered: 0, picked: 0,
+      scanFx: {}, history: [], _spawnAt: 0, _histAt: 0, _eventAt: {}, labels: true, camera: 0 };
+    window.__ffSim = sim;
+    var mySim = sim;
+    pushEvent('Store opened', 'True 3D store live — drag to orbit, scroll to zoom, WASD pan, Q/E rotate.', '#0b7a55', '✓');
+    pushEvent('Delivery arrived', 'Morning replenishment checked in; restockers work from the back room.', '#0b4ea2', '▣');
+    if (!sim.sandbox && G.extraIncident) pushEvent('Mini-incident',
+      'One checkout is degraded — queues will build faster. Extra checkout recommended.', '#b4232a', '!');
+    import('./store3d.js?v=20261220k').then(function () {
+      if (sim !== mySim || !document.getElementById('storeCanvas')) return;
+      try {
+        window.FF3D.start(canvas, sim, {
+          seed: (G.seed || 1) + G.dayIndex * 977 + 4242,
+          params: function () { return LS; },
+          targetCustomers: lsTargetCustomers,
+          openTills: openTills,
+          event: lsEvent,
+          onTick: function () {
+            if (!sim._hudAt || performance.now() - sim._hudAt > 120) {
+              sim._hudAt = performance.now(); updateHud();
+            }
+            if (!sim.sandbox) {
+              fireTimedEvents();
+              if (sim.t >= sim.duration && !sim.finished) finishStoreDay();
+            }
+          }
+        });
+      } catch (err) {
+        console.warn('3D store failed, plate fallback', err);
+        var fresh = canvas.cloneNode(false); canvas.replaceWith(fresh);
+        startPlateSim(duration, opts);
+      }
+    }).catch(function (err) {
+      console.warn('3D module failed, plate fallback', err);
+      if (sim === mySim) startPlateSim(duration, opts);
+    });
+  }
+
   function startStoreSim(duration, opts) {
     opts = opts || {};
-    return startPlateSim(duration, opts);
+    return start3DSim(duration, opts);
     var canvas = document.getElementById('storeCanvas');
     var stage = document.getElementById('stage');
     var ctx = canvas.getContext('2d');
@@ -2109,6 +2161,15 @@
     sim.camFade = 0; window.__ffCamera = sim.camera;
     var el = document.getElementById('lsCamName');
     if (el) el.textContent = '📷 ' + CAMERAS[sim.camera].name;
+  }
+  var presetIdx = 0;
+  function cyclePreset(dir) {
+    presetIdx = ((presetIdx + dir) % 4 + 4) % 4;
+    var name = window.FF3D ? window.FF3D.preset(presetIdx)
+      : ['Overview','Entrance','Checkouts','Top-down'][presetIdx];
+    var el = document.getElementById('lsCamName');
+    if (el) el.textContent = '📷 ' + name;
+    if (sim) sim.camera = presetIdx;
   }
   // Calibrated perspective: person height vs screen depth (front/back ~2.7x).
   function personHeight(screenY, H) {
@@ -3704,7 +3765,7 @@
         '<button class="btn btn-primary" id="boardNext" disabled>' +
         (G.dayIndex < 2 ? 'Start Day ' + (G.dayIndex + 2) + ' →' : 'See final evaluation →') + '</button></div>' +
       '</section>' +
-      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220j" alt="Leadership review meeting with an analyst presenting results"></div>' +
+      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220k" alt="Leadership review meeting with an analyst presenting results"></div>' +
         '<div class="card panel" style="margin-top:14px"><h3>What leadership is testing</h3>' +
         '<p>Can you translate MAPE, PSI and p-values into decisions about money, availability and waste — ' +
         'without hiding uncertainty? That translation is the Data &amp; AI Specialist job.</p></div></div>' +

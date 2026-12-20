@@ -1493,3 +1493,21 @@ main:has(.ls-layout){max-width:min(1780px,98vw)}
 .ls-cam-tools #lsCamName{background:#0b4ea2;color:#fff;border-color:#0b4ea2;min-width:118px}
 .ls-cam-tools button:active{transform:scale(.96)}
 @media (max-width:560px){.ls-cam-tools{max-width:72%}.ls-cam-tools #lsCamName{min-width:96px}}
+
+/* True 3D Live Store labels + price pops */
+.ff3d-labels{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.ff3d-label{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;gap:2px;
+  background:rgba(255,255,255,.92);border:1px solid rgba(11,42,82,.18);border-radius:99px;
+  padding:3px 10px 5px;font-size:11px;font-weight:800;color:#0b2a52;white-space:nowrap;
+  box-shadow:0 4px 14px rgba(4,26,61,.18)}
+.ff3d-label span{display:block;height:4px;background:#e6effa;border-radius:99px;overflow:hidden}
+.ff3d-label i{display:block;height:100%;background:#0b7a55;border-radius:99px;transition:width .4s}
+.ff3d-label.promo{background:#fff3f3;color:#b4232a}
+.ff3d-pop{position:absolute;transform:translate(-50%,-100%);background:#0b2a52;color:#fff;
+  font-size:12px;font-weight:800;border-radius:8px;padding:3px 8px;white-space:nowrap;
+  box-shadow:0 6px 18px rgba(4,26,61,.35)}
+.ls-stage canvas{cursor:grab;outline:none}
+.ls-stage canvas:active{cursor:grabbing}
+
+.ls-stage{align-self:start;width:100%}
+.store-layout .store-stage{align-self:start}
