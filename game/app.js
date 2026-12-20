@@ -5,8 +5,8 @@
   var I = window.FreshForecastIntelligence;
   var app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
-  var ASSET_V = '?v=20261220d';
-  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220d'; }
+  var ASSET_V = '?v=20261220e';
+  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220e'; }
 
   /* ---------------- helpers ---------------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -371,14 +371,14 @@
           '<span class="chip">🧱 Databricks architecture</span><span class="chip">🌐 Live APIs</span><span class="chip">🔌 MCP</span>' +
           '<span class="chip">✦ AI Copilot + optimizer</span><span class="chip">🗼 MLOps Control Tower</span>' +
           '<span class="chip">🛡 Security &amp; Trust Center</span><span class="chip">🚨 Timed incident response</span>' +
-          '<span class="chip">🛒 255-product catalogue · 44 Parkside</span>' +
+          '<span class="chip">🛒 501-product catalogue · 44 Parkside</span>' +
         '</div>' +
         '<p class="hero-note">You act as the Data &amp; AI Specialist for a Budapest pilot store. Forecast demand, set orders and prices, ' +
         'operate the store live, handle a data incident, model drift and timed security incidents (phishing, credential stuffing, exfiltration…) — then defend the numbers to leadership. ' +
         'Every model in this game really runs in your browser.</p>' +
       '</div>' +
       '<div class="hero-art">' +
-        '<div class="frame"><img src="assets/key-art-store.webp?v=20261220d" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck"></div>' +
+        '<div class="frame"><img src="assets/key-art-store.webp?v=20261220e" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck"></div>' +
         '<div class="float-card fc-weather"><small>☀ Budapest now · Open-Meteo live</small><b id="liveWeather">21°C</b> <span class="up" id="liveWeatherSub">seeded · updating live</span></div>' +
         '<div class="float-card fc-stock"><small>▥ Stock availability</small><b>92%</b><div class="mini-bar"><i style="width:92%"></i></div></div>' +
         '<div class="float-card fc-sales"><small>💱 EUR/HUF · Frankfurter live</small><b id="liveFx">Ft 366</b> <span class="up">no API key</span></div>' +
@@ -391,7 +391,7 @@
       'Customers queue, shelves empty, security incidents fire — your forecast decides what happens.</p>' +
       '<div class="hero-ctas"><button class="btn btn-primary" id="showcasePlay">▶ Play Recruiter Mode · 3 min</button>' +
       '<button class="btn btn-ghost" id="showcaseFull">Full pilot · 3 days</button></div></div>' +
-      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220d" alt="Fresh Forecast isometric store game">' +
+      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220e" alt="Fresh Forecast isometric store game">' +
       '<span class="game-play-badge">▶ PLAY</span></button></section>' +
     '<section class="mode-strip">' +
       '<button class="card mode-card featured" id="modeRecruiter"><div class="mode-ico">⏱</div>' +
@@ -410,7 +410,7 @@
         '<h3>MLOps Control Tower</h3><p>Model registry, champion/challenger shadow scoring, PSI drift with a retrain ' +
         'approval flow, experiment tracking and a closed-loop incident workflow.</p></button>' +
     '<button class="card mode-card catalog-card" data-nav="catalog"><div class="mode-ico">🛒</div>' +
-        '<h3>Product catalogue — 255 lines</h3><p>Browse 11 categories from fresh produce to 44 Parkside DIY tools, ' +
+        '<h3>Product catalogue — 501 lines</h3><p>Browse 13 categories from fresh produce to 44 Parkside DIY tools, ' +
         'search and sort by price, stock or demand, then run a live elasticity forecast on any line. ' +
         'The 12 hero SKUs feed the deep simulation; catalogue prices are simulated and labelled.</p></button>' +
     '<button class="card mode-card featured" data-nav="security"><div class="mode-ico">🛡</div>' +
@@ -476,7 +476,7 @@
     ['Explainability', 'SHAP-style forecast driver attribution with confidence and guardrails', 'impl'],
     ['Information security / cybersecurity', 'Security & Trust Center: posture, SIEM-style MITRE stream, STRIDE, timed incidents (15% of grade), hash-chained audit', 'sim'],
     ['API & AI security hardening', 'CSP/HSTS headers, validation, rate limiting, narrowed CORS, prompt-injection screening — running code, tested', 'impl'],
-    ['Assortment & catalogue analytics', '255-product catalogue (11 categories, 44 Parkside) with per-line elasticity forecast, stock cover and order advice', 'impl'],
+    ['Assortment & catalogue analytics', '501-product catalogue (13 categories, 44 Parkside) with per-line elasticity forecast, stock cover and order advice', 'impl'],
     ['MLOps: registry, shadow, retrain governance', 'MLflow-style Control Tower; v1–v3 MAPE computed live, GBM challenger simulated', 'sim']
   ];
   function badge(kind) {
@@ -1071,7 +1071,7 @@
       hudCard('#d97706', '≡', 'Queue', 'hudQueue', '0', 'at ' + G.checkouts + ' checkouts') +
       hudCard('#b4232a', '!', 'Waste risk', 'hudWaste', 'Low', 'near-expiry lines') +
     '</div>' +
-    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220d" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
+    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220e" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
     '<div class="store-layout">' +
       '<div class="store-stage" id="stage"><canvas id="storeCanvas" aria-label="Isometric live store simulation"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">Day ' + (G.dayIndex + 1) + ' · 08:00</span>' +
@@ -2349,7 +2349,7 @@
         '<button class="btn btn-primary" id="boardNext" disabled>' +
         (G.dayIndex < 2 ? 'Start Day ' + (G.dayIndex + 2) + ' →' : 'See final evaluation →') + '</button></div>' +
       '</section>' +
-      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220d" alt="Leadership review meeting with an analyst presenting results"></div>' +
+      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220e" alt="Leadership review meeting with an analyst presenting results"></div>' +
         '<div class="card panel" style="margin-top:14px"><h3>What leadership is testing</h3>' +
         '<p>Can you translate MAPE, PSI and p-values into decisions about money, availability and waste — ' +
         'without hiding uncertainty? That translation is the Data &amp; AI Specialist job.</p></div></div>' +
@@ -4574,7 +4574,7 @@
     ops: ['API & Observability', 'Call live keyless APIs, break them with the incident simulator, and read traces, logs and lineage. Try our own REST endpoints below.'],
     security: ['Security & Trust Center', 'Posture by area, simulated SIEM stream with MITRE labels, STRIDE model, timed incident drills, RBAC/GDPR views and the real hash-chained audit log. Press S anywhere to return.'],
     mlops: ['MLOps Control Tower', 'MLflow-style registry (simulated platform): promote the challenger, approve retraining when PSI crosses 0.25, inspect experiment runs and model cards, and run the incident closed loop.'], 
-    catalog: ['Product catalogue', 'Search 255 lines across 11 categories (44 Parkside DIY), filter and sort, then select any product for a live elasticity forecast: price slider, promo uplift, 7-day outlook, stock cover and order advice. Prices are simulated.'],
+    catalog: ['Product catalogue', 'Search 501 lines across 13 categories (44 Parkside DIY), filter and sort, then select any product for a live elasticity forecast: price slider, promo uplift, 7-day outlook, stock cover and order advice. Prices are simulated.'],
     help: ['Help / Guide', 'Search any topic. The ? button follows you on every screen with context help like this.']
   };
   var currentView = 'landing';
@@ -4779,7 +4779,7 @@
 
 
   /* ---------------- product catalogue (v1.4.0) ----------------
-     255 lines / 11 categories / 44 Parkside (catalog-data.js +
+     501 lines / 13 categories / 44 Parkside (catalog-data.js +
      catalog-ui.js). Selecting a line runs a live elasticity forecast:
      demand = baseDemand * (priceRatio)^elasticity * promoUplift,
      with a 7-day weekday profile, stock cover and order advice.
@@ -4999,14 +4999,18 @@
       screens[Number(e.key) - 1]();
     }
   });
-  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-    var hadController = !!navigator.serviceWorker.controller;
-    navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (hadController && !sessionStorage.getItem('ff-sw-reloaded')) {
-        sessionStorage.setItem('ff-sw-reloaded', '1'); location.reload();
-      }
-    });
-    navigator.serviceWorker.register('sw.js?v=20261220d').then(function (reg) { return reg.update(); }).catch(function () {});
+  /* Service worker REMOVED 2026-12-20: poisoned caches broke catalogue
+     images on returning phones. Unregister any old SW + purge caches.
+     Portfolio demo: reliability over offline PWA. */
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function (regs) {
+      regs.forEach(function (r) { r.unregister(); });
+    }).catch(function () {});
+  }
+  if (window.caches && caches.keys) {
+    caches.keys().then(function (keys) {
+      keys.forEach(function (k) { caches.delete(k); });
+    }).catch(function () {});
   }
   initHelpFab();
   initCopilot();

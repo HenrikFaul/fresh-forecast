@@ -134,7 +134,7 @@
       var low = p.stock < p.baseDemand * 2;
       return '<button type="button" class="ffc-card' + (state.selectedId === p.id ? ' selected' : '') +
         '" data-id="' + esc(p.id) + '" aria-label="' + esc(p.name) + '">' +
-        '<img loading="lazy" decoding="async" src="' + esc(p.image) + '?v=20261220d" alt="' + esc(p.name) + '">' +
+        '<img loading="lazy" decoding="async" src="' + esc(p.image) + '?v=20261220e" alt="' + esc(p.name) + '">' +
         '<span class="ffc-body" style="display:block">' +
         '<span class="ffc-name" style="display:block">' + esc(lang === 'en' ? p.nameEn : p.name) + '</span>' +
         '<span class="ffc-cat" style="display:block">' + esc(catName[p.category] || p.category) + '</span>' +
