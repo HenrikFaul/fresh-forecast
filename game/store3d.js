@@ -362,10 +362,10 @@ function buildStore(){
         g.textAlign='center';g.textBaseline='middle';g.fillText('L É D A',w/2,h/2-6);})});
     const sign=new THREE.Mesh(new THREE.PlaneGeometry(11,1.7),m);
     sign.position.set(0,5.85,z);sign.rotation.y=ry;scene.add(sign);
-    seg.items.push({mesh:sign,mat:m,base:1});});
+    }); // sign stays visible as landmark while wall fades
   const discF=disc.clone();discF.material=disc.material.clone();
   discF.position.set(-17,5.1,16.48);scene.add(discF);
-  W.front.items.push({mesh:discF,mat:discF.material,base:1});
+
 }
 
 /* ---------- varied articulated people ---------- */
