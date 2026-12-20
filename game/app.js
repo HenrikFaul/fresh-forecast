@@ -5,8 +5,8 @@
   var I = window.FreshForecastIntelligence;
   var app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
-  var ASSET_V = '?v=20261220i';
-  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220i'; }
+  var ASSET_V = '?v=20261220j';
+  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220j'; }
 
   /* ---------------- helpers ---------------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -457,7 +457,7 @@
         'Every model in this game really runs in your browser.</p>' +
       '</div>' +
       '<div class="hero-art">' +
-        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261220i" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
+        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261220j" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
         '<div class="float-card fc-weather"><small>☀ Budapest now · Open-Meteo live</small><b id="liveWeather">21°C</b> <span class="up" id="liveWeatherSub">seeded · updating live</span></div>' +
         '<div class="float-card fc-stock"><small>▥ Stock availability</small><b id="liveStock">92%</b> <span class="up" id="liveDemand">+18% demand signal</span><div class="mini-bar"><i id="liveStockBar" style="width:92%"></i></div></div>' +
         '<div class="float-card fc-today"><small>🧾 Today\'s sales · live</small><b id="liveSales">€12,480</b> <span class="up">counting…</span></div>' +
@@ -472,7 +472,7 @@
       '<div class="hero-ctas"><button class="btn btn-primary" id="showcaseLive">🏪 Open Live Store</button>' +
       '<button class="btn btn-blue" id="showcasePlay">▶ Play Recruiter Mode · 3 min</button>' +
       '<button class="btn btn-ghost" id="showcaseFull">Full pilot · 3 days</button></div></div>' +
-      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220i" alt="Fresh Forecast isometric store game">' +
+      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220j" alt="Fresh Forecast isometric store game">' +
       '<span class="fx-burst b3" aria-hidden="true">AKCIÓ<br>-30%</span><span class="game-play-badge">▶ PLAY</span></button></section>' +
     parksideStripHtml() +
     '<section class="mode-strip">' +
@@ -1190,7 +1190,11 @@
         '<div class="store-clock"><span id="clockLabel">Live Store · open</span>' +
         '<div class="bar"><i id="clockBar" style="width:100%"></i></div>' +
         '<span id="fpsChip" class="muted" style="font-size:12px">FPS — · quality high</span></div>' +
-        '<div class="ls-stage-tools"><button id="lsLabels" type="button">🏷 Labels</button>' +
+        '<div class="ls-stage-tools ls-cam-tools">' +
+        '<button id="lsCamPrev" type="button" aria-label="Rotate camera left">◀</button>' +
+        '<button id="lsCamName" type="button" aria-label="Camera angle">📷 Overview</button>' +
+        '<button id="lsCamNext" type="button" aria-label="Rotate camera right">▶</button>' +
+        '<button id="lsLabels" type="button">🏷 Labels</button>' +
         '<button id="lsZoom" type="button">🔍 Zoom</button></div></div>' +
       '<aside class="card events-panel"><h3>Live metrics <span class="live-dot">● LIVE</span></h3>' +
         '<div class="ls-metrics" id="lsMetrics"></div>' +
@@ -1206,6 +1210,10 @@
       'Honest label: a photoreal generated store plate with live sprite-animated agents — not real-time 3D, and every number is synthetic.</p></section>',
     'livestore');
     startStoreSim(Infinity, { sandbox: true });
+    document.getElementById('lsCamPrev').onclick = function () { setCamera((sim.camera || 0) - 1); };
+    document.getElementById('lsCamNext').onclick = function () { setCamera((sim.camera || 0) + 1); };
+    document.getElementById('lsCamName').onclick = function () { setCamera((sim.camera || 0) + 1); };
+    if (sim) document.getElementById('lsCamName').textContent = '📷 ' + CAMERAS[sim.camera || 0].name;
     document.getElementById('lsLabels').onclick = function () {
       if (sim) sim.labels = !sim.labels;
       this.classList.toggle('off', sim && !sim.labels);
@@ -1331,12 +1339,16 @@
       hudCard('#d97706', '≡', 'Queue', 'hudQueue', '0', 'at ' + G.checkouts + ' checkouts') +
       hudCard('#b4232a', '!', 'Waste risk', 'hudWaste', 'Low', 'near-expiry lines') +
     '</div>' +
-    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220i" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
+    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220j" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
     '<div class="store-layout">' +
       '<div class="store-stage" id="stage"><canvas id="storeCanvas" aria-label="Isometric live store simulation"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">Day ' + (G.dayIndex + 1) + ' · 08:00</span>' +
         '<div class="bar"><i id="clockBar" style="width:0%"></i></div>' +
-        '<span id="fpsChip" class="muted" style="font-size:12px">FPS — · quality high</span></div></div>' +
+        '<span id="fpsChip" class="muted" style="font-size:12px">FPS — · quality high</span></div>' +
+        '<div class="ls-stage-tools ls-cam-tools">' +
+        '<button id="lsCamPrev" type="button" aria-label="Rotate camera left">◀</button>' +
+        '<button id="lsCamName" type="button">📷 Overview</button>' +
+        '<button id="lsCamNext" type="button" aria-label="Rotate camera right">▶</button></div></div>' +
       '<aside class="card events-panel"><h3>Event log <span class="live-dot">● LIVE</span></h3>' +
         '<div class="event-feed" id="eventFeed" aria-live="polite"></div>' +
         '<div style="margin-top:auto;padding-top:14px"><h3 style="font-size:14px;margin-bottom:9px">Department status</h3>' +
@@ -1356,6 +1368,14 @@
       '<button class="btn btn-ghost" id="skipStore">Skip to results →</button></div>');
 
     startStoreSim(duration);
+    (function () {
+      var prev = document.getElementById('lsCamPrev'), next = document.getElementById('lsCamNext'),
+          name = document.getElementById('lsCamName');
+      if (prev) prev.onclick = function () { setCamera((sim.camera || 0) - 1); };
+      if (next) next.onclick = function () { setCamera((sim.camera || 0) + 1); };
+      if (name) { name.onclick = function () { setCamera((sim.camera || 0) + 1); };
+        if (sim) name.textContent = '📷 ' + CAMERAS[sim.camera || 0].name; }
+    })();
     document.getElementById('actCheckout').onclick = function () { intervene('extraCheckout', this, 'Extra checkout opened — queue draining faster.'); };
     document.getElementById('actRestock').onclick = function () { intervene('restock', this, 'Restock priority set — warehouse team moving fresh lines to shelves.'); };
     document.getElementById('actFlash').onclick = function () { intervene('flashSale', this, 'Near-expiry markdown live — waste risk falling, margin under pressure.'); };
@@ -1961,6 +1981,14 @@
   });
   var MESHY_CUSTOMERS = ['char_young_woman', 'char_middle_aged_man',
     'char_elderly_woman', 'char_young_man_backpack'];
+  // Photoreal people atlases: 4 stride frames x 3 rows (front/back/left),
+  // cell 256x320 feet-anchored, generated + alpha-matted (assets-src/people).
+  var PEOPLE = [];
+  for (var pi = 0; pi < 6; pi++) {
+    var pimg = new Image();
+    pimg.src = 'assets/sprites/people/photo-' + pi + '.webp' + ASSET_V;
+    PEOPLE.push(pimg);
+  }
   // v1.3.0 procedural FX/decor sprites (assets/sprites/v13/, see its README).
   var FX = {};
   ['fx/starburst_akcio', 'fx/coupon_icon', 'decor/garland'].forEach(function (name) {
@@ -2027,6 +2055,65 @@
    * ================================================================ */
   var PLATE_IMG = new Image();
   PLATE_IMG.src = 'assets/store-plate.webp' + ASSET_V;
+  /* Rotatable camera: three photoreal plates of the same generic store.
+     Agents live in store coordinates (= plate A normalized space); each
+     camera projects store XY -> screen XY through a bilinear grid
+     calibrated on landmarks (entrance, tills, produce, bakery, freezers).
+     Switching cameras crossfades plates while agent screen positions
+     morph between projections, so the store feels rotated, not cut. */
+  var CAMERAS = [
+    { id: 'overview', name: 'Overview', file: 'assets/store-plate.webp',
+      grid: [[[0,0],[.5,0],[1,0]],[[0,.5],[.5,.5],[1,.5]],[[0,1],[.5,1],[1,1]]],
+      occluders: [[[0,.86],[.52,.86],[.52,1],[0,1]]] },
+    { id: 'entrance', name: 'Entrance', file: 'assets/store-plate-b.webp',
+      grid: [[[.24,.15],[.62,.11],[.98,.17]],[[.20,.46],[.60,.53],[.93,.57]],[[.01,.99],[.47,.93],[.99,.87]]],
+      occluders: [[[0,.70],[.34,.62],[.46,.86],[.30,1],[0,1]]] },
+    { id: 'bakery', name: 'Bakery', file: 'assets/store-plate-c.webp',
+      grid: [[[.84,.09],[.48,.07],[.07,.13]],[[.89,.46],[.50,.48],[.11,.51]],[[.94,.97],[.50,.99],[.04,.93]]],
+      occluders: [[[0,.72],[.24,.60],[.30,1],[0,1]],[[.74,.60],[1,.72],[1,1],[.72,1]]] }
+  ];
+  CAMERAS.forEach(function (c) { c.img = new Image(); c.img.src = c.file + ASSET_V; });
+  function camProject(x, y, camIdx) {
+    var g = CAMERAS[camIdx].grid;
+    var gx = clamp(x, 0, 1) * 2, gy = clamp(y, 0, 1) * 2;
+    var ix = Math.min(1, Math.floor(gx)), iy = Math.min(1, Math.floor(gy));
+    var fx = gx - ix, fy = gy - iy;
+    function lerpPt(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+    var top = lerpPt(g[iy][ix], g[iy][ix + 1], fx);
+    var bot = lerpPt(g[iy + 1][ix], g[iy + 1][ix + 1], fx);
+    var r = lerpPt(top, bot, fy);
+    return { x: r[0], y: r[1] };
+  }
+  function agentScreen(a) {
+    var cur = camProject(a.px, a.py, sim.camera || 0);
+    if (sim.camFade != null && sim.camFade < 1 && sim.camFrom != null) {
+      var old = camProject(a.px, a.py, sim.camFrom);
+      var t = sim.camFade; t = t * t * (3 - 2 * t);
+      return { x: old.x + (cur.x - old.x) * t, y: old.y + (cur.y - old.y) * t };
+    }
+    return cur;
+  }
+  function storeProject(x, y) {
+    var cur = camProject(x, y, sim.camera || 0);
+    if (sim.camFade != null && sim.camFade < 1 && sim.camFrom != null) {
+      var old = camProject(x, y, sim.camFrom);
+      var t = sim.camFade; t = t * t * (3 - 2 * t);
+      return { x: old.x + (cur.x - old.x) * t, y: old.y + (cur.y - old.y) * t };
+    }
+    return cur;
+  }
+  function setCamera(idx) {
+    if (!sim || idx === sim.camera) return;
+    sim.camFrom = sim.camera || 0;
+    sim.camera = ((idx % CAMERAS.length) + CAMERAS.length) % CAMERAS.length;
+    sim.camFade = 0; window.__ffCamera = sim.camera;
+    var el = document.getElementById('lsCamName');
+    if (el) el.textContent = '📷 ' + CAMERAS[sim.camera].name;
+  }
+  // Calibrated perspective: person height vs screen depth (front/back ~2.7x).
+  function personHeight(screenY, H) {
+    return H * (0.054 + 0.238 * Math.pow(clamp(screenY, 0, 1), 1.50));
+  }
   var PLATE = {
     frontY: 0.685, backY: 0.240,
     lanes: [0.105, 0.255, 0.362, 0.500, 0.715],
@@ -2114,7 +2201,7 @@
       px: PLATE.entrance.x, py: PLATE.entrance.y, path: [], vx: 0, vy: 0,
       till: -1, slot: -1, visits: 0, pickedItems: 0, seed: rng(),
       speed: 0.084 + rng() * 0.030, cart: rng() > 0.58, basket: rng() > 0.45,
-      meshy: MESHY_CUSTOMERS[id % 4], archetype: id % 8, dir: 1, pose: 'walk',
+      meshy: MESHY_CUSTOMERS[id % 4], photo: id % 6, stride: rng() * 0.07, svx: 0, svy: 0, archetype: id % 8, dir: 1, pose: 'walk',
       moving: false, frameDist: rng() * 4, color: '#33465f' };
     if (initial) {
       var depts = ['produce', 'bakery', 'dairy', 'meat', 'frozen', 'drinks', 'promo'];
@@ -2157,7 +2244,7 @@
       stock: { produce: 84, bakery: 78, dairy: 88, meat: 72, frozen: 90, drinks: 82, promo: 68 },
       salesEur: 0, lostSales: 0, served: 0, entered: 0, picked: 0,
       scanFx: {}, history: [], _spawnAt: 0, _histAt: 0, _eventAt: {},
-      labels: true, doorGlowAt: 0 };
+      labels: true, doorGlowAt: 0, camera: (window.__ffCamera || 0), camFrom: null, camFade: 1 };
     window.__ffSim = sim;
     // Staff: 4 cashiers, 3 restockers, 1 manager.
     var staffDefs = [];
@@ -2171,7 +2258,7 @@
         tillIdx: s.tillIdx, restIdx: s.restIdx, state: 'staff', wait: 0,
         px: s.x, py: s.y, path: [], vx: 0, vy: 0, till: -1, slot: -1,
         visits: 0, seed: rng(), speed: 0.096, cart: false, basket: false,
-        meshy: 'char_store_worker', archetype: 8, dir: 1,
+        meshy: 'char_store_worker', photo: 3, stride: rng() * 0.07, svx: 0, svy: 0, archetype: 8, dir: 1,
         pose: s.role === 'cashier' ? 'pay' : 'idle', moving: false,
         frameDist: rng() * 4, color: '#0b4ea2' });
     });
@@ -2220,6 +2307,7 @@
         if (!sim._hudAt || now - sim._hudAt > 120) { sim._hudAt = now; updateHud(); }
         if (!sim.sandbox) fireTimedEvents();
       }
+      if (sim.camFade < 1) sim.camFade = Math.min(1, sim.camFade + rawDt / 650);
       drawPlateStore(ctx);
       if (!sim.sandbox && sim.t >= sim.duration && !sim.finished) { finishStoreDay(); return; }
       sim.raf = requestAnimationFrame(frame);
@@ -2320,36 +2408,66 @@
           plateShopTarget(a, rng); a.state = 'enter';
         }
       }
-      // --- movement along path (perspective: vertical slower) ---
+      // --- movement: acceleration/deceleration, stride-locked steps ---
       a.moving = false;
+      var desiredVx = 0, desiredVy = 0;
       if (a.wait <= 0 && a.path && a.path.length) {
         var tgt = a.path[0];
         var dx = tgt.x - a.px, dy = tgt.y - a.py;
         var dist = Math.hypot(dx, dy * 1.55);
-        if (dist < 0.006) { a.path.shift(); }
+        if (dist < 0.005) { a.path.shift(); }
         else {
-          var sp = a.speed * (0.72 + a.py * 0.55);
-          var vx = dx / dist * sp, vy = dy / dist * sp / 1.55;
-          // gentle separation
+          // Ease out near target, ease in from standstill (no sliding starts).
+          var sp = a.speed * (0.72 + a.py * 0.55) * clamp(dist / 0.045, 0.30, 1);
+          desiredVx = dx / dist * sp; desiredVy = dy / dist * sp / 1.55;
+          // Separation steering: keep bodies apart before they touch.
           sim.agents.forEach(function (o) {
             if (o === a) return;
             var sx = a.px - o.px, sy = (a.py - o.py) * 1.55;
             var sd = Math.hypot(sx, sy);
-            if (sd > 1e-5 && sd < 0.020) {
-              vx += sx / sd * (0.020 - sd) * 1.6;
-              vy += sy / sd * (0.020 - sd) * 1.0;
+            if (sd > 1e-5 && sd < 0.034) {
+              var push = (0.034 - sd) * 2.4;
+              desiredVx += sx / sd * push;
+              desiredVy += sy / sd * push / 1.55;
             }
           });
-          a.px += vx * dt; a.py += vy * dt;
-          a.vx = vx; a.vy = vy; a.moving = true;
-          a.frameDist += Math.hypot(vx, vy * 1.55) * dt * 14;
-          a.dir = vy >= 0 ? (vx >= 0 ? 0 : 1) : (vx >= 0 ? 2 : 3);
-          a.pose = 'walk';
         }
       }
+      // Smooth velocity (turning + accel), then integrate.
+      var blend = 1 - Math.exp(-dt * 5.2);
+      a.svx = (a.svx || 0) + (desiredVx - (a.svx || 0)) * blend;
+      a.svy = (a.svy || 0) + (desiredVy - (a.svy || 0)) * blend;
+      var spd = Math.hypot(a.svx, a.svy * 1.55);
+      if (spd > 0.004) {
+        a.px += a.svx * dt; a.py += a.svy * dt;
+        a.vx = a.svx; a.vy = a.svy; a.moving = true;
+        // Stride locked to ground distance: one frame per step length.
+        a.stride = (a.stride || 0) + spd * dt;
+        a.frameDist += spd * dt * 14;
+        a.dir = a.svy >= 0 ? (a.svx >= 0 ? 0 : 1) : (a.svx >= 0 ? 2 : 3);
+        if (a.wait <= 0) a.pose = 'walk';
+      } else { a.svx = 0; a.svy = 0; }
     });
     if (sim.agents.some(function (a) { return a.dead; })) {
       sim.agents = sim.agents.filter(function (a) { return !a.dead; });
+    }
+    // Hard de-overlap: bodies never interpenetrate (cashiers stay planted).
+    for (var iter = 0; iter < 3; iter++) {
+      for (var i2 = 0; i2 < sim.agents.length; i2++) {
+        for (var k2 = i2 + 1; k2 < sim.agents.length; k2++) {
+          var A2 = sim.agents[i2], B2 = sim.agents[k2];
+          var ddx = B2.px - A2.px, ddy = (B2.py - A2.py) * 1.55;
+          var dd = Math.hypot(ddx, ddy), minSep = 0.024;
+          if (dd > 1e-6 && dd < minSep) {
+            var push2 = (minSep - dd) / 2;
+            var ux = ddx / dd, uy = ddy / dd / 1.55;
+            var aFixed = A2.staff && A2.role === 'cashier';
+            var bFixed = B2.staff && B2.role === 'cashier';
+            if (!aFixed) { A2.px -= ux * push2 * (bFixed ? 2 : 1); A2.py -= uy * push2 * (bFixed ? 2 : 1); }
+            if (!bFixed) { B2.px += ux * push2 * (aFixed ? 2 : 1); B2.py += uy * push2 * (aFixed ? 2 : 1); }
+          }
+        }
+      }
     }
     var overlaps = 0, minD = Infinity;
     for (var i = 0; i < sim.agents.length; i++) {
@@ -2357,7 +2475,7 @@
         var A = sim.agents[i], B = sim.agents[k];
         var d = Math.hypot(A.px - B.px, (A.py - B.py) * 1.55);
         if (d < minD) minD = d;
-        if (d < 0.013) overlaps++;
+        if (d < 0.016) overlaps++;
       }
     }
     if (overlaps > sim.worstOverlaps) sim.worstOverlaps = overlaps;
@@ -2369,7 +2487,13 @@
     var W = sim.W, H = sim.H, now = performance.now();
     function X(u) { return u * W; }
     function Y(v) { return v * H; }
-    if (meshyReady(PLATE_IMG)) ctx.drawImage(PLATE_IMG, 0, 0, W, H);
+    var camImg = CAMERAS[sim.camera || 0].img;
+    if (sim.camFade < 1 && sim.camFrom != null && meshyReady(CAMERAS[sim.camFrom].img)) {
+      ctx.drawImage(CAMERAS[sim.camFrom].img, 0, 0, W, H);
+      ctx.save(); ctx.globalAlpha = sim.camFade;
+      if (meshyReady(camImg)) ctx.drawImage(camImg, 0, 0, W, H);
+      ctx.restore();
+    } else if (meshyReady(camImg)) ctx.drawImage(camImg, 0, 0, W, H);
     else {
       var g = ctx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, '#dfeaf6'); g.addColorStop(1, '#f6ead2');
@@ -2397,18 +2521,27 @@
       var stock = sim.stock[dept], z = PLATE.depts[dept].zone;
       var empty = clamp((72 - stock) / 72, 0, 1);
       if (empty > 0.03) {
-        ctx.fillStyle = 'rgba(38,34,30,' + (empty * 0.34).toFixed(3) + ')';
-        rr(X(z[0]), Y(z[1]), X(z[2]), Y(z[3]) * empty, 8); ctx.fill();
-        ctx.fillStyle = 'rgba(240,238,232,' + (empty * 0.20).toFixed(3) + ')';
-        for (var s = 0; s < 3; s++) {
-          ctx.fillRect(X(z[0]) + 6, Y(z[1]) + Y(z[3]) * empty * (0.25 + s * 0.28),
-            X(z[2]) - 12, Math.max(2, H * 0.004));
+        var corners = [[z[0], z[1]], [z[0] + z[2], z[1]],
+          [z[0] + z[2], z[1] + z[3] * empty], [z[0], z[1] + z[3] * empty]]
+          .map(function (c) { return storeProject(c[0], c[1]); });
+        ctx.beginPath();
+        corners.forEach(function (c, i) { i ? ctx.lineTo(X(c.x), Y(c.y)) : ctx.moveTo(X(c.x), Y(c.y)); });
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(38,34,30,' + (empty * 0.34).toFixed(3) + ')'; ctx.fill();
+        // pale empty shelf strips + shelf-edge label ticks
+        ctx.save(); ctx.clip();
+        ctx.fillStyle = 'rgba(240,238,232,' + (empty * 0.22).toFixed(3) + ')';
+        for (var s2 = 0; s2 < 3; s2++) {
+          var sy2 = Y(corners[0].y) + (Y(corners[3].y) - Y(corners[0].y)) * (0.25 + s2 * 0.28);
+          ctx.fillRect(0, sy2, W, Math.max(2, H * 0.004));
         }
+        ctx.restore();
       }
     });
     // Promo pallet on the front aisle + AKCIÓ starburst.
     (function () {
-      var cx = X(0.520), baseY = Y(0.706), w = W * 0.064;
+      var promoPt = storeProject(0.520, 0.706);
+      var cx = X(promoPt.x), baseY = Y(promoPt.y), w = W * 0.064 * (0.55 + promoPt.y);
       var level = clamp(sim.stock.promo / 100, 0, 1);
       ctx.fillStyle = 'rgba(4,26,61,.25)';
       ctx.beginPath(); ctx.ellipse(cx, baseY, w * 0.58, w * 0.13, 0, 0, 7); ctx.fill();
@@ -2418,12 +2551,20 @@
       var cols = ['#c8433c', '#e8c832', '#31597f', '#3d7a5c'];
       for (var r = 0; r < rows; r++) {
         for (var c = 0; c < 4; c++) {
-          ctx.fillStyle = cols[(r + c) % 4];
-          var bw = w / 4.4, bh = H * 0.026;
-          rr(cx - w / 2 + c * (w / 4) + 2, baseY - H * 0.012 - (r + 1) * bh, bw, bh - 2, 3);
-          ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,.75)';
-          ctx.fillRect(cx - w / 2 + c * (w / 4) + 5, baseY - H * 0.012 - (r + 1) * bh + 3, bw - 6, 3);
+          var bw = w / 4.4, bh = H * 0.030 * (0.55 + promoPt.y);
+          var packIds = ['apple', 'orange-juice', 'milk-chocolate', 'baguette'];
+          var packImg = CATALOG_IMG[packIds[(r + c) % 4]];
+          if (meshyReady(packImg)) {
+            ctx.save();
+            ctx.shadowColor = 'rgba(4,26,61,.35)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
+            ctx.drawImage(packImg, cx - w / 2 + c * (w / 4) + 1,
+              baseY - H * 0.012 - (r + 1) * bh, bw, bh);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = cols[(r + c) % 4];
+            rr(cx - w / 2 + c * (w / 4) + 2, baseY - H * 0.012 - (r + 1) * bh, bw, bh - 2, 3);
+            ctx.fill();
+          }
         }
       }
       if (LS.promo) {
@@ -2444,21 +2585,25 @@
     // Entrance glow on spawn.
     if (now - sim.doorGlowAt < 900) {
       var ga = 0.30 * (1 - (now - sim.doorGlowAt) / 900);
-      var gg = ctx.createRadialGradient(X(0.905), Y(0.82), 4, X(0.905), Y(0.82), W * 0.09);
+      var doorPt = storeProject(0.905, 0.82);
+      var gg = ctx.createRadialGradient(X(doorPt.x), Y(doorPt.y), 4, X(doorPt.x), Y(doorPt.y), W * 0.09);
       gg.addColorStop(0, 'rgba(255,225,130,' + ga + ')'); gg.addColorStop(1, 'rgba(255,225,130,0)');
-      ctx.fillStyle = gg; ctx.fillRect(X(0.80), Y(0.62), W * 0.20, H * 0.38);
+      ctx.fillStyle = gg; ctx.fillRect(X(doorPt.x) - W * 0.10, Y(doorPt.y) - H * 0.20, W * 0.20, H * 0.38);
     }
     // Checkout scan FX: items on belt, scanner flash, price pop, bag.
     sim.agents.forEach(function (a) {
       if (a.staff || a.state !== 'queue' || a.slot !== 0 || !a.paid) return;
-      var tx = X(PLATE.tills[a.till]);
-      var beltTop = Y(0.760), beltBot = Y(0.905);
+      var tillPt = storeProject(PLATE.tills[a.till], 0.845);
+      var tx = X(tillPt.x);
+      var beltTop = Y(tillPt.y) - H * 0.085, beltBot = Y(tillPt.y) + H * 0.060;
       var itemCols = ['#e30613', '#fce300', '#0b7a55', '#0b4ea2', '#f59e0b'];
       var remaining = Math.max(0, (a.items || 0) - (a.scanned || 0));
       for (var i = 0; i < Math.min(remaining, 5); i++) {
         ctx.fillStyle = itemCols[(i + a.till) % itemCols.length];
         var iw = W * 0.016, ih = H * 0.024;
-        rr(tx - iw / 2, beltTop + i * ih * 1.25, iw, ih, 3); ctx.fill();
+        var scanPack = CATALOG_IMG[['apple','milk-chocolate','cheese-slices','salami','fries'][(i + a.till) % 5]];
+        if (meshyReady(scanPack)) ctx.drawImage(scanPack, tx - iw / 2, beltTop + i * ih * 1.25, iw, ih);
+        else { rr(tx - iw / 2, beltTop + i * ih * 1.25, iw, ih, 3); ctx.fill(); }
         ctx.fillStyle = 'rgba(255,255,255,.8)';
         ctx.fillRect(tx - iw / 2 + 3, beltTop + i * ih * 1.25 + 3, iw - 6, 3);
       }
@@ -2466,18 +2611,18 @@
       if (fx && now - fx.at < 420) {
         var fa = 1 - (now - fx.at) / 420;
         ctx.fillStyle = 'rgba(227,6,19,' + (0.55 * fa) + ')';
-        ctx.fillRect(tx - W * 0.020, Y(0.838), W * 0.040, Math.max(2, H * 0.005));
+        ctx.fillRect(tx - W * 0.020, Y(tillPt.y) - H * 0.007, W * 0.040, Math.max(2, H * 0.005));
         ctx.fillStyle = 'rgba(255,255,255,.95)';
         var label = '€' + fx.price.toFixed(2) + ' · ' + fx.scanned + '/' + fx.items;
         ctx.font = '800 ' + Math.max(11, W * 0.012) + 'px Archivo, system-ui, sans-serif';
         var lw = ctx.measureText(label).width + 18, lh = Math.max(20, H * 0.032);
-        var ly = Y(0.800) - (1 - fa) * H * 0.02;
+        var ly = Y(tillPt.y) - H * 0.045 - (1 - fa) * H * 0.02;
         rr(tx - lw / 2, ly - lh / 2, lw, lh, lh / 2); ctx.fill();
         ctx.fillStyle = '#06265c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(label, tx, ly + 1);
       }
       // Bag filling at packing end.
-      var bagX = tx + W * 0.038, bagY = Y(0.925);
+      var bagX = tx + W * 0.038, bagY = Y(tillPt.y) + H * 0.080;
       var fill = (a.items ? (a.scanned || 0) / a.items : 0);
       ctx.fillStyle = '#fce300';
       ctx.beginPath();
@@ -2494,8 +2639,22 @@
       }
     });
     // Agents sorted by depth.
-    var sorted = sim.agents.slice().sort(function (a, b) { return a.py - b.py; });
+    var sorted = sim.agents.slice().sort(function (a, b) {
+      return agentScreen(a).y - agentScreen(b).y;
+    });
     sorted.forEach(function (a) { drawPlatePerson(ctx, a, now); });
+    // Foreground occlusion: redraw plate foreground slices (checkout
+    // counters / bakery shelves) over agents standing behind them.
+    if (sim.camFade >= 1 && meshyReady(camImg)) {
+      CAMERAS[sim.camera || 0].occluders.forEach(function (poly) {
+        ctx.save();
+        ctx.beginPath();
+        poly.forEach(function (pt, i) { i ? ctx.lineTo(X(pt[0]), Y(pt[1])) : ctx.moveTo(X(pt[0]), Y(pt[1])); });
+        ctx.closePath(); ctx.clip();
+        ctx.drawImage(camImg, 0, 0, W, H);
+        ctx.restore();
+      });
+    }
     // Department labels + stock bars (toggleable).
     if (sim.labels) {
       Object.keys(PLATE.depts).forEach(function (dept) {
@@ -2505,7 +2664,8 @@
         var fs = clamp(W * 0.011, 10, 21);
         ctx.font = '800 ' + fs + 'px Archivo, system-ui, sans-serif';
         var twd = ctx.measureText(name).width + fs * 1.7;
-        var px = clamp(X(d.lx) - twd / 2, 4, W - twd - 4), py = Y(d.ly);
+        var labelPt = storeProject(d.lx, d.ly);
+        var px = clamp(X(labelPt.x) - twd / 2, 4, W - twd - 4), py = clamp(Y(labelPt.y), 4, H - 40);
         var ph = fs + 9;
         ctx.fillStyle = 'rgba(4,26,61,.28)';
         rr(px + 2, py + 3, twd, ph, ph / 2); ctx.fill();
@@ -2525,38 +2685,81 @@
   }
   function drawPlatePerson(ctx, a, now) {
     var W = sim.W, H = sim.H;
-    var cx = a.px * W, groundY = a.py * H;
-    var h = H * (0.063 + 0.148 * a.py);
+    var pt = agentScreen(a);
+    var cx = pt.x * W, groundY = pt.y * H;
+    var h = personHeight(pt.y, H);
     if (a.archetype === 6) h *= 0.86;
-    var w = h * 0.75;
-    // contact shadow
-    ctx.fillStyle = 'rgba(30,25,18,.16)';
-    ctx.beginPath(); ctx.ellipse(cx + w * 0.06, groundY + 2, w * 0.42, h * 0.045, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = 'rgba(30,25,18,.26)';
-    ctx.beginPath(); ctx.ellipse(cx, groundY + 1, w * 0.28, h * 0.030, 0, 0, 7); ctx.fill();
-    var frontX = (a.dir === 0 || a.dir === 2) ? 1 : -1;
-    var frontY = (a.dir === 0 || a.dir === 1) ? 1 : -1;
+    var w = h * 0.80;
+    // Screen-space heading decides sprite row (works in every camera).
+    var sp2 = storeProject(a.px + (a.svx || 0) * 0.6, a.py + (a.svy || 0) * 0.6);
+    var hvx = sp2.x - pt.x, hvy = sp2.y - pt.y;
+    if (!a.moving) { hvx = a._hvx || 0; hvy = a._hvy == null ? 1 : a._hvy; }
+    else { a._hvx = hvx; a._hvy = hvy; }
+    var frontX = hvx >= 0 ? 1 : -1;
+    var frontY = hvy >= 0 ? 1 : -1;
+    // Long soft shadow cast away from the warm key light + floor reflection.
+    ctx.fillStyle = 'rgba(38,30,20,.13)';
+    ctx.beginPath();
+    ctx.ellipse(cx + w * 0.22, groundY + h * 0.012, w * 0.52, h * 0.040, -0.18, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(38,30,20,.28)';
+    ctx.beginPath(); ctx.ellipse(cx, groundY + 1, w * 0.30, h * 0.028, 0, 0, 7); ctx.fill();
     if (!a.staff && a.cart) {
       var cartImg = MESHY['prop_shopping_cart_' + (frontY > 0 ? 45 : 135)];
-      drawMeshy(ctx, cartImg, cx + frontX * w * 0.58, groundY + 2, h * 0.60, frontX < 0, 0);
+      ctx.save(); ctx.globalAlpha = 0.96;
+      drawMeshy(ctx, cartImg, cx + frontX * w * 0.52, groundY + 2, h * 0.46, frontX < 0, 0);
+      ctx.restore();
     }
+    // Idle life: breathing sway, browse reach-lean, queue shuffle.
+    var sway = a.moving ? 0 : Math.sin(now / 1100 + (a.seed || 0) * 9) * h * 0.004;
+    var reach = (!a.moving && a.pose === 'pick')
+      ? 0.045 + Math.sin(now / 420 + (a.seed || 0) * 7) * 0.030 : 0;
+    var bob = a.moving ? Math.abs(Math.sin((a.stride || 0) / 0.018 * Math.PI)) * h * 0.012 : 0;
     var ok = false;
-    var walkImg = MESHY_WALK[a.meshy || 'char_young_woman'];
-    if (a.moving && meshyReady(walkImg)) {
-      var rowByDir = [0, 3, 1, 2];
-      var frame = Math.floor(a.frameDist * 2.2 + (a.seed || 0) * 8) % 8;
-      var fw = walkImg.naturalWidth / 8, fh = walkImg.naturalHeight / 4;
-      ctx.drawImage(walkImg, frame * fw, rowByDir[a.dir] * fh, fw, fh,
-        cx - w / 2, groundY - h, w, h);
+    var photo = PEOPLE[a.photo == null ? (a.id % 6) : a.photo];
+    if (meshyReady(photo)) {
+      var row, flip = false;
+      if (Math.abs(hvy) >= Math.abs(hvx) * 0.9) row = frontY > 0 ? 0 : 1;
+      else { row = 2; flip = frontX > 0; }
+      var frame = a.moving ? Math.floor((a.stride || 0) / 0.018) % 4 : 1;
+      var cw = photo.naturalWidth / 4, ch = photo.naturalHeight / 3;
+      var drawW = h * 0.98, drawH = h;
+      // Atmospheric depth: farther = slightly cooler/dimmer.
+      var bright = 0.94 + pt.y * 0.14;
+      ctx.save();
+      try { ctx.filter = 'brightness(' + bright.toFixed(2) + ') saturate(' +
+        (0.88 + pt.y * 0.18).toFixed(2) + ')'; } catch (e) {}
+      // Reflection smudge on polished tile.
+      ctx.save();
+      ctx.globalAlpha = 0.10;
+      ctx.translate(cx, groundY + drawH * 0.30);
+      ctx.scale(flip ? -1 : 1, -0.30);
+      ctx.drawImage(photo, frame * cw, row * ch, cw, ch,
+        -drawW / 2, -drawH, drawW, drawH);
+      ctx.restore();
+      ctx.translate(cx + sway, groundY - bob);
+      if (flip) ctx.scale(-1, 1);
+      if (reach) ctx.rotate(reach * frontX);
+      ctx.drawImage(photo, frame * cw, row * ch, cw, ch,
+        -drawW / 2, -drawH * 0.975, drawW, drawH);
+      ctx.restore();
       ok = true;
     }
     if (!ok) {
+      var walkImg = MESHY_WALK[a.meshy || 'char_young_woman'];
+      if (a.moving && meshyReady(walkImg)) {
+        var rowByDir = [0, 3, 1, 2];
+        var frame2 = Math.floor(a.frameDist * 2.2 + (a.seed || 0) * 8) % 8;
+        var fw = walkImg.naturalWidth / 8, fh = walkImg.naturalHeight / 4;
+        ctx.drawImage(walkImg, frame2 * fw, rowByDir[a.dir] * fh, fw, fh,
+          cx - w / 2, groundY - h, w, h);
+        ok = true;
+      }
+    }
+    if (!ok) {
       var azByDir = [45, 315, 135, 225];
-      var bob = a.moving ? 0 : Math.sin(now / 900 + (a.seed || 0) * 9) * h * 0.006;
-      var lean = a.pose === 'pick' && !a.moving
-        ? 0.05 + Math.sin(now / 380 + (a.seed || 0) * 7) * 0.025 : 0;
       ok = drawMeshy(ctx, MESHY[(a.meshy || 'char_young_woman') + '_' + azByDir[a.dir]],
-        cx, groundY - bob, h, false, lean);
+        cx, groundY - bob, h, false, reach);
     }
     if (!ok) {
       ctx.fillStyle = a.color || '#33465f';
@@ -2565,23 +2768,30 @@
     }
     if (!a.staff && !a.cart && a.basket) {
       var basketImg = MESHY['prop_shopping_basket_' + (frontY > 0 ? 45 : 135)];
-      ctx.save(); ctx.globalAlpha = 0.92;
-      drawMeshy(ctx, basketImg, cx + frontX * w * 0.42, groundY + 1, h * 0.25, frontX < 0, 0);
+      ctx.save(); ctx.globalAlpha = 0.94;
+      drawMeshy(ctx, basketImg, cx + frontX * w * 0.40, groundY - h * 0.16, h * 0.17, frontX < 0, 0);
       ctx.restore();
     }
     if (a.staff && a.role === 'restocker' && a.restockDept) {
-      // crate in hands
-      ctx.fillStyle = '#b07a3f';
-      var cw = w * 0.52, ch = h * 0.20;
-      ctx.fillRect(cx + frontX * w * 0.30 - cw / 2, groundY - h * 0.52, cw, ch);
-      ctx.fillStyle = '#8a5a28';
-      ctx.fillRect(cx + frontX * w * 0.30 - cw / 2, groundY - h * 0.52, cw, ch * 0.22);
-      ctx.fillStyle = 'rgba(255,255,255,.65)';
-      ctx.fillRect(cx + frontX * w * 0.30 - cw / 2 + 3, groundY - h * 0.52 + ch * 0.4, cw - 6, 3);
+      // Crate with photoreal packshots in hands.
+      var cw2 = w * 0.54, ch2 = h * 0.20;
+      var crateX = cx + frontX * w * 0.30 - cw2 / 2, crateY = groundY - h * 0.54;
+      ctx.save();
+      ctx.shadowColor = 'rgba(4,26,61,.35)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 3;
+      ctx.fillStyle = '#9a6a38'; ctx.fillRect(crateX, crateY, cw2, ch2);
+      ctx.restore();
+      ctx.fillStyle = '#7c5226'; ctx.fillRect(crateX, crateY, cw2, ch2 * 0.22);
+      ['apple', 'baguette', 'cheese-slices'].forEach(function (cid, i) {
+        var ci = CATALOG_IMG[cid];
+        if (meshyReady(ci)) ctx.drawImage(ci, crateX + 2 + i * cw2 / 3,
+          crateY - ch2 * 0.42, cw2 / 3 - 3, ch2 * 0.55);
+      });
+      ctx.fillStyle = 'rgba(255,255,255,.55)';
+      ctx.fillRect(crateX + 3, crateY + ch2 * 0.45, cw2 - 6, 3);
     }
     if (a.staff && a.role === 'cashier' && a.tillIdx < openTills()) {
       ctx.fillStyle = '#0b7a55';
-      ctx.beginPath(); ctx.arc(cx, groundY - h - 6, Math.max(3, h * 0.035), 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, groundY - h - 6, Math.max(3, h * 0.032), 0, 7); ctx.fill();
     }
   }
 
@@ -3494,7 +3704,7 @@
         '<button class="btn btn-primary" id="boardNext" disabled>' +
         (G.dayIndex < 2 ? 'Start Day ' + (G.dayIndex + 2) + ' →' : 'See final evaluation →') + '</button></div>' +
       '</section>' +
-      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220i" alt="Leadership review meeting with an analyst presenting results"></div>' +
+      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220j" alt="Leadership review meeting with an analyst presenting results"></div>' +
         '<div class="card panel" style="margin-top:14px"><h3>What leadership is testing</h3>' +
         '<p>Can you translate MAPE, PSI and p-values into decisions about money, availability and waste — ' +
         'without hiding uncertainty? That translation is the Data &amp; AI Specialist job.</p></div></div>' +

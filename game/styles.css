@@ -1487,3 +1487,9 @@ main:has(.ls-layout){max-width:min(1780px,98vw)}
 .ls-layout>*{min-width:0}
 .ls-stage{width:100%}
 .ls-stage::before,.ls-stage::after{display:none!important}
+
+/* Rotatable camera tools */
+.ls-cam-tools{flex-wrap:wrap;justify-content:flex-end;max-width:78%}
+.ls-cam-tools #lsCamName{background:#0b4ea2;color:#fff;border-color:#0b4ea2;min-width:118px}
+.ls-cam-tools button:active{transform:scale(.96)}
+@media (max-width:560px){.ls-cam-tools{max-width:72%}.ls-cam-tools #lsCamName{min-width:96px}}
