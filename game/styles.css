@@ -1511,3 +1511,13 @@ main:has(.ls-layout){max-width:min(1780px,98vw)}
 
 .ls-stage{align-self:start;width:100%}
 .store-layout .store-stage{align-self:start}
+
+/* Full 360 compass */
+.ff3d-compass{position:absolute;left:10px;bottom:10px;z-index:4;width:58px;height:58px;border-radius:50%;
+ background:rgba(11,42,82,.88);color:#fff;border:2px solid rgba(255,255,255,.65);cursor:pointer;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+ box-shadow:0 6px 18px rgba(4,26,61,.35);font:800 11px system-ui,sans-serif;padding:0}
+.ff3d-compass .ff3d-needle{color:#ffd21a;font-size:15px;line-height:1;display:block;transition:transform .08s linear}
+.ff3d-compass b{font-size:12px;line-height:1.1}
+.ff3d-compass small{font-size:10px;opacity:.9;line-height:1.1}
+.ff3d-compass:active{transform:scale(.95)}

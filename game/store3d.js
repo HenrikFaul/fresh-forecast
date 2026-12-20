@@ -71,6 +71,7 @@ function findPath(x0,z0,x1,z1){
 /* ---------- shared state ---------- */
 let rng=Math.random,renderer,scene,camera,controls,raf=null,sim=null,hooks=null;
 let agents=[],labelEls=[],popPool=[],deptStockMesh={},promoStack=null,scanFx={};
+let wallSegments=[],ceilingGroup=null,ceilingMats=[],compassEl=null,compassNeedle=null,compassText=null;
 let clock={last:0,fps:60,frames:0,fpsAt:0},camTween=null,labelsOn=true,violations=0,worstOverlap=0,sunLight=null,qualityDropped=false;
 const matCache=new Map(),geoCache=new Map();
 function mat(color,rough=0.85,metal=0){const k=color+'/'+rough+'/'+metal;
@@ -129,27 +130,79 @@ function buildStore(){
   const apron=new THREE.Mesh(new THREE.PlaneGeometry(160,120),mat(0x9db3a4,1));
   apron.rotation.x=-Math.PI/2;apron.position.y=-0.03;apron.receiveShadow=true;scene.add(apron);
 
-  // Cutaway walls (back + left full, front/right low glass) — Diablo style.
-  const wallMat=mat(0xe8e2d4,0.95),blueMat=mat(0x0b4ea2,0.7);
-  const back=box(47,6.4,0.4,0xe8e2d4,0,3.2,-16.2);scene.add(back);
-  scene.add(box(47,1.1,0.45,0x0b4ea2,0,5.9,-16.2));
-  scene.add(box(0.4,6.4,33,0xe8e2d4,-23.2,3.2,0));
-  scene.add(box(0.45,1.1,33,0x0b4ea2,-23.2,5.9,0));
-  const glass=new THREE.MeshStandardMaterial({color:0x9fd4e8,transparent:true,opacity:0.28,roughness:0.1,metalness:0.3});
-  const frontGlass=new THREE.Mesh(new THREE.BoxGeometry(30,3.4,0.15),glass);
-  frontGlass.position.set(-8,1.7,16.1);scene.add(frontGlass);
-  const rightGlass=new THREE.Mesh(new THREE.BoxGeometry(0.15,3.4,33),glass);
-  rightGlass.position.set(23.1,1.7,0);scene.add(rightGlass);
-  // Entrance doors + canopy
-  for(let i=0;i<3;i++){const d=new THREE.Mesh(new THREE.BoxGeometry(2.2,3.2,0.12),glass);
-    d.position.set(14.6+i*2.5,1.6,16.1);scene.add(d);}
-  scene.add(box(9,0.35,2.4,0x0b4ea2,17,3.6,16.4));
-  scene.add(box(9,0.5,0.2,0xffd21a,17,3.25,17.5));
-  // Ceiling beams + light strips (no roof: camera looks in)
-  for(let x=-20;x<=20;x+=8){scene.add(box(0.35,0.35,32,0x5d6f87,x,6.6,0));
-    const strip=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.08,30),
-      new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff2d8,emissiveIntensity:1.6}));
-    strip.position.set(x,6.38,0);scene.add(strip);}
+  // Full-height walls on ALL sides (360 orbit) with Diablo wall-fade:
+  // the wall(s) between camera and interior fade to ~13% smoothly.
+  wallSegments=[];ceilingMats=[];
+  function wallSeg(nx,nz){const seg={normal:new THREE.Vector3(nx,0,nz),items:[],opacity:1};
+    wallSegments.push(seg);return seg;}
+  function wallBox(seg,w,h,d,color,x,y,z,rough=0.9,baseOpacity=1){
+    const m=new THREE.MeshStandardMaterial({color,roughness:rough,transparent:true,
+      opacity:baseOpacity,side:THREE.DoubleSide});
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+    mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;
+    scene.add(mesh);seg.items.push({mesh,mat:m,base:baseOpacity});return mesh;}
+  function wallPlane(seg,w,h,color,x,y,z,ry,baseOpacity=1,rough=0.6){
+    const m=new THREE.MeshStandardMaterial({color,roughness:rough,transparent:true,
+      opacity:baseOpacity,side:THREE.DoubleSide,metalness:0.15});
+    const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);
+    mesh.position.set(x,y,z);mesh.rotation.y=ry;scene.add(mesh);
+    seg.items.push({mesh,mat:m,base:baseOpacity});return mesh;}
+  const W={back:wallSeg(0,-1),left:wallSeg(-1,0),front:wallSeg(0,1),right:wallSeg(1,0)};
+  // Back (north) + Left (west): solid, blue/yellow facade band, windows outside
+  wallBox(W.back,47,6.4,0.4,0xe8e2d4,0,3.2,-16.2,0.95);
+  wallBox(W.back,47,1.15,0.46,0x0b4ea2,0,5.85,-16.2,0.7);
+  wallBox(W.back,47,0.28,0.48,0xffd21a,0,5.18,-16.2,0.7);
+  for(let x=-18;x<=18;x+=6)wallPlane(W.back,3.6,1.5,0x9fd4e8,x,4.15,-16.43,Math.PI,0.85,0.15);
+  wallBox(W.left,0.4,6.4,33,0xe8e2d4,-23.2,3.2,0,0.95);
+  wallBox(W.left,0.46,1.15,33,0x0b4ea2,-23.2,5.85,0,0.7);
+  wallBox(W.left,0.48,0.28,33,0xffd21a,-23.2,5.18,0,0.7);
+  for(let z=-12;z<=12;z+=6)wallPlane(W.left,3.6,1.5,0x9fd4e8,-23.43,4.15,z,-Math.PI/2,0.85,0.15);
+  // Right (east): solid lower + glass upper + facade band
+  wallBox(W.right,0.4,2.0,33,0xe8e2d4,23.2,1.0,0,0.95);
+  wallBox(W.right,0.16,3.0,33,0x9fd4e8,23.2,3.5,0,0.15,0.3);
+  wallBox(W.right,0.46,1.15,33,0x0b4ea2,23.2,5.85,0,0.7);
+  wallBox(W.right,0.48,0.28,33,0xffd21a,23.2,5.18,0,0.7);
+  for(let z=-14;z<=14;z+=4)wallBox(W.right,0.24,5.2,0.24,0x39434f,23.2,2.6,z,0.5);
+  // Front (south): storefront glass + solid ends + entrance + canopy + disc
+  wallBox(W.front,9,6.4,0.4,0xe8e2d4,-19,3.2,16.2,0.95);
+  wallBox(W.front,5,6.4,0.4,0xe8e2d4,20.9,3.2,16.2,0.95);
+  wallBox(W.front,30,0.9,0.4,0xe8e2d4,-0.5,0.45,16.2,0.95);
+  wallBox(W.front,30,3.6,0.16,0x9fd4e8,-0.5,2.7,16.2,0.15,0.3);
+  wallBox(W.front,47,1.15,0.46,0x0b4ea2,0,5.85,16.2,0.7);
+  wallBox(W.front,47,0.28,0.48,0xffd21a,0,5.18,16.2,0.7);
+  for(let x=-14;x<=13;x+=3.4)wallBox(W.front,0.22,4.5,0.24,0x39434f,x,2.7,16.2,0.5);
+  for(let i=0;i<3;i++)wallBox(W.front,2.2,3.2,0.12,0xbfe6f5,14.6+i*2.5,1.6,16.25,0.12,0.4);
+  wallBox(W.front,9,0.35,2.6,0x0b4ea2,17,3.75,17.3,0.6);
+  wallBox(W.front,9,0.5,0.2,0xffd21a,17,3.4,18.55,0.6);
+  // Exterior parking hint (south) + simple cars
+  const parkTex=canvasTex(512,256,(g,w,h)=>{g.fillStyle='#4a5058';g.fillRect(0,0,w,h);
+    g.strokeStyle='#e8e8e8';g.lineWidth=4;
+    for(let x=20;x<w;x+=64){g.beginPath();g.moveTo(x,18);g.lineTo(x,112);g.stroke();
+      g.beginPath();g.moveTo(x,144);g.lineTo(x,238);g.stroke();}
+    g.fillStyle='#ffd21a';g.fillRect(0,124,w,6);});
+  const parking=new THREE.Mesh(new THREE.PlaneGeometry(52,17),
+    new THREE.MeshStandardMaterial({map:parkTex,roughness:0.95}));
+  parking.rotation.x=-Math.PI/2;parking.position.set(0,0.005,25.2);
+  parking.receiveShadow=true;scene.add(parking);
+  [[-16,21.5,0xc0392b],[-6,29,0x2471a3],[4,21.5,0xf2f3f4],[13,29,0x2e4053],[20,21.5,0xf39c12]]
+  .forEach(([x,z,c])=>{const car=new THREE.Group();
+    car.add(box(1.8,0.55,4.1,c,0,0.45,0,0.35));car.add(box(1.6,0.5,2.0,0x1c2b3a,0,0.95,-0.15,0.2));
+    car.position.set(x,0,z);scene.add(car);});
+  // Ceiling group: roof slab + beams + light strips, fades from above
+  ceilingGroup=new THREE.Group();scene.add(ceilingGroup);
+  function ceilMesh(geo,color,x,y,z,emissive=0){
+    const m=new THREE.MeshStandardMaterial({color,roughness:0.8,transparent:true,
+      side:THREE.DoubleSide,emissive:emissive?0xfff2d8:0x000000,emissiveIntensity:emissive});
+    const mesh=new THREE.Mesh(geo,m);mesh.position.set(x,y,z);
+    ceilingGroup.add(mesh);ceilingMats.push(m);return mesh;}
+  ceilMesh(new THREE.BoxGeometry(47.4,0.3,33.4),0xd8d2c4,0,6.95,0);
+  ceilMesh(new THREE.BoxGeometry(47.6,0.5,0.5),0x0b4ea2,0,6.75,-16.4);
+  ceilMesh(new THREE.BoxGeometry(47.6,0.5,0.5),0x0b4ea2,0,6.75,16.4);
+  ceilMesh(new THREE.BoxGeometry(0.5,0.5,33.6),0x0b4ea2,-23.4,6.75,0);
+  ceilMesh(new THREE.BoxGeometry(0.5,0.5,33.6),0x0b4ea2,23.4,6.75,0);
+  for(let x=-20;x<=20;x+=8){
+    ceilMesh(new THREE.BoxGeometry(0.35,0.35,32),0x5d6f87,x,6.55,0);
+    ceilMesh(new THREE.BoxGeometry(0.5,0.08,30),0xffffff,x,6.32,0,1.6);}
 
   // Gondolas with product-texture sides + instanced top stock
   const dryTex=shelfTexture(PALETTES.dry,11),drinkTex=shelfTexture(PALETTES.drinks,23);
@@ -598,7 +651,8 @@ const PRESETS=[
  {name:'Overview',pos:[19,24,29],target:[-1,0,1]},
  {name:'Entrance',pos:[30,13,34],target:[4,0,2]},
  {name:'Checkouts',pos:[-8,10,30],target:[-7,0,8]},
- {name:'Top-down',pos:[0.1,52,10],target:[0,0,-1]},
+ {name:'Back / Bakery',pos:[-7,23,-35],target:[2,0,-1]},
+ {name:'Top-down',pos:[0.1,54,9],target:[0,0,-1]},
 ];
 let presetIdx=0;
 function preset(i){
@@ -618,9 +672,62 @@ function makeLabels(stage){
     d:{id:'promo',x:11,z:7.2}});
   popPool=[];for(let i=0;i<4;i++){const el=document.createElement('div');
     el.className='ff3d-pop';wrap.appendChild(el);popPool.push(el);}
+  compassEl=document.createElement('button');compassEl.type='button';
+  compassEl.className='ff3d-compass';compassEl.title='Compass — click to reset north (full 360° orbit)';
+  compassEl.setAttribute('aria-label','Compass, click to reset north');
+  compassEl.innerHTML='<span class="ff3d-needle">▲</span><b>N</b><small>0°</small>';
+  compassNeedle=compassEl.querySelector('.ff3d-needle');
+  compassText=compassEl.querySelector('small');
+  compassEl.addEventListener('click',()=>resetNorth());
+  stage.appendChild(compassEl);
   return wrap;
 }
 const _v=new THREE.Vector3();
+function azimuthDeg(){if(!camera||!controls)return 0;
+  const o=camera.position.clone().sub(controls.target);
+  return ((Math.atan2(o.x,o.z)*180/Math.PI)+360)%360;}
+function setAzimuth(deg,dist,polar){
+  const t=controls.target.clone();
+  const off=camera.position.clone().sub(t);
+  const d=dist||off.length();
+  const phi=polar!=null?polar:Math.acos(clamp(off.y/Math.max(0.001,off.length()),-1,1));
+  const th=deg*Math.PI/180;
+  camera.position.set(t.x+d*Math.sin(phi)*Math.sin(th),
+    t.y+d*Math.cos(phi),t.z+d*Math.sin(phi)*Math.cos(th));
+  camTween=null;controls.update();return azimuthDeg();}
+function resetNorth(){
+  const off=camera.position.clone().sub(controls.target);
+  const d=off.length(),phi=Math.acos(clamp(off.y/Math.max(0.001,d),-1,1));
+  const t=controls.target.clone();
+  camTween={t:0,fromP:camera.position.clone(),fromT:t.clone(),
+    toP:new THREE.Vector3(t.x,t.y+d*Math.cos(phi),t.z+d*Math.sin(phi)),toT:t};
+  return 0;}
+function updateWallFade(dt){
+  if(!camera||!controls)return;
+  const dir=camera.position.clone().sub(new THREE.Vector3(0,0,0));dir.y=0;
+  if(dir.lengthSq()<0.01)dir.set(0,0,1);dir.normalize();
+  const k=1-Math.exp(-dt*7);
+  wallSegments.forEach(seg=>{
+    const dot=dir.dot(seg.normal);
+    // wall facing camera (dot>0) would block interior -> fade; far wall solid
+    const target=dot>0.12?0.13:(dot<-0.12?1:lerp(1,0.13,(dot+0.12)/0.24));
+    seg.opacity=lerp(seg.opacity,target,k);
+    seg.items.forEach(({mesh,mat,base})=>{
+      mat.opacity=base*seg.opacity;
+      mat.depthWrite=seg.opacity>0.92&&base>0.9;
+      mesh.visible=mat.opacity>0.02;});
+  });
+  // ceiling fades when camera is high above (top-down / looking through roof)
+  const off=camera.position.clone().sub(controls.target);
+  const phi=Math.acos(clamp(off.y/Math.max(0.001,off.length()),-1,1));
+  const ceilTarget=clamp((phi-0.32)/0.55,0,1);
+  ceilingMats.forEach(m=>{m.opacity=lerp(m.opacity,ceilTarget,k);
+    m.depthWrite=m.opacity>0.92;});
+  if(ceilingGroup)ceilingGroup.visible=ceilingMats.length===0||ceilingMats[0].opacity>0.02;
+  if(compassNeedle){const deg=azimuthDeg();
+    compassNeedle.style.transform='rotate('+(-deg)+'deg)';
+    if(compassText)compassText.textContent=Math.round(deg)+'°';}
+}
 function projectLabels(stage){
   const r=stage.getBoundingClientRect();
   labelEls.forEach(({el,d})=>{
@@ -660,12 +767,12 @@ function start(canvas,simObj,hooksObj){
   controls=new OrbitControls(camera,canvas);
   controls.target.set(...PRESETS[0].target);
   controls.enableDamping=true;controls.dampingFactor=0.07;
-  controls.maxPolarAngle=Math.PI*0.495;controls.minPolarAngle=0.12;
-  controls.minAzimuthAngle=-0.38;controls.maxAzimuthAngle=1.38;
-  controls.minDistance=9;controls.maxDistance=78;
-  controls.maxTargetRadius=30;
+  controls.maxPolarAngle=1.45;controls.minPolarAngle=0.05;
+  controls.minAzimuthAngle=-Infinity;controls.maxAzimuthAngle=Infinity; // FULL 360°
+  controls.minDistance=8;controls.maxDistance=85;
+  controls.screenSpacePanning=false;controls.enablePan=true;
   canvas.style.touchAction='none';canvas.tabIndex=0;
-  canvas.setAttribute('aria-label','3D live store. Drag to orbit, scroll to zoom, WASD pan, Q E rotate.');
+  canvas.setAttribute('aria-label','3D live store, full 360 degree orbit. Drag to orbit, scroll to zoom, WASD pan, Q E rotate.');
   const stage=canvas.parentElement;
   labelWrap=makeLabels(stage);
   const resize=()=>{const r=stage.getBoundingClientRect();
@@ -703,7 +810,7 @@ function start(canvas,simObj,hooksObj){
         scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});}
       clock.frames=0;clock.fpsAt=now;
       const chip=document.getElementById('fpsChip');
-      if(chip)chip.textContent='FPS '+clock.fps+' · true 3D · drag to orbit · WASD/QE';}
+      if(chip)chip.textContent='FPS '+clock.fps+' · 360° az '+Math.round(azimuthDeg())+'° · viol '+violations+' · WASD/QE';}
     // keyboard camera
     const panSpeed=rawDt*0.02,fwd=new THREE.Vector3();
     camera.getWorldDirection(fwd);fwd.y=0;fwd.normalize();
@@ -723,13 +830,17 @@ function start(canvas,simObj,hooksObj){
       camera.position.copy(controls.target).add(off);}
     if(keys.has('r')||keys.has('f')){const off=camera.position.clone().sub(controls.target);
       off.multiplyScalar(keys.has('r')?0.985:1.015);
-      if(off.length()>9&&off.length()<78)camera.position.copy(controls.target).add(off);}
+      if(off.length()>8&&off.length()<85)camera.position.copy(controls.target).add(off);}
     if(camTween){camTween.t+=rawDt/900;const t=clamp(camTween.t,0,1),
         e=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
       camera.position.lerpVectors(camTween.fromP,camTween.toP,e);
       controls.target.lerpVectors(camTween.fromT,camTween.toT,e);
       if(t>=1)camTween=null;}
+    controls.target.x=clamp(controls.target.x,-24,24);
+    controls.target.z=clamp(controls.target.z,-18,20);
+    controls.target.y=clamp(controls.target.y,0,4);
     controls.update();
+    updateWallFade(rawDt/1000);
     if(sim.speed>0&&!sim.finished){
       sim.t+=rawDt*sim.speed;acc+=rawDt*sim.speed;
       const step=1000/60;let guard=0;
@@ -741,22 +852,29 @@ function start(canvas,simObj,hooksObj){
     projectLabels(stage);
   };
   raf=requestAnimationFrame(frame);
+  try{const q=new URLSearchParams(location.search);
+    if(q.has('preset'))preset(Number(q.get('preset'))||0);
+    if(q.has('az'))setAzimuth(Number(q.get('az'))||0,
+      q.has('dist')?Number(q.get('dist')):42,
+      q.has('polar')?Number(q.get('polar')):0.85);
+  }catch(e){}
   return true;
 }
 function stop(){
   if(raf)cancelAnimationFrame(raf);raf=null;
   if(resizeObs)resizeObs.disconnect();resizeObs=null;
   if(labelWrap)labelWrap.remove();labelWrap=null;
+  if(compassEl)compassEl.remove();compassEl=null;compassNeedle=null;compassText=null;
   if(controls)controls.dispose();controls=null;
   if(renderer){renderer.dispose();renderer=null;}
   scene=null;agents=[];
 }
-window.FF3D={start,stop,preset,
+window.FF3D={start,stop,preset,azimuth:azimuthDeg,setAzimuth,resetNorth,presetCount:()=>PRESETS.length,
   presetName:()=>PRESETS[presetIdx].name,
   toggleLabels:()=>{labelsOn=!labelsOn;return labelsOn;},
   metrics:()=>({fps:clock.fps,agents:agents.length,
     customers:agents.filter(a=>!a.staff).length,
     queue:agents.filter(a=>a.state==='queue').length,
-    violations,worstOverlap,
+    violations,worstOverlap,azimuth:Math.round(azimuthDeg()),wallOpacity:wallSegments.map(s=>Math.round(s.opacity*100)/100),
     inObstacleNow:agents.filter(a=>inObstacle(a.x,a.z,0.3)).length,
     calls:renderer?renderer.info.render.calls:0,tris:renderer?renderer.info.render.triangles:0,variants:new Set(agents.map(a=>a.body.group.children.length+'/'+a.speed.toFixed(2))).size})};

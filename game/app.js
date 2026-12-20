@@ -5,8 +5,8 @@
   var I = window.FreshForecastIntelligence;
   var app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
-  var ASSET_V = '?v=20261220k';
-  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220k'; }
+  var ASSET_V = '?v=20261220l';
+  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220l'; }
 
   /* ---------------- helpers ---------------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -457,7 +457,7 @@
         'Every model in this game really runs in your browser.</p>' +
       '</div>' +
       '<div class="hero-art">' +
-        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261220k" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
+        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261220l" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
         '<div class="float-card fc-weather"><small>☀ Budapest now · Open-Meteo live</small><b id="liveWeather">21°C</b> <span class="up" id="liveWeatherSub">seeded · updating live</span></div>' +
         '<div class="float-card fc-stock"><small>▥ Stock availability</small><b id="liveStock">92%</b> <span class="up" id="liveDemand">+18% demand signal</span><div class="mini-bar"><i id="liveStockBar" style="width:92%"></i></div></div>' +
         '<div class="float-card fc-today"><small>🧾 Today\'s sales · live</small><b id="liveSales">€12,480</b> <span class="up">counting…</span></div>' +
@@ -472,7 +472,7 @@
       '<div class="hero-ctas"><button class="btn btn-primary" id="showcaseLive">🏪 Open Live Store</button>' +
       '<button class="btn btn-blue" id="showcasePlay">▶ Play Recruiter Mode · 3 min</button>' +
       '<button class="btn btn-ghost" id="showcaseFull">Full pilot · 3 days</button></div></div>' +
-      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220k" alt="Fresh Forecast isometric store game">' +
+      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220l" alt="Fresh Forecast isometric store game">' +
       '<span class="fx-burst b3" aria-hidden="true">AKCIÓ<br>-30%</span><span class="game-play-badge">▶ PLAY</span></button></section>' +
     parksideStripHtml() +
     '<section class="mode-strip">' +
@@ -1204,7 +1204,7 @@
         '<div class="event-feed" id="eventFeed" aria-live="polite"></div></aside>' +
     '</div>' +
     '<section class="card panel" style="margin-top:14px"><h3>What you are watching</h3>' +
-      '<p>True real-time 3D store (Three.js, Diablo-style architecture): orbit camera with mouse/touch/keyboard (WASD pan, Q/E rotate, R/F zoom), ' +
+      '<p>True real-time 3D store (Three.js, Diablo-style architecture): FULL 360° orbit camera like Google Earth with mouse/touch/keyboard (drag rotate any direction, WASD pan, Q/E rotate, R/F zoom, compass resets north, walls fade Diablo-style), ' +
       'grid navmesh with A* routing so nobody walks through furniture, varied articulated people with stride-locked walk cycles, ' +
       'price-elastic footfall, promo-driven stock depletion, Erlang-style queueing at 1–4 tills, item-by-item ' +
       'scanning with bag packing, and restockers who fetch the emptiest department first. ' +
@@ -1336,7 +1336,7 @@
       hudCard('#d97706', '≡', 'Queue', 'hudQueue', '0', 'at ' + G.checkouts + ' checkouts') +
       hudCard('#b4232a', '!', 'Waste risk', 'hudWaste', 'Low', 'near-expiry lines') +
     '</div>' +
-    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220k" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
+    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220l" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
     '<div class="store-layout">' +
       '<div class="store-stage" id="stage"><canvas id="storeCanvas" aria-label="Isometric live store simulation"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">Day ' + (G.dayIndex + 1) + ' · 08:00</span>' +
@@ -1453,7 +1453,7 @@
     pushEvent('Delivery arrived', 'Morning replenishment checked in; restockers work from the back room.', '#0b4ea2', '▣');
     if (!sim.sandbox && G.extraIncident) pushEvent('Mini-incident',
       'One checkout is degraded — queues will build faster. Extra checkout recommended.', '#b4232a', '!');
-    import('./store3d.js?v=20261220k').then(function () {
+    import('./store3d.js?v=20261220l').then(function () {
       if (sim !== mySim || !document.getElementById('storeCanvas')) return;
       try {
         window.FF3D.start(canvas, sim, {
@@ -2164,9 +2164,10 @@
   }
   var presetIdx = 0;
   function cyclePreset(dir) {
-    presetIdx = ((presetIdx + dir) % 4 + 4) % 4;
+    var nPresets = window.FF3D && window.FF3D.presetCount ? window.FF3D.presetCount() : 5;
+    presetIdx = ((presetIdx + dir) % nPresets + nPresets) % nPresets;
     var name = window.FF3D ? window.FF3D.preset(presetIdx)
-      : ['Overview','Entrance','Checkouts','Top-down'][presetIdx];
+      : ['Overview','Entrance','Checkouts','Back / Bakery','Top-down'][presetIdx];
     var el = document.getElementById('lsCamName');
     if (el) el.textContent = '📷 ' + name;
     if (sim) sim.camera = presetIdx;
@@ -3765,7 +3766,7 @@
         '<button class="btn btn-primary" id="boardNext" disabled>' +
         (G.dayIndex < 2 ? 'Start Day ' + (G.dayIndex + 2) + ' →' : 'See final evaluation →') + '</button></div>' +
       '</section>' +
-      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220k" alt="Leadership review meeting with an analyst presenting results"></div>' +
+      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220l" alt="Leadership review meeting with an analyst presenting results"></div>' +
         '<div class="card panel" style="margin-top:14px"><h3>What leadership is testing</h3>' +
         '<p>Can you translate MAPE, PSI and p-values into decisions about money, availability and waste — ' +
         'without hiding uncertainty? That translation is the Data &amp; AI Specialist job.</p></div></div>' +
