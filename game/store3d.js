@@ -107,7 +107,7 @@ function starburstTexture(){return canvasTex(256,256,(g)=>{
 
 
 /* ---------- REALISM: photoreal packshot shelves + people billboards ---------- */
-const ASSET_V='?v=20261220o';
+const ASSET_V='?v=20261220p';
 const _imgCache=new Map();
 function loadImg(src){if(_imgCache.has(src))return _imgCache.get(src);
   const pr=new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src;});
@@ -177,27 +177,42 @@ function packShelfTexture(setName,seed,rows=4,repeatX=1){
 }
 function photoTex(src){const t=new THREE.TextureLoader().load(src+ASSET_V);
   t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
-/* Photoreal people: 6 atlases (4 walk frames x front/back/side), cylindrical
-   billboards in 3D, row chosen from heading vs camera, stride-locked frames. */
-const PEOPLE_TEX=[0,1,2,3,4,5].map(i=>photoTex('assets/sprites/people/photo-'+i+'.webp'));
+/* Photoreal people: 12 generated atlases (4 walk frames x front/back/side;
+   side profile faces LEFT in every atlas), cylindrical billboards in 3D,
+   row chosen from heading vs camera, stride-locked frames.
+   Direction math (unit-tested 8 headings x 8 camera azimuths):
+   rel = heading - camAzimuth; cos(rel)>0 walking toward camera (front row),
+   cos(rel)<0 away (back row), sin(rel) = screen-right component of heading,
+   so side row must mirror=-1 when sin(rel)>0 (profile faces left). */
+const PEOPLE_TEX=[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>photoTex('assets/sprites/people/photo-'+i+'.webp'));
+const STAFF_IDX=[3,11],SHOPPER_IDX=[0,1,2,4,5,6,7,8,9,10];
+function peopleView(rel,prevRow){
+  const cos=Math.cos(rel),sin=Math.sin(rel);
+  // hysteresis: keep current row a little past the boundary to avoid flicker
+  const hi=prevRow===0?0.32:0.48, lo=prevRow===1?-0.32:-0.48;
+  if(cos>hi)return{row:0,mirror:1};
+  if(cos<lo)return{row:1,mirror:1};
+  return{row:2,mirror:sin>0?-1:1};
+}
+const WALK_SEQ=[0,1,2,3,2,1]; // ping-pong = 6-phase gait from 4 generated frames
 const PEOPLE_TINTS=[0xffe9d2,0xffdcbc,0xf2e2cc,0xffe0d6,0xe8ecd8,0xf5e3d0,0xffecc4,0xe6dccf,0xdfe6f2,0xf7d9c8];
 const shadowTex=canvasTex(128,128,g=>{const gr=g.createRadialGradient(64,64,4,64,64,62);
   gr.addColorStop(0,'rgba(15,18,24,.52)');gr.addColorStop(.62,'rgba(15,18,24,.28)');
   gr.addColorStop(1,'rgba(15,18,24,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);});
 function buildPhotoPerson(staff){
   const g=new THREE.Group();
-  const idx=staff?3:[0,1,2,4,5][(rng()*5)|0];
+  const idx=staff?STAFF_IDX[(rng()*STAFF_IDX.length)|0]:SHOPPER_IDX[(rng()*SHOPPER_IDX.length)|0];
   const tint=staff?[0xffffff,0xeaf1ff,0xfff1e0][(rng()*3)|0]:PEOPLE_TINTS[(rng()*PEOPLE_TINTS.length)|0];
   const tex=PEOPLE_TEX[idx].clone();tex.needsUpdate=true;
   tex.wrapS=THREE.RepeatWrapping;tex.repeat.set(0.25,1/3);tex.offset.set(0,2/3);
-  const hgt=(staff?1.76+rng()*0.1:(idx===2?1.6+rng()*0.07:1.7+rng()*0.16))*1.06;
+  const hgt=(staff?1.72+rng()*0.12:((idx===2||idx===9)?1.58+rng()*0.08:1.68+rng()*0.18))*1.06;
   const wid=hgt*0.64*(0.94+rng()*0.14);
   const plane=new THREE.Mesh(new THREE.PlaneGeometry(wid,hgt),
     new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:0.42,side:THREE.DoubleSide,color:tint}));
   plane.position.y=hgt/2;plane.renderOrder=4;g.add(plane);
   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(wid*1.25,wid*0.62),
     new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));
-  shadow.rotation.x=-Math.PI/2;shadow.position.y=0.015;shadow.renderOrder=1;g.add(shadow);
+  shadow.rotation.x=-Math.PI/2;shadow.position.set(0.16,0.015,0.05);shadow.renderOrder=1;g.add(shadow);
   return{group:g,plane,tex,hgt,width:wid/0.9,variant:idx+'/'+tint.toString(16),
     legL:{rotation:{x:0}},legR:{rotation:{x:0}},armL:{rotation:{x:0}},armR:{rotation:{x:0}},
     torso:{rotation:{x:0}},headG:{rotation:{y:0}}};
@@ -207,14 +222,13 @@ function updatePhotoPerson(a,dt,now){
   // cylindrical billboard: face camera around Y
   const camA=Math.atan2(camera.position.x-a.x,camera.position.z-a.z);
   b.group.rotation.y=camA;
-  // view row from heading relative to camera direction
-  let rel=a.heading-camA;while(rel>Math.PI)rel-=6.283;while(rel<-Math.PI)rel+=6.283;
-  const cos=Math.cos(rel),sin=Math.sin(rel);
-  let row,mirror=1;
-  if(cos>0.45)row=0;            // walking toward camera: front
-  else if(cos<-0.45)row=1;      // walking away: back
-  else{row=2;mirror=sin>0?1:-1;}// side profile, mirrored by direction
-  const frame=a.moving?Math.floor(a.stride/1.55)%4:(a.state==='shop'&&a.wait>0?1:0);
+  // view row from ACTUAL velocity direction (not smoothed heading, which lags
+  // in turns and made people appear to walk backwards/sideways)
+  const viewHeading=a.moving?Math.atan2(a.vx,a.vz):a.heading;
+  let rel=viewHeading-camA;while(rel>Math.PI)rel-=6.283;while(rel<-Math.PI)rel+=6.283;
+  const {row,mirror}=peopleView(rel,b.viewRow);
+  b.viewRow=row;
+  const frame=a.moving?WALK_SEQ[Math.floor(a.stride/0.85)%6]:(a.state==='shop'&&a.wait>0?1:0);
   b.tex.repeat.x=0.25*mirror;
   b.tex.offset.x=(mirror>0?frame:frame+1)*0.25;
   b.tex.offset.y=(2-row)/3;
@@ -849,7 +863,7 @@ function stepAgents(dt){
     if(b.plane){updatePhotoPerson(a,dt,now);
       if(a.prop){const fx=Math.sin(a.heading),fz=Math.cos(a.heading);
         if(a.role==='restocker')a.prop.position.set(a.x+fx*0.5,0.55,a.z+fz*0.5);
-        else if(a.cart)a.prop.position.set(a.x+fx*0.78,0,a.z+fz*0.78);
+        else if(a.cart)a.prop.position.set(a.x+fx*0.66,0,a.z+fz*0.66);
         else a.prop.position.set(a.x+fx*0.3-Math.cos(a.heading)*0.36,0.32,a.z+fz*0.3+Math.sin(a.heading)*0.36);
         a.prop.rotation.y=Math.atan2(camera.position.x-a.prop.position.x,camera.position.z-a.prop.position.z);}
       continue;}
