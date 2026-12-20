@@ -576,9 +576,10 @@ function stepAgents(dt){
     a.x=clamp(a.x,-22.3,22.3);a.z=clamp(a.z,-15.3,15.6);
     // hard collision: push out of furniture
     for(const o of OBSTACLES){const px=o.w/2+0.3-Math.abs(a.x-o.x),pz=o.d/2+0.3-Math.abs(a.z-o.z);
-      if(px>0&&pz>0){violations++;
+      if(px>0&&pz>0){
         if(px<pz)a.x=o.x+Math.sign(a.x-o.x||1)*(o.w/2+0.3);
         else a.z=o.z+Math.sign(a.z-o.z||1)*(o.d/2+0.3);}}
+    if(inObstacle(a.x,a.z,0.28))violations++;
     a.moving=Math.hypot(a.vx,a.vz)>0.14;
   }
   for(let i=0;i<agents.length;i++)for(let j=i+1;j<agents.length;j++){
@@ -720,7 +721,7 @@ function updateWallFade(dt){
   // ceiling fades when camera is high above (top-down / looking through roof)
   const off=camera.position.clone().sub(controls.target);
   const phi=Math.acos(clamp(off.y/Math.max(0.001,off.length()),-1,1));
-  const ceilTarget=clamp((phi-0.32)/0.55,0,1);
+  const ceilTarget=clamp((phi-1.02)/0.32,0.05,1); // roof only solid at low exterior angles
   ceilingMats.forEach(m=>{m.opacity=lerp(m.opacity,ceilTarget,k);
     m.depthWrite=m.opacity>0.92;});
   if(ceilingGroup)ceilingGroup.visible=ceilingMats.length===0||ceilingMats[0].opacity>0.02;
@@ -801,7 +802,7 @@ function start(canvas,simObj,hooksObj){
   const frame=now=>{
     if(!renderer)return;
     raf=requestAnimationFrame(frame);
-    const rawDt=clamp(now-clock.last,0,100);clock.last=now;
+    const realDt=clamp(now-clock.last,0,1000);const rawDt=clamp(realDt,0,100);clock.last=now;
     clock.frames++;
     if(now-clock.fpsAt>600){clock.fps=Math.round(clock.frames*1000/(now-clock.fpsAt));
       if(!qualityDropped&&now-(clock.startReal||now)>3500&&clock.fps<14){qualityDropped=true;
@@ -831,7 +832,7 @@ function start(canvas,simObj,hooksObj){
     if(keys.has('r')||keys.has('f')){const off=camera.position.clone().sub(controls.target);
       off.multiplyScalar(keys.has('r')?0.985:1.015);
       if(off.length()>8&&off.length()<85)camera.position.copy(controls.target).add(off);}
-    if(camTween){camTween.t+=rawDt/900;const t=clamp(camTween.t,0,1),
+    if(camTween){camTween.t+=realDt/900;const t=clamp(camTween.t,0,1),
         e=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
       camera.position.lerpVectors(camTween.fromP,camTween.toP,e);
       controls.target.lerpVectors(camTween.fromT,camTween.toT,e);
@@ -840,7 +841,7 @@ function start(canvas,simObj,hooksObj){
     controls.target.z=clamp(controls.target.z,-18,20);
     controls.target.y=clamp(controls.target.y,0,4);
     controls.update();
-    updateWallFade(rawDt/1000);
+    updateWallFade(realDt/1000);
     if(sim.speed>0&&!sim.finished){
       sim.t+=rawDt*sim.speed;acc+=rawDt*sim.speed;
       const step=1000/60;let guard=0;
