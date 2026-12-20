@@ -12,7 +12,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0050aa">
-<link rel="stylesheet" href="styles.css?v=20261220g">
+<link rel="stylesheet" href="styles.css?v=20261220h">
 </head>
 <body>
 <a class="skip-link" href="#app">Skip to content</a>
@@ -22,16 +22,20 @@
     <span class="brand-text">FRESH<strong>FORECAST</strong></span>
   </button>
   <nav class="topnav" aria-label="Main">
-    <button data-nav="landing" class="nav-game">🎮 Play the game</button>
-    <button data-nav="how">How it works</button>
-    <button data-nav="dataroom">Data Room</button>
+    <button data-nav="landing" class="nav-game">🎮 Play</button>
+    <button data-nav="livestore" class="nav-live">🏪 Live Store</button>
     <button data-nav="catalog">🛒 Catalogue · 501</button>
-    <button data-nav="mlops">MLOps</button>
-    <button data-nav="intelligence">🧠 Intelligence</button>
+    <button data-nav="dataroom">Data Room</button>
     <button data-nav="security">🛡 Security</button>
-    <button id="navCopilot">✦ AI Copilot</button>
-    <button data-nav="ops">API &amp; Observability</button>
-    <button data-nav="help">Help / Guide</button>
+    <details class="nav-more"><summary>More ▾</summary><div class="nav-more-menu">
+      <button data-nav="how">How it works</button>
+      <button data-nav="mlops">MLOps</button>
+      <button data-nav="intelligence">🧠 Intelligence</button>
+      <button id="navCopilot">✦ AI Copilot</button>
+      <button data-nav="ops">API &amp; Observability</button>
+      <button data-nav="integration">Integration report</button>
+      <button data-nav="help">Help / Guide</button>
+    </div></details>
     <span class="nav-badge" title="Unofficial portfolio concept">Portfolio demo</span>
   </nav>
 </header>
@@ -44,11 +48,11 @@
 </footer>
 
 <noscript><div class="noscript">Fresh Forecast needs JavaScript: the forecasting models and store simulation run locally in your browser.</div></noscript>
-<script src="engine.js?v=20261220g"></script>
-<script src="intelligence.js?v=20261220g"></script>
-<script src="catalog-data.js?v=20261220g"></script>
-<script src="catalog-ui.js?v=20261220g"></script>
-<script src="physics.js?v=20261220g"></script>
-<script src="app.js?v=20261220g"></script>
+<script src="engine.js?v=20261220h"></script>
+<script src="intelligence.js?v=20261220h"></script>
+<script src="catalog-data.js?v=20261220h"></script>
+<script src="catalog-ui.js?v=20261220h"></script>
+<script src="physics.js?v=20261220h"></script>
+<script src="app.js?v=20261220h"></script>
 </body>
 </html>

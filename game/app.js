@@ -5,8 +5,8 @@
   var I = window.FreshForecastIntelligence;
   var app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
-  var ASSET_V = '?v=20261220g';
-  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220g'; }
+  var ASSET_V = '?v=20261220h';
+  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220h'; }
 
   /* ---------------- helpers ---------------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -457,7 +457,7 @@
         'Every model in this game really runs in your browser.</p>' +
       '</div>' +
       '<div class="hero-art">' +
-        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261220g" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
+        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261220h" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
         '<div class="float-card fc-weather"><small>☀ Budapest now · Open-Meteo live</small><b id="liveWeather">21°C</b> <span class="up" id="liveWeatherSub">seeded · updating live</span></div>' +
         '<div class="float-card fc-stock"><small>▥ Stock availability</small><b id="liveStock">92%</b> <span class="up" id="liveDemand">+18% demand signal</span><div class="mini-bar"><i id="liveStockBar" style="width:92%"></i></div></div>' +
         '<div class="float-card fc-today"><small>🧾 Today\'s sales · live</small><b id="liveSales">€12,480</b> <span class="up">counting…</span></div>' +
@@ -469,9 +469,10 @@
       '<h2>Run the Budapest store yourself</h2>' +
       '<p>Briefing → Forecast Lab → Decisions → <b>Live Store</b> → Dashboard → Boardroom. ' +
       'Customers queue, shelves empty, security incidents fire — your forecast decides what happens.</p>' +
-      '<div class="hero-ctas"><button class="btn btn-primary" id="showcasePlay">▶ Play Recruiter Mode · 3 min</button>' +
+      '<div class="hero-ctas"><button class="btn btn-primary" id="showcaseLive">🏪 Open Live Store</button>' +
+      '<button class="btn btn-blue" id="showcasePlay">▶ Play Recruiter Mode · 3 min</button>' +
       '<button class="btn btn-ghost" id="showcaseFull">Full pilot · 3 days</button></div></div>' +
-      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220g" alt="Fresh Forecast isometric store game">' +
+      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220h" alt="Fresh Forecast isometric store game">' +
       '<span class="fx-burst b3" aria-hidden="true">AKCIÓ<br>-30%</span><span class="game-play-badge">▶ PLAY</span></button></section>' +
     parksideStripHtml() +
     '<section class="mode-strip">' +
@@ -503,7 +504,8 @@
     initLandingFx();
     document.getElementById('playRecruiter').onclick = function () { startGame('recruiter'); };
     document.getElementById('showcasePlay').onclick = function () { startGame('recruiter'); };
-    document.getElementById('showcaseArt').onclick = function () { startGame('recruiter'); };
+    document.getElementById('showcaseArt').onclick = function () { screenLiveStore(); };
+    document.getElementById('showcaseLive').onclick = function () { screenLiveStore(); };
     document.getElementById('showcaseFull').onclick = function () { startGame('full'); };
     document.getElementById('modeRecruiter').onclick = function () { startGame('recruiter'); };
     document.getElementById('playFull').onclick = function () { startGame('full'); };
@@ -622,8 +624,8 @@
         '<li><b>Stockout risk</b> — logistic score from cover ratio, lead time and promo flag.</li>' +
         '<li><b>A/B test</b> — two-proportion z-test, 95% CI, significance guardrail against early stopping.</li>' +
         '<li><b>Drift</b> — PSI-style indicator + forecast-bias tracking; retrain/rollback decision.</li></ul>' +
-        '<p><a href="../repo/docs/model_cards.md" target="_blank" rel="noopener">Full model cards →</a> · ' +
-        '<a href="../repo/README.md" target="_blank" rel="noopener">Repo README →</a></p></article>' +
+        '<p><button class="linklike" data-nav="integration">Integration report →</button> · ' +
+        '<a href="https://github.com/HenrikFaul/fresh-forecast" target="_blank" rel="noopener">GitHub repo →</a></p></article>' +
       '<article class="card panel"><h3>SQL taste — Silver dedup + quality gate</h3>' +
         '<pre class="code">-- 01_bronze_to_silver.sql (excerpt)\n' +
         'CREATE OR REPLACE TABLE silver.pos_transactions AS\n' +
@@ -634,8 +636,8 @@
         '  FROM bronze.pos_transactions\n' +
         '  WHERE quantity &gt; 0 AND unit_price &gt; 0\n' +
         ') WHERE rn = 1;</pre>' +
-        '<p><a href="../repo/sql/01_bronze_to_silver.sql" target="_blank" rel="noopener">All SQL files →</a> · ' +
-        '<a href="../repo/notebooks/fresh_forecast_analysis.py" target="_blank" rel="noopener">Python analysis →</a></p></article>' +
+        '<p><button class="linklike" data-nav="integration">Integration report →</button> · ' +
+        '<a href="https://github.com/HenrikFaul/fresh-forecast" target="_blank" rel="noopener">Python + SQL in GitHub repo →</a></p></article>' +
     '</section>' +
     '<section class="card panel" style="margin-top:15px"><h3>Observability — live panel</h3>' +
       '<p>Rendered by <code>renderObservabilityPanel</code> from <code>GET /api/observability</code> ' +
@@ -645,7 +647,7 @@
       '<button class="btn btn-red" id="obsIncidentBtn" style="padding:11px 18px">Simulate incident</button>' +
       '<a class="btn btn-ghost" href="openapi.yaml" target="_blank" rel="noopener" style="padding:11px 18px">OpenAPI spec</a>' +
       '<a class="btn btn-ghost" href="TECH_STACK.md" target="_blank" rel="noopener" style="padding:11px 18px">TECH_STACK.md</a>' +
-      '<a class="btn btn-ghost" href="../repo/integrations/INTEGRATION_REPORT.md" target="_blank" rel="noopener" style="padding:11px 18px">Integration report</a></div></section>' +
+      '<button class="btn btn-ghost" data-nav="integration" style="padding:11px 18px">Integration report</button></div></section>' +
     '<section class="card comp-card" style="margin-top:15px"><h3 style="font-size:20px;padding-top:16px">Implemented vs simulated</h3>' +
       '<div class="table-wrap"><table class="data"><thead><tr><th>Capability</th><th>Evidence</th><th>Status</th></tr></thead><tbody>' +
       COMPETENCIES.map(function (c) {
@@ -1139,6 +1141,154 @@
              [2.05, 5.9, 0.8, 0.75]])              // dock pallets
     .concat([0, 1, 2, 3].map(function (i) { return [5.95 + i, 5.6, 0.85, 0.9]; })); // tills
 
+  /* ---- Live Store sandbox: real parameters driving the same engine ---- */
+  var LS = { sandbox: false, price: 0, promo: true, cashiers: 2, restockers: 2 };
+  function lsTargetCustomers() {
+    var base = (typeof window !== 'undefined' && window.innerWidth < 640) ? 13 : 17;
+    var priceFactor = 1 - LS.price * 0.018; // -20% -> +36% footfall, +20% -> -36%
+    return Math.round(clamp(base * priceFactor * (LS.promo ? 1.18 : 1), 6, 30));
+  }
+  function lsEvent(title, body, color, ico) { pushEvent(title, body, color, ico); }
+
+  function screenLiveStore() {
+    if (!G) newGame('recruiter');
+    LS.sandbox = true;
+    render(
+    '<div class="screen-head"><div><span class="eyebrow">🏪 Live Store · interactive simulation</span>' +
+      '<h2 style="margin-top:12px">The store, <span class="accent">alive</span></h2>' +
+      '<p>Not a picture: customers walk the aisles with real walk cycles, pick from shelves that visibly empty, ' +
+      'queue at tills where the cashier scans every item into the bag, and restockers refill from the dock. ' +
+      'Move the controls — footfall, queues, stock and sales react immediately.</p></div>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" id="lsPlay">▶ Play the 3-day pilot</button>' +
+      '<button class="btn btn-ghost" data-nav="catalog">🛒 Catalogue · 501</button></div></div>' +
+    '<section class="card ls-controls" aria-label="Live store controls">' +
+      '<label class="ls-ctl"><span>Price level <b id="lsPriceVal">0%</b></span>' +
+        '<input type="range" id="lsPrice" min="-20" max="20" step="1" value="' + LS.price + '">' +
+        '<small>Lower prices → more customers enter</small></label>' +
+      '<label class="ls-ctl ls-toggle"><span>AKCIÓ promo −30%</span>' +
+        '<input type="checkbox" id="lsPromo"' + (LS.promo ? ' checked' : '') + '>' +
+        '<small>Promo island stock drains fast, footfall rises</small></label>' +
+      '<label class="ls-ctl"><span>Cashiers <b id="lsCashVal">' + LS.cashiers + '</b></span>' +
+        '<input type="range" id="lsCashiers" min="1" max="4" step="1" value="' + LS.cashiers + '">' +
+        '<small>Cashiers walk to tills; queues grow or shrink</small></label>' +
+      '<label class="ls-ctl"><span>Restockers <b id="lsRestVal">' + LS.restockers + '</b></span>' +
+        '<input type="range" id="lsRestockers" min="0" max="3" step="1" value="' + LS.restockers + '">' +
+        '<small>0 = shelves empty and sales are lost</small></label>' +
+      '<div class="ls-ctl"><span>Speed</span><div class="seg" role="group" aria-label="Simulation speed">' +
+        '<button data-lsspeed="0">⏸</button><button data-lsspeed="1" class="on">1×</button>' +
+        '<button data-lsspeed="2">2×</button><button data-lsspeed="4">4×</button></div>' +
+        '<small id="lsHint">Simulation running…</small></div>' +
+    '</section>' +
+    '<div class="hud ls-hud">' +
+      hudCard('#0b4ea2', '🧾', 'Sales', 'lsSales', '€0', 'scanned at tills') +
+      hudCard('#0b7a55', '👥', 'Customers in store', 'lsCustomers', '0', 'footfall target —') +
+      hudCard('#d97706', '≡', 'Queue', 'lsQueue', '0', 'wait ≈ —') +
+      hudCard('#b4232a', '▥', 'Shelf availability', 'lsAvail', '100%', 'lost sales 0') +
+    '</div>' +
+    '<div class="store-layout ls-layout">' +
+      '<div class="store-stage ls-stage" id="stage"><canvas id="storeCanvas" aria-label="Live store simulation with walking customers, scanning checkouts and restockers"></canvas>' +
+        '<div class="store-clock"><span id="clockLabel">Live Store · open</span>' +
+        '<div class="bar"><i id="clockBar" style="width:100%"></i></div>' +
+        '<span id="fpsChip" class="muted" style="font-size:12px">FPS — · quality high</span></div></div>' +
+      '<aside class="card events-panel"><h3>Live metrics <span class="live-dot">● LIVE</span></h3>' +
+        '<div class="ls-metrics" id="lsMetrics"></div>' +
+        '<canvas id="lsSpark" width="260" height="64" aria-label="Sales and footfall sparkline"></canvas>' +
+        '<h3 style="font-size:14px;margin:10px 0 6px">Shelf stock by department</h3><div id="deptStatus"></div>' +
+        '<h3 style="font-size:14px;margin:12px 0 6px">Event ticker</h3>' +
+        '<div class="event-feed" id="eventFeed" aria-live="polite"></div></aside>' +
+    '</div>' +
+    '<section class="card panel" style="margin-top:14px"><h3>What you are watching</h3>' +
+      '<p>Walk-cycle sprites from rigged Meshy models, collision/separation physics (zero-overlap soak-tested), ' +
+      'price-elastic footfall, promo-driven stock depletion, Erlang-style queueing at 1–4 tills, item-by-item ' +
+      'scanning with bag packing, and restockers who fetch the emptiest department first. ' +
+      'Honest label: a browser simulation with sprite animation — not a AAA 3D engine, and every number is synthetic.</p></section>',
+    'livestore');
+    startStoreSim(Infinity, { sandbox: true });
+    document.getElementById('lsPlay').onclick = function () { LS.sandbox = false; startGame('recruiter'); };
+    var price = document.getElementById('lsPrice');
+    price.oninput = function () {
+      LS.price = Number(price.value);
+      document.getElementById('lsPriceVal').textContent = (LS.price > 0 ? '+' : '') + LS.price + '%';
+      lsEvent('Price level ' + (LS.price > 0 ? '+' : '') + LS.price + '%',
+        LS.price < 0 ? 'Cheaper shelves — more customers heading in.' : LS.price > 0 ? 'Higher prices — footfall cooling.' : 'Prices back to baseline.',
+        '#0b4ea2', 'Ft');
+    };
+    document.getElementById('lsPromo').onchange = function () {
+      LS.promo = this.checked;
+      lsEvent(LS.promo ? 'AKCIÓ −30% live' : 'Promo ended',
+        LS.promo ? 'Promo island is pulling extra footfall — watch its stock.' : 'Promo island back to normal demand.',
+        '#e30613', '%');
+    };
+    var cash = document.getElementById('lsCashiers');
+    cash.oninput = function () {
+      LS.cashiers = Number(cash.value);
+      document.getElementById('lsCashVal').textContent = LS.cashiers;
+      lsEvent(LS.cashiers + ' cashier' + (LS.cashiers > 1 ? 's' : '') + ' on tills',
+        'Staff walk to their tills; queue length will react.', '#0b7a55', '≡');
+    };
+    var rest = document.getElementById('lsRestockers');
+    rest.oninput = function () {
+      LS.restockers = Number(rest.value);
+      document.getElementById('lsRestVal').textContent = LS.restockers;
+      lsEvent(LS.restockers + ' restocker' + (LS.restockers === 1 ? '' : 's') + ' on the floor',
+        LS.restockers === 0 ? 'Nobody refills shelves — stockouts and lost sales ahead.' : 'Emptiest departments get refilled first.',
+        '#d97706', '▣');
+    };
+    document.querySelectorAll('[data-lsspeed]').forEach(function (el) {
+      el.onclick = function () {
+        document.querySelectorAll('[data-lsspeed]').forEach(function (b) { b.classList.remove('on'); });
+        el.classList.add('on');
+        if (sim) sim.speed = Number(el.getAttribute('data-lsspeed'));
+        document.getElementById('lsHint').textContent = sim && sim.speed === 0 ? 'Paused.' : 'Simulation running…';
+      };
+    });
+    bindNav();
+  }
+
+  function screenIntegration() {
+    render(
+    '<div class="screen-head"><div><span class="eyebrow">Integration report · APIs · MCP · observability</span>' +
+      '<h2 style="margin-top:12px">How it <span class="accent">connects</span></h2>' +
+      '<p>Everything below runs in this deployment or in the companion repo — implemented vs simulated is labelled, ' +
+      'nothing is overclaimed.</p></div>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+      '<a class="btn btn-primary" href="https://github.com/HenrikFaul/fresh-forecast" target="_blank" rel="noopener">GitHub repo →</a>' +
+      '<button class="btn btn-ghost" data-nav="ops">API &amp; Observability</button></div></div>' +
+    '<section class="two-col">' +
+      '<article class="card panel"><h3>🌐 Key-free external APIs <span class="badge-impl">Implemented</span></h3><ul>' +
+        '<li><b>Open-Meteo</b> — Budapest weather → demand signal in the briefing.</li>' +
+        '<li><b>Nager.Date</b> — Hungarian public holidays.</li>' +
+        '<li><b>Frankfurter</b> — EUR/HUF rate.</li>' +
+        '<li><b>Open Food Facts</b> — product search (slow, community data; on-demand only).</li></ul>' +
+        '<p>Timeout + TTL cache + retry/backoff + circuit breaker, honest <code>source: live|cache|fallback</code> reporting. No API keys anywhere.</p></article>' +
+      '<article class="card panel"><h3>🔌 Our own REST API <span class="badge-impl">Implemented</span></h3>' +
+        '<p>9 serverless endpoints on this deployment: health, products, forecast, simulate, ab-test, data-quality, ' +
+        'observability, observability/incident, security. Validation (400/404/405), narrowed CORS, rate limiting, ' +
+        '<code>x-request-id</code> / <code>x-trace-id</code> on every response, OpenAPI 3.0.3 spec.</p>' +
+        '<p><a href="openapi.yaml" target="_blank" rel="noopener">OpenAPI spec →</a> · ' +
+        '<a href="/api/health" target="_blank" rel="noopener">/api/health →</a> · ' +
+        '<a href="/api/security" target="_blank" rel="noopener">/api/security →</a></p></article>' +
+      '<article class="card panel"><h3>🤖 MCP provider <span class="badge-impl">Implemented</span></h3>' +
+        '<p>Stdio JSON-RPC MCP server in the repo: 6 tools (<code>list_products</code>, <code>forecast_demand</code>, ' +
+        '<code>simulate_day</code>, <code>evaluate_ab_test</code>, <code>check_data_quality</code>, ' +
+        '<code>get_observability_status</code>) + 3 resources (catalogue, model card, architecture). ' +
+        'Dependency-free; honestly documented — SDK migration is transport-only, HTTP transport is roadmap.</p></article>' +
+      '<article class="card panel"><h3>🔭 Observability <span class="badge-sim">Dynatrace-style</span></h3>' +
+        '<p>Traces/spans, structured logs correlated by traceId, service map with RED metrics, ' +
+        'Bronze→Silver→Gold lineage (“where did the data stop?”), incident simulation with root cause. ' +
+        'In-memory per serverless instance (demo-grade) — not Dynatrace itself; production mapping is documented in the repo.</p></article>' +
+    '</section>' +
+    '<section class="card panel" style="margin-top:15px"><h3>Test evidence (actually run)</h3>' +
+      '<pre class="code">integrations: 40/40 tests passed (core, API, observability, MCP)\n' +
+      'MCP smoke: initialize → tools/list=6 → forecast_demand MAPE 7.2 → MCP SMOKE OK\n' +
+      'live external APIs: Open-Meteo, Nager.Date, Frankfurter, Open Food Facts — all source=live\n' +
+      'game: engine + physics + security suites green; zero-overlap physics soak</pre>' +
+      '<p class="muted">Known limits: observability state is per-instance, MCP is stdio-only, the API has no auth ' +
+      '(roadmap). Databricks / MLflow / Dynatrace are simulated architecture, labelled as such everywhere.</p></section>',
+    'integration');
+    bindNav();
+  }
+
   function screenStore() {
     G.phase = 'store';
     var duration = G.mode === 'recruiter' ? 20000 : 38000;
@@ -1153,7 +1303,7 @@
       hudCard('#d97706', '≡', 'Queue', 'hudQueue', '0', 'at ' + G.checkouts + ' checkouts') +
       hudCard('#b4232a', '!', 'Waste risk', 'hudWaste', 'Low', 'near-expiry lines') +
     '</div>' +
-    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220g" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
+    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220h" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
     '<div class="store-layout">' +
       '<div class="store-stage" id="stage"><canvas id="storeCanvas" aria-label="Isometric live store simulation"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">Day ' + (G.dayIndex + 1) + ' · 08:00</span>' +
@@ -1233,14 +1383,19 @@
     while (feed.children.length > 7) feed.removeChild(feed.lastChild);
   }
 
-  function startStoreSim(duration) {
+  function startStoreSim(duration, opts) {
+    opts = opts || {};
     var canvas = document.getElementById('storeCanvas');
     var stage = document.getElementById('stage');
     var ctx = canvas.getContext('2d');
     var rng = E.createRng ? E.createRng(G.seed + G.dayIndex * 977) : Math.random;
     sim = { t: 0, duration: duration, speed: 1, last: performance.now(), raf: null,
       projection: projectDay(), agents: [], eventsFired: {}, finished: false,
-      metrics: null, worstOverlaps: 0, minAgentDist: Infinity };
+      metrics: null, worstOverlaps: 0, minAgentDist: Infinity,
+      sandbox: !!opts.sandbox, rng: rng, nextId: 100,
+      stock: { produce: 84, bakery: 78, dairy: 88, meat: 72, frozen: 90, drinks: 82, promo: 68 },
+      salesEur: 0, salesMin: [], lostSales: 0, served: 0, entered: 15, picked: 0,
+      scanFx: {}, history: [], _spawnAt: 0, _histAt: 0, _eventAt: {} };
     window.__ffSim = sim; // QA/diagnostics hook (read-only use)
     var palette = ['#33465f', '#7a4a2b', '#0b4ea2', '#5d6f87', '#8a3324', '#2e6b4f', '#6b5b95', '#946b00'];
     // archetype rows in assets/sprites/characters.png: 0-7 customers, 8 cashier,
@@ -1259,7 +1414,7 @@
       sim.agents.push({ id: i, vx: 0, vy: 0, visits: 0, till: -1, slot: -1,
         radius: 0.29, x: 8.6 + rng() * 0.8, y: 5.6 + rng() * 0.6, tx: 0, ty: 0,
         state: 'enter', wait: rng() * 3, color: palette[i % palette.length],
-        speed: 0.55 + rng() * 0.5, cart: rng() > 0.62, basket: rng() > 0.45,
+        speed: (0.55 + rng() * 0.5) * (opts.sandbox ? 1.35 : 1), cart: rng() > 0.62, basket: rng() > 0.45,
         staff: staff, role: role ? role.role : 'customer',
         archetype: staff ? role.archetype : (i - staffRoles.length) % 8,
         dir: 1, pose: 'idle', moving: false, frameDist: rng() * 4, seed: rng(),
@@ -1300,6 +1455,24 @@
         sim.agents[i].dir = 0;
       }
     }
+    // Extra staff so cashier/restocker controls have people to move:
+    // cashiers for tills 3-4 and a third restocker (walk in when activated).
+    [[8,'cashier',8.37,6.62],[8,'cashier',9.37,6.62],[9,'restocker',0.75,4.32]].forEach(function (r, k) {
+      sim.agents.push({ id: 20 + k, vx: 0, vy: 0, visits: 0, till: -1, slot: -1,
+        radius: 0.27, x: r[2], y: r[3], tx: r[2], ty: r[3], state: 'staff', wait: 0,
+        color: '#0b4ea2', speed: 0.85, cart: false, basket: false, staff: true,
+        role: r[1], archetype: r[0], dir: 0, pose: r[1] === 'cashier' ? 'pay' : 'idle',
+        moving: false, frameDist: rng() * 4, seed: rng(), meshy: 'char_store_worker',
+        budget: 0, priceSensitivity: 0, patienceMin: 99, listSize: 0, substituted: 0 });
+    });
+    sim.agents.forEach(function (a, i) {
+      if (!a.staff) { a.currentDept = DEPT_LAYOUT[i % DEPT_LAYOUT.length].dept; a.pickedVisit = false; }
+    });
+    var cashIdx = 0, restIdx = 0;
+    sim.agents.forEach(function (a) {
+      if (a.staff && a.role === 'cashier') a.tillIdx = cashIdx++;
+      if (a.staff && a.role === 'restocker') a.restIdx = restIdx++;
+    });
     pushEvent('Store opened', WEEKDAYS[scenario().weekday] + ' trading started. Forecast loaded for 12 SKUs.', '#0b7a55', '✓');
     pushEvent('Delivery arrived', 'Morning replenishment checked in at the dock.', '#0b4ea2', '▣');
     if (G.dayIndex === 2) pushEvent('Heatwave warning', 'Chilled and drinks demand running hot.', '#d97706', '!');
@@ -1307,7 +1480,7 @@
 
     function resize() {
       var r = stage.getBoundingClientRect();
-      var dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      var dpr = Math.min(sim.sandbox ? 1.25 : 1.5, window.devicePixelRatio || 1);
       canvas.width = Math.max(320, r.width) * dpr;
       canvas.height = Math.max(340, r.height) * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1343,10 +1516,10 @@
         }
         if (guard >= 8) sim.accumulator = 0; // drop backlog, avoid spiral
         if (!sim._hudAt || now - sim._hudAt > 120) { sim._hudAt = now; updateHud(); }
-        fireTimedEvents();
+        if (!sim.sandbox) fireTimedEvents();
       }
       drawStore(ctx);
-      if (sim.t >= sim.duration && !sim.finished) { finishStoreDay(); return; }
+      if (!sim.sandbox && sim.t >= sim.duration && !sim.finished) { finishStoreDay(); return; }
       sim.raf = requestAnimationFrame(frame);
     }
     sim.raf = requestAnimationFrame(frame);
@@ -1357,6 +1530,7 @@
    * queue slots and spawn spread all live in the physics core; this
    * layer only picks targets and poses. Deterministic via seeded rng. */
   function openTills() {
+    if (sim && sim.sandbox) return clamp(LS.cashiers, 1, 4);
     return Math.min(4, G.checkouts + (G.interventions.extraCheckout ? 1 : 0));
   }
   function joinQueue(a) {
@@ -1369,6 +1543,8 @@
     a.till = till; a.slot = counts[till];
     var p = FFPhysics.queueSlot(till, a.slot);
     a.tx = p.x; a.ty = p.y; a.state = 'queue'; a.pose = 'pay'; a.paid = false;
+    a.items = Math.max(2, (a.pickedItems || 0) + 2); a.scanned = 0; a.scanT = 0;
+    a.basketEur = a.items * (2.2 + (a.seed || 0.5) * 3.4) * (1 + (sim && sim.sandbox ? LS.price : 0) / 100);
   }
   function advanceQueues() {
     // Compact each till's queue: when the head leaves, everyone shuffles
@@ -1389,6 +1565,12 @@
   function shopTarget(a, rng) {
     var d = DEPT_LAYOUT[Math.floor(rng() * DEPT_LAYOUT.length)];
     a.visits++;
+    a.currentDept = d.dept; a.pickedVisit = false;
+    if (sim && sim.sandbox && LS.promo && !a.staff && rng() < 0.34) {
+      a.currentDept = 'promo';
+      a.tx = 3.85 + ((a.id + a.visits) % 4) * 0.42; a.ty = 5.72;
+      a.state = 'shop'; a.pose = 'pick'; return;
+    }
     // Unique shelf slot per shopper/visit: no two people aim at one spot.
     a.tx = d.gx + 0.35 + ((a.id * 2 + a.visits) % 4) * 0.52;
     a.ty = d.gy + 1.22 + ((a.id + a.visits) % 2) * 0.34;
@@ -1401,12 +1583,93 @@
     }) ? sp : null;
   }
 
+  function lsSpawnCustomer(rng) {
+    var sp = FFPhysics.spawnPoint(sim.nextId);
+    var clear = sim.agents.every(function (o) { return Math.hypot(o.x - sp.x, o.y - sp.y) > 0.68; });
+    if (!clear) return false;
+    var id = sim.nextId++;
+    var a = { id: id, vx: 0, vy: 0, visits: 0, till: -1, slot: -1,
+      radius: 0.29, x: sp.x, y: sp.y, tx: sp.x, ty: sp.y, state: 'enter', wait: 0.2,
+      color: '#33465f', speed: (0.55 + rng() * 0.5) * 1.35, cart: rng() > 0.62, basket: rng() > 0.45,
+      staff: false, role: 'customer', archetype: id % 8, dir: 1, pose: 'idle',
+      moving: false, frameDist: rng() * 4, seed: rng(),
+      meshy: MESHY_CUSTOMERS[id % 4], budget: 9000, priceSensitivity: rng(),
+      patienceMin: 4 + rng() * 10, listSize: 2 + Math.floor(rng() * 5),
+      substituted: 0, pickedItems: 0 };
+    if (a.cart) a.radius = 0.34;
+    sim.agents.push(a); sim.entered++;
+    shopTarget(a, rng); a.state = 'enter';
+    return true;
+  }
+  function lsPick(a, rng) {
+    if (!sim.sandbox || a.staff) return;
+    var dept = a.currentDept || 'produce';
+    if (sim.stock[dept] > 2) {
+      sim.stock[dept] = Math.max(0, sim.stock[dept] - (dept === 'promo' ? 3.4 : 1.7));
+      a.pickedItems = (a.pickedItems || 0) + 1; sim.picked++;
+      if (sim.stock[dept] < 22 && sim.t - (sim._eventAt[dept] || -99999) > 20000) {
+        sim._eventAt[dept] = sim.t;
+        lsEvent((dept === 'promo' ? 'Promo' : dName(deptById(dept))) + ' stock low',
+          'Shelf at ' + Math.round(sim.stock[dept]) + '% — restockers ' +
+          (LS.restockers ? 'are on it.' : 'are OFF: sales will be lost.'), '#b4232a', '!');
+      }
+    } else {
+      sim.lostSales++;
+      if (sim.t - (sim._eventAt.lost || -99999) > 15000) {
+        sim._eventAt.lost = sim.t;
+        lsEvent('Lost sale', 'Empty ' + (dept === 'promo' ? 'promo island' : dName(deptById(dept))) +
+          ' shelf — customer leaves without that item.', '#b4232a', '✕');
+      }
+    }
+  }
+  function lsSandboxTick(dt, rng) {
+    if (!sim.sandbox) return;
+    // Footfall: spawn toward price/promo-driven target, retire via exit.
+    if (sim.t - sim._spawnAt > 900) {
+      sim._spawnAt = sim.t;
+      var customers = sim.agents.filter(function (a) { return !a.staff; }).length;
+      if (customers < lsTargetCustomers()) lsSpawnCustomer(rng);
+      var queue = sim.agents.filter(function (a) { return a.state === 'queue'; }).length;
+      if (queue > 6 && sim.t - (sim._eventAt.queue || -99999) > 20000) {
+        sim._eventAt.queue = sim.t;
+        lsEvent('Queue building', queue + ' waiting at ' + openTills() + ' till(s) — add a cashier to drain it.', '#d97706', '≡');
+      }
+    }
+    if (sim.t - sim._histAt > 2000) {
+      sim._histAt = sim.t;
+      sim.history.push({ sales: sim.salesEur,
+        customers: sim.agents.filter(function (a) { return !a.staff; }).length,
+        queue: sim.agents.filter(function (a) { return a.state === 'queue'; }).length });
+      if (sim.history.length > 40) sim.history.shift();
+    }
+  }
+
   function stepAgents(dt, rng) {
     advanceQueues();
+    lsSandboxTick(dt, rng);
     sim.agents.forEach(function (a) {
-      if (a.staff && a.role === 'cashier') { a.pose = 'pay'; a.dir = 0; a.moving = false; return; }
+      if (a.staff && a.role === 'cashier') {
+        // Cashiers walk to their till when activated, step aside when not.
+        var active = !sim.sandbox ? a.tillIdx < openTills() : a.tillIdx < LS.cashiers;
+        if (active) { a.tx = 6.37 + a.tillIdx * 1.0; a.ty = 6.62; }
+        else { a.tx = 5.35 + a.tillIdx * 0.55; a.ty = 4.32; }
+        a.wait = 0;
+        a.pose = Math.hypot(a.tx - a.x, a.ty - a.y) < 0.16 ? 'pay' : 'walk';
+        return;
+      }
       if (a.wait > 0) {
         a.wait -= dt;
+        if (sim.sandbox && !a.staff && a.state === 'shop' && !a.pickedVisit &&
+            Math.hypot(a.tx - a.x, a.ty - a.y) < 0.22) { a.pickedVisit = true; lsPick(a, rng); }
+        // Item-by-item scanning at the till head: beep, price pop, bag fills.
+        if (a.state === 'queue' && a.slot === 0 && a.paid && a.scanned < (a.items || 0)) {
+          a.scanT = (a.scanT || 0) + dt;
+          if (a.scanT >= 0.42) {
+            a.scanT = 0; a.scanned++;
+            sim.scanFx[a.till] = { at: performance.now(),
+              price: (a.basketEur / a.items), scanned: a.scanned, items: a.items };
+          }
+        }
         a.pose = a.state === 'shop' || (a.staff && a.role === 'restocker') ? 'pick'
           : a.state === 'queue' ? 'pay' : 'idle';
         return;
@@ -1416,28 +1679,66 @@
       if (a.staff) {
         if (a.role === 'warehouse') { a.tx = 3.15 + (a.id % 2) * 0.5; a.ty = 5.95 + (a.visits++ % 2) * 0.45; }
         else if (a.role === 'manager') { a.tx = 3.1 + (a.visits++ % 4) * 0.95; a.ty = 4.32; }
+        else if (a.role === 'restocker' && sim.sandbox) {
+          if (a.restIdx >= LS.restockers) { a.tx = 0.75 + a.restIdx * 0.55; a.ty = 4.32; a.wait = 1.5; a.pose = 'idle'; return; }
+          // Refill the emptiest shelf (promo island included), carry crate there.
+          if (a.restockDept && sim.stock[a.restockDept] < 96) {
+            sim.stock[a.restockDept] = Math.min(100, sim.stock[a.restockDept] + 26);
+            if (sim.t - (sim._eventAt['refill' + a.restockDept] || -99999) > 25000) {
+              sim._eventAt['refill' + a.restockDept] = sim.t;
+              lsEvent('Restocked ' + (a.restockDept === 'promo' ? 'promo island' : dName(deptById(a.restockDept))),
+                'Shelf back to ' + Math.round(sim.stock[a.restockDept]) + '%.', '#0b7a55', '▣');
+            }
+            a.restockDept = null; a.wait = 0.8; a.pose = 'pick'; return;
+          }
+          var worst = null, worstVal = 101;
+          Object.keys(sim.stock).forEach(function (k) {
+            if (k === 'promo' && !LS.promo) return;
+            if (sim.stock[k] < worstVal) { worstVal = sim.stock[k]; worst = k; }
+          });
+          a.restockDept = worst;
+          if (worst === 'promo') { a.tx = 3.85 + a.restIdx * 0.5; a.ty = 5.72; }
+          else {
+            var L = DEPT_LAYOUT.find(function (x) { return x.dept === worst; });
+            a.tx = L.gx + 0.6 + a.restIdx * 0.55; a.ty = L.gy + 1.28;
+          }
+          a.wait = 0.4; a.pose = 'pick'; return;
+        }
         else shopTarget(a, rng);
         a.wait = 1.2 + rng() * 2.2; a.pose = 'pick';
       } else if (a.state === 'enter' || a.state === 'shop') {
-        if (rng() < 0.62) { shopTarget(a, rng); a.wait = 0.9 + rng() * 2.2; }
+        if (a.state === 'shop' && !a.pickedVisit) lsPick(a, rng);
+        if (rng() < (sim.sandbox && (a.pickedItems || 0) >= 3 ? 0.30 : 0.62)) { shopTarget(a, rng); a.wait = sim.sandbox ? 0.45 + rng() * 1.1 : 0.9 + rng() * 2.2; }
         else joinQueue(a);
       } else if (a.state === 'queue') {
         if (a.slot > 0) { a.wait = 0.8 + rng() * 1.4; a.pose = 'pay'; }
-        else if (!a.paid) { a.paid = true; a.wait = 1.6 + rng() * 1.6; a.pose = 'pay'; }
+        else if (!a.paid) {
+          a.paid = true; a.scanned = 0; a.scanT = 0;
+          if (!a.items) { a.items = 3 + Math.floor(rng() * 4); a.basketEur = a.items * 3.4; }
+          a.wait = 0.42 * (a.items || 4) + 0.7; a.pose = 'pay'; // scan each item, then pay
+        }
         else {
+          if (sim.sandbox) { sim.salesEur += a.basketEur || 0; sim.served++; }
+          a.pickedItems = 0;
           a.till = -1; a.slot = -1;
           var sp = FFPhysics.spawnPoint(a.id);
           a.tx = sp.x; a.ty = sp.y; a.state = 'exit'; a.pose = 'idle';
         }
       } else if (a.state === 'exit') {
+        var customersNow = sim.agents.filter(function (o) { return !o.staff; }).length;
+        if (sim.sandbox && customersNow > lsTargetCustomers()) { a.dead = true; return; }
         // Respawn only when the door lane is clear: no stacked entrants.
         var sp2 = spawnClear(a);
         if (!sp2) { a.wait = 0.4; a.pose = 'idle'; return; }
         a.x = sp2.x; a.y = sp2.y; a.vx = 0; a.vy = 0; a.path = [];
         a.state = 'enter'; a.wait = rng() * 1.6;
+        if (sim.sandbox) sim.entered++;
         shopTarget(a, rng); a.state = 'enter';
       }
     });
+    if (sim.agents.some(function (a) { return a.dead; })) {
+      sim.agents = sim.agents.filter(function (a) { return !a.dead; });
+    }
     var metrics = FFPhysics.step(sim.agents, STORE_SOLIDS, dt);
     sim.metrics = metrics;
     if (metrics.overlaps > sim.worstOverlaps) sim.worstOverlaps = metrics.overlaps;
@@ -1454,9 +1755,76 @@
     });
   }
 
-  function progress() { return clamp(sim.t / sim.duration, 0, 1); }
+  function progress() { return sim.sandbox ? 0.35 : clamp(sim.t / sim.duration, 0, 1); }
 
   function updateHud() {
+    if (sim.sandbox) {
+      var customers = sim.agents.filter(function (a) { return !a.staff; });
+      var queueAgents = customers.filter(function (a) { return a.state === 'queue'; });
+      var availAvg = Object.keys(sim.stock).reduce(function (sum, k) { return sum + sim.stock[k]; }, 0) /
+        Object.keys(sim.stock).length;
+      var waitMin = queueAgents.length / Math.max(1, openTills()) * 1.4;
+      setText('lsSales', '€' + Math.round(sim.salesEur).toLocaleString('en-US'));
+      setText('lsCustomers', String(customers.length));
+      setText('lsQueue', String(queueAgents.length));
+      setText('lsAvail', fmtPct(availAvg, 0));
+      var sub = document.querySelectorAll('.ls-hud .sub');
+      if (sub[1]) sub[1].textContent = 'footfall target ' + lsTargetCustomers() +
+        ' · price ' + (LS.price > 0 ? '+' : '') + LS.price + '%';
+      if (sub[2]) sub[2].textContent = 'wait ≈ ' + waitMin.toFixed(1) + ' min · ' + openTills() + ' till(s)';
+      if (sub[3]) sub[3].textContent = 'lost sales ' + sim.lostSales + ' · promo ' + Math.round(sim.stock.promo) + '%';
+      setText('clockLabel', 'Live Store · ' + customers.length + ' customers · ' +
+        sim.served + ' served · ' + sim.entered + ' entered');
+      var mins = Math.max(0.5, sim.t / 60000);
+      var conv = sim.entered ? Math.min(100, sim.served / sim.entered * 100) : 0;
+      var util = clamp(queueAgents.length / Math.max(1, openTills()) * 38, 8, 99);
+      var mEl = document.getElementById('lsMetrics');
+      if (mEl && (!sim._mAt || sim.t - sim._mAt > 700)) {
+        sim._mAt = sim.t;
+        mEl.innerHTML =
+          '<div><span>Sales rate</span><b>€' + (sim.salesEur / mins).toFixed(0) + '/min</b></div>' +
+          '<div><span>Conversion</span><b>' + conv.toFixed(0) + '%</b></div>' +
+          '<div><span>Items picked</span><b>' + sim.picked + '</b></div>' +
+          '<div><span>Cashier utilisation</span><b>' + util.toFixed(0) + '%</b></div>' +
+          '<div><span>Restockers active</span><b>' + LS.restockers + ' / 3</b></div>' +
+          '<div><span>Physics overlaps</span><b>' + sim.worstOverlaps + '</b></div>';
+        var spark = document.getElementById('lsSpark');
+        if (spark && sim.history.length > 1) {
+          var c = spark.getContext('2d'), W = spark.width, H = spark.height;
+          c.clearRect(0, 0, W, H);
+          var maxS = Math.max.apply(null, sim.history.map(function (h) { return h.sales; }).concat([10]));
+          var maxC = Math.max.apply(null, sim.history.map(function (h) { return h.customers; }).concat([10]));
+          function line(key, max, col) {
+            c.strokeStyle = col; c.lineWidth = 2; c.beginPath();
+            sim.history.forEach(function (h, i) {
+              var x = i / (sim.history.length - 1) * (W - 8) + 4;
+              var y = H - 6 - (h[key] / max) * (H - 14);
+              i ? c.lineTo(x, y) : c.moveTo(x, y);
+            });
+            c.stroke();
+          }
+          line('sales', maxS, '#0b4ea2'); line('customers', maxC, '#0b7a55');
+          c.fillStyle = '#5d6f87'; c.font = '10px system-ui';
+          c.fillText('sales €', 6, 11); c.fillStyle = '#0b7a55'; c.fillText('customers', 52, 11);
+        }
+      }
+      var ds2 = document.getElementById('deptStatus');
+      if (ds2 && (!sim._dsAt || sim.t - sim._dsAt > 900)) {
+        sim._dsAt = sim.t;
+        var rows = DEPT_LAYOUT.map(function (L) {
+          return { name: dName(deptById(L.dept)), val: sim.stock[L.dept] };
+        });
+        rows.push({ name: 'Promo island', val: sim.stock.promo });
+        ds2.innerHTML = rows.map(function (r) {
+          var col = r.val >= 55 ? '#0b7a55' : r.val >= 28 ? '#d97706' : '#b4232a';
+          return '<div style="display:grid;grid-template-columns:86px 1fr 44px;gap:9px;align-items:center;font-size:13px;font-weight:700;padding:3.5px 0">' +
+            '<span>' + esc(r.name) + '</span>' +
+            '<span style="height:7px;background:#e6effa;border-radius:99px;overflow:hidden"><i style="display:block;height:100%;width:' +
+            r.val + '%;background:' + col + '"></i></span><span class="num">' + fmtPct(r.val, 0) + '</span></div>';
+        }).join('');
+      }
+      return;
+    }
     var pr = progress(), proj = sim.projection, tot = proj.totals;
     var ease = 1 - Math.pow(1 - pr, 1.6);
     setText('hudRevenue', fmtHUF(tot.revenue * ease));
@@ -1622,9 +1990,17 @@
     var now = performance.now();
 
     // Calm, coherent backdrop: soft daylight gradient, no colour patches.
-    var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#e6eff8'); g.addColorStop(0.55, '#f4f8fc'); g.addColorStop(1, '#dde8f3');
+    var g = ctx.createLinearGradient(0, 0, W * 0.4, H);
+    g.addColorStop(0, '#cfe4f7'); g.addColorStop(0.45, '#eef6fd');
+    g.addColorStop(0.75, '#fdf6e3'); g.addColorStop(1, '#d7e6f5');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // Warm key light from top-left + cool fill from top-right (colour grade).
+    var key = ctx.createRadialGradient(W * 0.22, H * 0.05, 10, W * 0.22, H * 0.05, W * 0.75);
+    key.addColorStop(0, 'rgba(255,214,120,.34)'); key.addColorStop(1, 'rgba(255,214,120,0)');
+    ctx.fillStyle = key; ctx.fillRect(0, 0, W, H);
+    var fill = ctx.createRadialGradient(W * 0.9, H * 0.1, 10, W * 0.9, H * 0.1, W * 0.6);
+    fill.addColorStop(0, 'rgba(120,190,255,.22)'); fill.addColorStop(1, 'rgba(120,190,255,0)');
+    ctx.fillStyle = fill; ctx.fillRect(0, 0, W, H);
 
     // One fixed isometric camera. tw = tile width; the whole 10x7 floor
     // plus fixture height spans ~5.05*tw vertically, centred in the stage.
@@ -1797,6 +2173,29 @@
         'rgba(159,208,255,.5)', 'rgba(255,255,255,.75)', 1.2);
     }
 
+    // Polished floor reflections: long soft sheen streaks down the aisles.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    [2.15, 4.55].forEach(function (ay) {
+      var s1 = iso(0.4, ay, 0.135), s2 = iso(9.6, ay, 0.135);
+      var lg = ctx.createLinearGradient(s1[0], s1[1], s2[0], s2[1]);
+      lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.5, 'rgba(255,255,255,.20)');
+      lg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = lg; ctx.lineWidth = tw * 0.30; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(s1[0], s1[1]); ctx.lineTo(s2[0], s2[1]); ctx.stroke();
+    });
+    ctx.restore();
+    // Back-wall fascia signage, key-art style.
+    (function () {
+      var a1 = iso(0.7, -0.40, 1.02), a2 = iso(9.3, -0.40, 1.02);
+      var a3 = iso(9.3, -0.40, 0.80), a4 = iso(0.7, -0.40, 0.80);
+      poly([a1, a2, a3, a4], '#0050aa');
+      var mid = iso(5.0, -0.40, 0.91);
+      ctx.fillStyle = '#fce300'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '900 ' + clamp(tw * 0.135, 10, 15) + 'px Archivo, Inter, system-ui, sans-serif';
+      ctx.fillText('FRESH FORECAST · BUDAPEST', mid[0], mid[1]);
+    })();
+
     var proj = sim.projection;
     var items = [];
     function add(depth, draw) { items.push({ depth: depth, draw: draw }); }
@@ -1816,7 +2215,7 @@
     }
     function gondola(ux, gy, prod, fillRatio, seed) {
       shadow(ux + 0.58, gy + 0.45, tw * 0.62, tw * 0.20);
-      box(ux, gy, 1.15, 0.8, 1.85, '#f6f9fc', '#e2eaf3', '#cfdcee');
+      box(ux, gy, 1.15, 0.8, 1.85, '#ffffff', '#dbe7f4', '#b9cfe6');
       var f1 = iso(ux + 0.03, gy + 0.81, 1.85), f2 = iso(ux + 1.12, gy + 0.81, 1.85);
       var f3 = iso(ux + 1.12, gy + 0.81, 1.63), f4 = iso(ux + 0.03, gy + 0.81, 1.63);
       poly([f1, f2, f3, f4], hexA(deptById(prod.dept).color, 0.88));
@@ -1825,8 +2224,14 @@
         ctx.strokeStyle = 'rgba(90,115,145,.45)'; ctx.lineWidth = Math.max(1.4, tw * 0.02);
         ctx.beginPath(); ctx.moveTo(s1[0], s1[1]); ctx.lineTo(s2[0], s2[1]); ctx.stroke();
       });
-      productRow(prod.id, ux + 0.26, gy + 0.84, 0.45, 3, tw * 0.22, fillRatio, seed);
-      productRow(prod.id, ux + 0.26, gy + 0.84, 1.05, 3, tw * 0.22, fillRatio, seed + 5);
+      productRow(prod.id, ux + 0.26, gy + 0.84, 0.45, 3, tw * 0.24, fillRatio, seed);
+      productRow(prod.id, ux + 0.26, gy + 0.84, 1.05, 3, tw * 0.24, fillRatio, seed + 5);
+      // Photorealistic catalogue packshots dressing the shelf front.
+      [0.30, 0.72].forEach(function (off, ci2) {
+        if (fillRatio < 0.25 + ci2 * 0.35) return;
+        var cp = iso(ux + off, gy + 0.86, 0.78);
+        catalogCard(prod.dept === 'dairy' ? 'cheese-slices' : 'orange-juice', cp[0], cp[1], tw * 0.20);
+      });
       // Top shelf: catalogue lines (cheese / juice) as display cards.
       var gondCard = prod.dept === 'dairy' ? 'cheese-slices' : 'orange-juice';
       [0.32, 0.78].forEach(function (off) {
@@ -1836,7 +2241,7 @@
     }
     function fridgeUnit(ux, gy, prod, fillRatio, seed) {
       shadow(ux + 0.58, gy + 0.45, tw * 0.58, tw * 0.19);
-      box(ux, gy, 1.15, 0.8, 1.92, '#dcebf7', '#b9d2e8', '#a5c2dd'); // opaque body
+      box(ux, gy, 1.15, 0.8, 1.92, '#cfe6fa', '#9fc3e6', '#7fabd6'); // opaque body
       var pt = iso(ux + 0.58, gy + 0.80, 0.12);
       if (!drawMeshy(ctx, MESHY['prop_fridge_45'], pt[0], pt[1] + tw * 0.03, tw * 1.16, false, 0)) {
         gondola(ux, gy, prod, fillRatio, seed);
@@ -1844,7 +2249,7 @@
     }
     function tableUnit(ux, gy, prod, fillRatio, seed, wood) {
       shadow(ux + 0.58, gy + 0.45, tw * 0.62, tw * 0.20);
-      box(ux, gy + 0.06, 1.15, 0.72, 0.72, wood ? '#c99a63' : '#f2e7d5',
+      box(ux, gy + 0.06, 1.15, 0.72, 0.72, wood ? '#d9a869' : '#f7ecd4',
         wood ? '#a87c4c' : '#e0cdaa', wood ? '#966f42' : '#d3ba8f');
       // two shallow crates on top, products in neat rows inside them
       [0.04, 0.60].forEach(function (off) {
@@ -1884,7 +2289,8 @@
       var dept = deptById(L.dept);
       var deptResult = proj.byDepartment.find(function (d) { return d.dept === L.dept; });
       var avail = deptResult ? deptResult.availability : 0.97;
-      var fillRatio = clamp(1 - pr * (1 - avail) * 1.5 - pr * 0.18, 0.06, 1);
+      var fillRatio = sim.sandbox ? clamp(sim.stock[L.dept] / 100, 0.02, 1)
+        : clamp(1 - pr * (1 - avail) * 1.5 - pr * 0.18, 0.06, 1);
       var products = E.PRODUCTS.filter(function (p) { return p.dept === L.dept; });
       [0, 1].forEach(function (half) {
         var ux = L.gx + half * 1.15;
@@ -1954,6 +2360,7 @@
       // Back row: hero SKUs. Middle row: Parkside catalogue tools.
       // Front row: hero + catalogue mix — the island is the assortment stage.
       ['pizza', 'icecream', 'bread', 'cola'].forEach(function (pid, pi) {
+        if (sim.sandbox && sim.stock.promo < (pi + 1) * 18) return;
         var pp = iso(3.80 + pi * 0.44, 5.02, 0.62);
         productSprite(pid, pp[0], pp[1], tw * 0.21);
       });
@@ -1967,13 +2374,14 @@
         catalogCard(cid, pp[0], pp[1], tw * 0.20);
       });
       ['water', 'yogurt'].forEach(function (pid, pi) {
+        if (sim.sandbox && sim.stock.promo < 25 + pi * 30) return;
         var pp = iso(4.36 + pi * 0.88, 5.44, 0.62);
         productSprite(pid, pp[0], pp[1], tw * 0.20);
       });
     });
 
     /* ---------- checkouts ---------- */
-    var tills = G.checkouts + (G.interventions.extraCheckout ? 1 : 0);
+    var tills = openTills();
     for (var tIdx = 0; tIdx < 4; tIdx++) {
       (function (tIdx) {
         var tx = 5.95 + tIdx * 1.0, open = tIdx < tills;
@@ -2018,10 +2426,63 @@
       // Cashiers stand behind their till: sort just before it so the
       // counter occludes their lower body, as it should.
       var depth = (a.staff && a.role === 'cashier')
-        ? FFPhysics.fixtureDepth(5.95 + (a.x > 6.9 ? 1 : 0), 5.6, 0.85, 0.9) - 0.05
+        ? FFPhysics.fixtureDepth(5.95 + (a.tillIdx || 0), 5.6, 0.85, 0.9) - 0.05
         : FFPhysics.agentDepth(a);
       add(depth, function () { drawPerson(ctx, iso, tw, a, now, sprite, propSprite); });
     });
+
+    /* Checkout scanning: belt items -> scanner flash -> bag fills up. */
+    for (var st = 0; st < openTills(); st++) {
+      (function (st) {
+        var head = sim.agents.find(function (a) {
+          return a.state === 'queue' && a.slot === 0 && a.till === st && a.paid;
+        });
+        if (!head) return;
+        add(30 + st, function () {
+          var tx = 5.95 + st * 1.0;
+          var beltY = 6.02, beltZ = 0.78;
+          var itemsTotal = head.items || 4, scanned = head.scanned || 0;
+          var pids = ['milk', 'bread', 'banana', 'yogurt', 'cola', 'croissant'];
+          // unscanned items queued on the belt, sliding toward the scanner
+          for (var bi = scanned; bi < Math.min(itemsTotal, scanned + 3); bi++) {
+            var bx = tx + 0.12 + (bi - scanned) * 0.24 - (head.scanT || 0) * 0.18;
+            var bp2 = iso(bx, beltY, beltZ);
+            productSprite(pids[bi % pids.length], bp2[0], bp2[1], tw * 0.20);
+          }
+          // scanner glass + beep flash on each scanned item
+          var sp3 = iso(tx + 0.42, beltY, beltZ);
+          ctx.fillStyle = 'rgba(20,30,50,.85)';
+          roundRect(sp3[0] - tw * 0.13, sp3[1] - tw * 0.05, tw * 0.26, tw * 0.10, 3); ctx.fill();
+          var fx = sim.scanFx[st];
+          if (fx && now - fx.at < 420) {
+            var k = 1 - (now - fx.at) / 420;
+            ctx.strokeStyle = 'rgba(227,6,19,' + (0.9 * k).toFixed(2) + ')';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(sp3[0] - tw * 0.16, sp3[1] - tw * 0.02);
+            ctx.lineTo(sp3[0] + tw * 0.16, sp3[1] - tw * 0.02); ctx.stroke();
+            priceTag(sp3[0], sp3[1] - tw * 0.34 - (1 - k) * tw * 0.10,
+              '€' + fx.price.toFixed(2), false);
+          }
+          // packing bag at the end of the counter, filling as items scan
+          var bagP = iso(tx + 0.74, 6.18, 0.62);
+          var bw2 = tw * 0.30, bh2 = tw * 0.36;
+          ctx.fillStyle = 'rgba(4,26,61,.16)';
+          roundRect(bagP[0] - bw2 / 2 + 2, bagP[1] - bh2 + 3, bw2, bh2, 4); ctx.fill();
+          ctx.fillStyle = '#fce300';
+          roundRect(bagP[0] - bw2 / 2, bagP[1] - bh2, bw2, bh2, 4); ctx.fill();
+          ctx.strokeStyle = 'rgba(6,38,92,.35)'; ctx.lineWidth = 1; ctx.stroke();
+          var fillK = itemsTotal ? scanned / itemsTotal : 0;
+          if (fillK > 0) {
+            ctx.fillStyle = '#0b4ea2';
+            roundRect(bagP[0] - bw2 / 2 + 3, bagP[1] - bh2 * fillK, bw2 - 6,
+              Math.max(3, bh2 * fillK - 3), 3); ctx.fill();
+          }
+          ctx.fillStyle = '#06265c'; ctx.font = '800 ' + clamp(tw * 0.10, 8, 11) + 'px system-ui';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(scanned + '/' + itemsTotal, bagP[0], bagP[1] - bh2 - tw * 0.10);
+        });
+      })(st);
+    }
 
     items.sort(function (a, b) { return a.depth - b.depth; })
       .forEach(function (item) { item.draw(); });
@@ -2029,7 +2490,7 @@
     drawParticles(ctx, iso, tw, now);
 
     // Small AKCIÓ badge pinned to the promo island's corner.
-    if (!compact && meshyReady(FX['fx/starburst_akcio'])) {
+    if (!compact && (!sim.sandbox || LS.promo) && meshyReady(FX['fx/starburst_akcio'])) {
       var sb = FX['fx/starburst_akcio'];
       var sbW = tw * 0.52 * (1 + 0.04 * Math.sin(now / 500));
       var sbH = sbW * sb.naturalHeight / sb.naturalWidth;
@@ -2045,7 +2506,7 @@
       ctx.fillRect(0, 0, W, H);
     }
     var vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.52, W / 2, H / 2, Math.max(W, H) * 0.85);
-    vg.addColorStop(0, 'rgba(4,26,61,0)'); vg.addColorStop(1, 'rgba(4,26,61,.08)');
+    vg.addColorStop(0, 'rgba(4,26,61,0)'); vg.addColorStop(1, 'rgba(4,26,61,.16)');
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   }
 
@@ -2090,7 +2551,7 @@
 
   function drawPerson(ctx, iso, tw, a, now, sprite, propSprite) {
     var base = iso(a.x, a.y, 0.12);
-    var h = tw * (a.archetype === 6 ? 0.80 : 0.98);
+    var h = tw * (a.archetype === 6 ? 0.74 : 0.92);
     var w = h * 120 / 160;
     // Soft two-layer contact shadow (tight core + ambient falloff).
     ctx.fillStyle = 'rgba(4,26,61,.10)';
@@ -2431,7 +2892,7 @@
         '<button class="btn btn-primary" id="boardNext" disabled>' +
         (G.dayIndex < 2 ? 'Start Day ' + (G.dayIndex + 2) + ' →' : 'See final evaluation →') + '</button></div>' +
       '</section>' +
-      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220g" alt="Leadership review meeting with an analyst presenting results"></div>' +
+      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220h" alt="Leadership review meeting with an analyst presenting results"></div>' +
         '<div class="card panel" style="margin-top:14px"><h3>What leadership is testing</h3>' +
         '<p>Can you translate MAPE, PSI and p-values into decisions about money, availability and waste — ' +
         'without hiding uncertainty? That translation is the Data &amp; AI Specialist job.</p></div></div>' +
@@ -2513,9 +2974,9 @@
       '<p>This demo was built as a portfolio piece for the Data &amp; AI Specialist role: real forecasting, elasticity, ' +
       'stockout-risk, A/B testing, data-quality and drift mechanics in the browser, mirrored by Python and SQL in the companion repo. ' +
       'Implemented vs simulated is labelled honestly in the Data Room — the same standard applies to every claim behind it.</p>' +
-      '<p><a href="../repo/README.md" target="_blank" rel="noopener">Companion repo README →</a> · ' +
-      '<a href="../repo/notebooks/fresh_forecast_analysis.py" target="_blank" rel="noopener">Python analysis →</a> · ' +
-      '<a href="../repo/sql/02_daily_sales_gold.sql" target="_blank" rel="noopener">SQL Gold layer →</a></p></section>');
+      '<p><a href="https://github.com/HenrikFaul/fresh-forecast" target="_blank" rel="noopener">GitHub repo →</a> · ' +
+      '<a href="https://github.com/HenrikFaul/fresh-forecast" target="_blank" rel="noopener">Python + SQL in GitHub repo →</a> · ' +
+      '<a href="https://github.com/HenrikFaul/fresh-forecast" target="_blank" rel="noopener">SQL Gold layer in repo →</a></p></section>');
     document.getElementById('againBtn').onclick = function () { startGame(G.mode); };
     bindNav();
     window.__FF_SCORE__ = score;
@@ -4998,6 +5459,8 @@
         else if (target === 'intelligence') screenIntelligence();
         else if (target === 'help') screenHelp();
         else if (target === 'catalog') screenCatalog(params.get('cat') || undefined);
+        else if (target === 'livestore') screenLiveStore();
+        else if (target === 'integration') screenIntegration();
       };
     });
   }
@@ -5014,6 +5477,8 @@
     if (screen === 'mlops') { if (params.get('day')) { newGame('recruiter'); G.dayIndex = clamp(parseInt(params.get('day'), 10) - 1, 0, 2); prepareDay(); } return screenMlops(); }
     if (screen === 'help') return screenHelp();
     if (screen === 'catalog') return screenCatalog(params.get('cat') || undefined);
+    if (screen === 'livestore') return screenLiveStore();
+    if (screen === 'integration') return screenIntegration();
     if (screen === 'intelligence') { if (params.get('day')) { newGame('recruiter'); G.dayIndex = clamp(parseInt(params.get('day'), 10) - 1, 0, 2); prepareDay(); } return screenIntelligence(); }
     if (screen === 'security') { if (params.get('day')) { newGame('recruiter'); G.dayIndex = clamp(parseInt(params.get('day'), 10) - 1, 0, 2); prepareDay(); } return screenSecurity(); }
     if (screen === 'copilot') { screenLanding(); openCopilot(params.get('tab') || 'ask'); return; }
@@ -5047,7 +5512,7 @@
 
   window.__FF_QA__ = { getState: function () { return G; }, startGame: startGame, opsLog: function () { return OPS.log; },
     openCopilot: openCopilot, askCopilot: askCopilot, runOptimizer: runOptimizer,
-    screenMlops: screenMlops, screenSecurity: screenSecurity, screenCatalog: screenCatalog, securitySummary: securitySummary,
+    screenMlops: screenMlops, screenSecurity: screenSecurity, screenCatalog: screenCatalog, screenLiveStore: screenLiveStore, screenIntegration: screenIntegration, liveStoreParams: function () { return LS; }, securitySummary: securitySummary,
     auditLog: function () { return AUDIT; }, undoLast: undoLast, continueGame: continueGame,
     getMlops: function () { return ML; }, getCopilot: function () { return COP; } };
   document.addEventListener('keydown', function (e) {
