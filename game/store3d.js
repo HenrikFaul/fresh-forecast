@@ -10,6 +10,7 @@ import { OrbitControls } from './vendor/OrbitControls.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { MeshoptDecoder } from './vendor/meshopt_decoder.module.js';
 import * as SkeletonUtils from './vendor/SkeletonUtils.js';
+import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { createShelf3D, buildCheckoutSet } from './shelf3d-spec.js';
 import { OBSTACLES, TILLS_X, inObstacle, sweptMove, separateAgents,
   resolvePolygons, maxPenetration, customerParams, staffParams, deptWeights,
@@ -113,7 +114,7 @@ function starburstTexture(){return canvasTex(256,256,(g)=>{
 
 
 /* ---------- REALISM: photoreal packshot shelves + people billboards ---------- */
-const ASSET_V='?v=20261220s';
+const ASSET_V='?v=20261220t';
 const _imgCache=new Map();
 function loadImg(src){if(_imgCache.has(src))return _imgCache.get(src);
   const pr=new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src;});
@@ -320,10 +321,21 @@ function attachGLB(a){
   try{
     const model=SkeletonUtils.clone(tpl.scene);
     const box=new THREE.Box3().setFromObject(model);
-    const hgt=Math.max(0.01,box.max.y-box.min.y);
-    const target=a.body.hgt||1.72, sc=target/hgt;
+    // Box3 on a SKINNED mesh measures the bind-pose geometry, not the posed
+    // bones, and can badly underestimate height -> target/hgt then blows the
+    // model up into a giant. Only trust a plausible human height; otherwise
+    // treat the Meshy character as ~1.7m native. Scale is hard-clamped to a
+    // sane band either way. Billboard hgt (1.58-1.86) stays the target.
+    const rawH=box.max.y-box.min.y;
+    const target=clamp(a.body.hgt||1.72,1.58,1.86);
+    const trusted=isFinite(rawH)&&rawH>=0.8&&rawH<=3;
+    const nativeH=trusted?rawH:1.7;
+    const sc=clamp(target/nativeH,0.45,1.35);
     model.scale.setScalar(sc);
-    model.position.y=-box.min.y*sc;
+    // Only ground by box.min.y when the box itself was trusted and sane.
+    model.position.y=(trusted&&isFinite(box.min.y)&&box.min.y>=-0.35&&box.min.y<=0.35)
+      ?-box.min.y*sc:0;
+    a.body.glbScale=sc;a.body.glbRawH=rawH;
     const tint=a.staff?0xffffff:[0xffffff,0xf3e2ff,0xffe9d2,0xdfeaff,0xe6ffe9][a.id%5];
     model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;
       if(o.material){o.material=o.material.clone();if(o.material.color)o.material.color.multiply(new THREE.Color(tint));}}});
@@ -343,7 +355,9 @@ function placeCheckoutGLBs(){
       const m=glbCheckout.scene.clone(true);
       const box=new THREE.Box3().setFromObject(m);
       const size=new THREE.Vector3();box.getSize(size);
-      const sc=Math.min(2.6/Math.max(size.x,0.01),3.3/Math.max(size.z,0.01),1.15/Math.max(size.y,0.01));
+      // Counter height ~0.90m (matches the detailed checkout set's belt),
+      // not the old 1.15m cap that towered over shoppers.
+      const sc=Math.min(2.6/Math.max(size.x,0.01),3.3/Math.max(size.z,0.01),0.90/Math.max(size.y,0.01));
       m.scale.setScalar(sc);
       const b2=new THREE.Box3().setFromObject(m);
       m.position.set(tx-(b2.min.x+b2.max.x)/2,-b2.min.y,11-(b2.min.z+b2.max.z)/2);
@@ -435,20 +449,256 @@ function buildStore(){
   for(let i=0;i<3;i++)wallBox(W.front,2.2,3.2,0.12,0xbfe6f5,14.6+i*2.5,1.6,16.25,0.12,0.4);
   wallBox(W.front,9,0.35,2.6,0x0b4ea2,17,3.75,17.3,0.6);
   wallBox(W.front,9,0.5,0.2,0xffd21a,17,3.4,18.55,0.6);
-  // Exterior parking hint (south) + simple cars
-  const parkTex=canvasTex(512,256,(g,w,h)=>{g.fillStyle='#4a5058';g.fillRect(0,0,w,h);
-    g.strokeStyle='#e8e8e8';g.lineWidth=4;
-    for(let x=20;x<w;x+=64){g.beginPath();g.moveTo(x,18);g.lineTo(x,112);g.stroke();
-      g.beginPath();g.moveTo(x,144);g.lineTo(x,238);g.stroke();}
-    g.fillStyle='#ffd21a';g.fillRect(0,124,w,6);});
-  const parking=new THREE.Mesh(new THREE.PlaneGeometry(52,17),
-    new THREE.MeshStandardMaterial({map:parkTex,roughness:0.95}));
-  parking.rotation.x=-Math.PI/2;parking.position.set(0,0.005,25.2);
-  parking.receiveShadow=true;scene.add(parking);
-  [[-16,21.5,0xc0392b],[-6,29,0x2471a3],[4,21.5,0xf2f3f4],[13,29,0x2e4053],[20,21.5,0xf39c12]]
-  .forEach(([x,z,c])=>{const car=new THREE.Group();
-    car.add(box(1.8,0.55,4.1,c,0,0.45,0,0.35));car.add(box(1.6,0.5,2.0,0x1c2b3a,0,0.95,-0.15,0.2));
-    car.position.set(x,0,z);scene.add(car);});
+  // Exterior parking (south, only 13m deep so it never dominates the store):
+  // detailed asphalt canvas + detailed low-poly cars/trees/lamps/hedges.
+  // All static parts are merged by material bucket (vertex colours), so the
+  // whole car park is ~5 draw calls instead of hundreds. It sits outside the
+  // brain obstacle polygons (agents stay inside); full 360 orbit is kept, so
+  // cars/trees are modelled all round. Canvas is 40px/m: X/Y map metres->px.
+  {
+    const PARK={x0:-25,z0:16.7,w:50,d:13,bayW:2.5,bayX0:-23.75,bays:19,
+      northZ:19.0,southZ:27.4,crossBay:16,disabledBay:15};
+    const parkTex=canvasTex(2000,520,(g,w,h)=>{
+      const X=x=>(x-PARK.x0)*40,Y=z=>(z-PARK.z0)*40,r=mulberry(20261221);
+      g.fillStyle='#41464e';g.fillRect(0,0,w,h);
+      for(let i=0;i<48;i++){ // worn patches / repairs
+        g.fillStyle=`rgba(${28+r()*40|0},${32+r()*40|0},${38+r()*42|0},${0.06+r()*0.12})`;
+        g.beginPath();g.ellipse(r()*w,r()*h,40+r()*190,16+r()*60,r()*3,0,7);g.fill();}
+      for(let i=0;i<15000;i++){const v=48+r()*82|0; // aggregate noise
+        g.fillStyle=`rgba(${v},${v+4},${v+11},${0.15+r()*0.32})`;
+        g.fillRect(r()*w,r()*h,2,2);}
+      g.strokeStyle='rgba(16,18,22,.5)';g.lineWidth=2; // cracks
+      for(let i=0;i<26;i++){let x=r()*w,y=r()*h;g.beginPath();g.moveTo(x,y);
+        for(let k=0;k<5;k++){x+=(r()-0.5)*130;y+=(r()-0.5)*54;g.lineTo(x,y);}g.stroke();}
+      g.strokeStyle='rgba(20,22,26,.38)';g.lineWidth=3; // expansion joints, 5m grid
+      for(let x=0;x<=w;x+=200){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}
+      for(let y=0;y<=h;y+=200){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}
+      for(let i=0;i<PARK.bays;i++){ // oil stains where engines sit
+        if(r()<0.45)continue;const cx=PARK.bayX0+(i+0.5)*PARK.bayW;
+        [18.6,27.9].forEach(z=>{g.fillStyle=`rgba(12,13,16,${0.13+r()*0.18})`;
+          g.beginPath();g.ellipse(X(cx+(r()-0.5)*0.7),Y(z+(r()-0.5)*0.8),22+r()*30,13+r()*20,0,0,7);g.fill();});}
+      // concrete curb/sidewalk strips (store side + far side) with joints
+      g.fillStyle='#969da1';g.fillRect(0,0,w,Y(17.05));g.fillRect(0,Y(29.35),w,h-Y(29.35));
+      g.fillStyle='rgba(70,76,80,.65)';
+      for(let x=0;x<=w;x+=100){g.fillRect(x,0,3,Y(17.05));g.fillRect(x,Y(29.35),3,h-Y(29.35));}
+      g.fillStyle='#f2c230';g.fillRect(0,Y(17.02),w,4);g.fillRect(0,Y(29.35),w,4);
+      // disabled bay (north row, beside the crossing, left empty to read)
+      const dbx=PARK.bayX0+PARK.disabledBay*PARK.bayW;
+      g.fillStyle='#1d5fae';g.fillRect(X(dbx),Y(17.05),PARK.bayW*40,Y(21.3)-Y(17.05));
+      g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=4;
+      g.strokeRect(X(dbx)+3,Y(17.05)+3,PARK.bayW*40-6,Y(21.3)-Y(17.05)-6);
+      g.fillStyle='#fff';g.font='700 96px system-ui,sans-serif';
+      g.textAlign='center';g.textBaseline='middle';
+      g.fillText('♿',X(dbx+PARK.bayW/2),Y(19.35));
+      // bay lines: 2.5m bays, north row + south row, wheel stops at the curb
+      g.strokeStyle='rgba(245,247,248,.92)';g.lineWidth=5;g.lineCap='round';
+      for(let i=0;i<=PARK.bays;i++){const x=X(PARK.bayX0+i*PARK.bayW);
+        g.beginPath();g.moveTo(x,Y(17.05));g.lineTo(x,Y(21.3));g.stroke();
+        g.beginPath();g.moveTo(x,Y(25.1));g.lineTo(x,Y(29.35));g.stroke();}
+      g.fillStyle='rgba(212,217,221,.9)';
+      for(let i=0;i<PARK.bays;i++){if(i===PARK.crossBay)continue;
+        const cx=PARK.bayX0+(i+0.5)*PARK.bayW;
+        g.fillRect(X(cx-0.8),Y(17.3),64,9);g.fillRect(X(cx-0.8),Y(28.95),64,9);}
+      // driving aisle: edge lines, dashed centre, direction arrows, drains
+      g.fillStyle='rgba(245,247,248,.55)';
+      g.fillRect(0,Y(21.3),w,4);g.fillRect(0,Y(25.1)-4,w,4);
+      for(let x=-23;x<23;x+=3)g.fillRect(X(x),Y(23.2)-3,72,6);
+      const arrow=(cx,dir)=>{g.fillStyle='rgba(248,249,250,.78)';
+        const y=Y(23.2);g.fillRect(X(cx)-dir*58,y-11,dir*116,22);
+        g.beginPath();g.moveTo(X(cx)+dir*104,y);g.lineTo(X(cx)+dir*52,y-38);
+        g.lineTo(X(cx)+dir*52,y+38);g.closePath();g.fill();};
+      arrow(-13,1);arrow(7,-1);
+      [-19,-7,5,20].forEach(x=>{g.fillStyle='#262b31';g.fillRect(X(x),Y(21.55),54,20);
+        g.fillStyle='#4c545d';for(let k=0;k<5;k++)g.fillRect(X(x)+5+k*10,Y(21.55)+3,5,14);});
+      [[-10,23.9],[12.5,22.5]].forEach(([x,z])=>{g.strokeStyle='rgba(24,27,32,.8)';
+        g.lineWidth=5;g.beginPath();g.arc(X(x),Y(z),24,0,7);g.stroke();
+        g.beginPath();g.arc(X(x),Y(z),13,0,7);g.stroke();});
+      // pedestrian crossing: zebra corridor from the entrance (x~17.5) south
+      const cx0=PARK.bayX0+PARK.crossBay*PARK.bayW; // 16.25 .. 18.75
+      g.fillStyle='rgba(248,249,250,.94)';
+      for(let z=17.4;z<29.15;z+=1.05)g.fillRect(X(cx0+0.2),Y(z),(PARK.bayW-0.4)*40,22);
+      g.fillStyle='#f2c230';
+      g.fillRect(X(cx0),0,6,h);g.fillRect(X(cx0+PARK.bayW)-6,0,6,h);
+    });
+    parkTex.anisotropy=8;
+    const parking=new THREE.Mesh(new THREE.PlaneGeometry(PARK.w,PARK.d),
+      new THREE.MeshStandardMaterial({map:parkTex,roughness:0.96}));
+    parking.rotation.x=-Math.PI/2;
+    parking.position.set(0,0.005,PARK.z0+PARK.d/2);
+    parking.receiveShadow=true;scene.add(parking);
+
+    // --- merged static geometry buckets (vertex-coloured) ---
+    const buckets={paint:[],glass:[],trim:[],lights:[],shadow:[]};
+    let carM=new THREE.Matrix4();
+    const part=(bucket,geo,color,x,y,z,rx=0,ry=0,rz=0)=>{
+      const gg=geo.index?geo.toNonIndexed():geo;
+      const local=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),
+        new THREE.Vector3(1,1,1));
+      gg.applyMatrix4(new THREE.Matrix4().multiplyMatrices(carM,local));
+      if(bucket!=='shadow'){const c=new THREE.Color(color),
+        n=gg.attributes.position.count,col=new Float32Array(n*3);
+        for(let i=0;i<n;i++){col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
+        gg.setAttribute('color',new THREE.BufferAttribute(col,3));}
+      buckets[bucket].push(gg);};
+    const bx=(b,w,h,d,c,x,y,z,rx,ry,rz)=>part(b,new THREE.BoxGeometry(w,h,d),c,x,y,z,rx,ry,rz);
+    const cyl=(b,r0,r1,len,c,x,y,z,rx,ry,rz,seg=14)=>
+      part(b,new THREE.CylinderGeometry(r0,r1,len,seg),c,x,y,z,rx,ry,rz);
+    const sph=(b,r,c,x,y,z)=>part(b,new THREE.SphereGeometry(r,9,7),c,x,y,z);
+
+    // Detailed low-poly car. Local +z = front. Types: hatch / SUV / van.
+    function buildCar(color,type,x,z,ry){
+      const S={hatch:{L:4.05,W:1.78,H:1.47,wr:0.32,top:0.92,cabL:2.05,cabZ:-0.28},
+               suv:{L:4.55,W:1.90,H:1.72,wr:0.37,top:1.08,cabL:2.45,cabZ:-0.32},
+               van:{L:4.65,W:1.95,H:1.92,wr:0.35,top:1.12,cabL:3.55,cabZ:-0.42}}[type];
+      carM=new THREE.Matrix4().compose(new THREE.Vector3(x,0,z),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)),
+        new THREE.Vector3(1,1,1));
+      const{L,W,H,wr,top}=S,cabH=H-top,cabY=top+cabH/2-0.03;
+      part('shadow',new THREE.PlaneGeometry(W+0.42,L+0.34),0,0,0.02,0,-Math.PI/2);
+      // body shell: layered boxes read as a rounded car, not a slab
+      bx('paint',W,0.50,L*0.94,color,0,0.54,0);
+      bx('paint',W*0.97,0.24,L*0.90,color,0,top-0.10,-0.03);
+      bx('paint',W*0.92,0.30,0.62,color,0,0.50,L/2-0.30);          // nose
+      bx('paint',W*0.88,0.07,1.05,color,0,top-0.06,L/2-0.72,0.13); // hood slope
+      bx('paint',W*0.94,0.34,0.42,color,0,0.62,-L/2+0.20);         // tail
+      bx('trim',W*0.99,0.26,0.20,0x23272d,0,0.36,L/2-0.03);        // bumpers
+      bx('trim',W*0.99,0.26,0.20,0x23272d,0,0.36,-L/2+0.03);
+      bx('trim',W*0.86,0.10,L*0.80,0x1d2126,0,0.24,0);             // underbody
+      [-1,1].forEach(s=>{
+        bx('trim',0.05,0.14,L*0.62,0x23272d,s*(W/2-0.01),0.34,-0.05);   // side skirt
+        bx('trim',0.03,0.045,L*0.58,0xd7dde3,s*(W/2+0.012),0.78,-0.08); // chrome waist trim
+        [0.42,-0.48].forEach(dz=>bx('trim',0.025,0.52,0.03,0x14181d,s*(W/2+0.008),0.66,dz)); // door seams
+        [0.18,-0.72].forEach(dz=>bx('trim',0.035,0.045,0.24,0xc9d2da,s*(W/2+0.02),0.86,dz)); // handles
+        bx('lights',0.03,0.07,0.16,0xf39c2c,s*(W/2+0.015),0.74,L/2-0.78); // side indicator
+        bx('trim',0.16,0.04,0.05,0x23272d,s*(W/2+0.05),top+0.20,S.cabZ+S.cabL/2-0.12); // mirror arm
+        bx('paint',0.10,0.17,0.24,color,s*(W/2+0.14),top+0.22,S.cabZ+S.cabL/2-0.12);   // mirror housing
+        bx('glass',0.08,0.13,0.03,0x9fc6d8,s*(W/2+0.14),top+0.22,S.cabZ+S.cabL/2-0.255); // mirror glass
+      });
+      // grille, headlights/DRL, taillights, plates
+      bx('trim',W*0.56,0.17,0.06,0x161a20,0,0.63,L/2+0.075);
+      bx('trim',W*0.56,0.035,0.065,0xd7dde3,0,0.72,L/2+0.078);
+      [-1,1].forEach(s=>{
+        bx('lights',0.44,0.14,0.06,0xfff1bd,s*W*0.33,0.74,L/2+0.07);
+        bx('lights',0.40,0.045,0.065,0xffffff,s*W*0.33,0.83,L/2+0.07);
+        bx('lights',0.46,0.13,0.06,0xc0161d,s*W*0.33,0.78,-L/2-0.045);
+        bx('lights',0.16,0.07,0.06,0xf39c2c,s*W*0.44,0.66,-L/2-0.045);
+      });
+      bx('trim',0.54,0.14,0.04,0xf4f6f7,0,0.42,L/2+0.085);
+      bx('trim',0.54,0.14,0.04,0xf4f6f7,0,0.55,-L/2-0.065);
+      // glasshouse: cabin glass, painted roof, pillars, sloped screens
+      bx('glass',W*0.84,cabH,S.cabL,0x182a38,0,cabY,S.cabZ);
+      bx('paint',W*0.82,0.09,S.cabL*(type==='van'?0.98:0.82),color,0,H-0.045,S.cabZ-0.05);
+      bx('glass',W*0.80,0.05,0.82,0x22384a,0,top+cabH*0.42,S.cabZ+S.cabL/2+0.16,0.62);  // windshield
+      bx('glass',W*0.80,0.05,0.72,0x1d3042,0,top+cabH*0.44,S.cabZ-S.cabL/2-0.12,-0.55); // rear screen
+      [-1,1].forEach(s=>{
+        bx('paint',0.07,cabH,0.09,color,s*W*0.415,cabY,S.cabZ+S.cabL/2-0.05,0.35);   // A-pillar
+        bx('paint',0.07,cabH,0.10,color,s*W*0.415,cabY,S.cabZ-S.cabL/2+0.05,-0.28);  // C-pillar
+        bx('trim',0.04,cabH*0.92,0.06,0x14181d,s*W*0.425,cabY,S.cabZ+0.05);         // B-pillar
+        bx('trim',0.03,0.04,S.cabL*0.94,0xd7dde3,s*W*0.43,top+0.03,S.cabZ);         // window sill
+      });
+      if(type==='suv'){[-1,1].forEach(s=>
+          bx('trim',0.06,0.06,S.cabL*0.72,0xc9d2da,s*W*0.30,H+0.035,S.cabZ-0.05)); // roof rails
+        bx('trim',W*0.62,0.16,0.08,0xb9c4cd,0,0.30,L/2+0.06);}                    // skid plate
+      if(type==='hatch')bx('paint',W*0.72,0.05,0.34,color,0,H-0.02,S.cabZ-S.cabL/2-0.18,-0.22); // spoiler
+      if(type==='van'){[-1,1].forEach(s=>{ // panel sides aft of cab + sliding-door rail
+          bx('paint',0.04,cabH*0.86,S.cabL*0.58,color,s*W*0.425,cabY,S.cabZ-S.cabL*0.18);
+          bx('trim',0.03,0.04,1.5,0x2a2f36,s*(W/2+0.01),top+0.12,-0.55);});
+        bx('trim',0.035,cabH*0.9,0.04,0x14181d,0,cabY,-L/2-0.02);}                // rear-door seam
+      if(type!=='van')part('paint',new THREE.ConeGeometry(0.07,0.16,6),color,
+        0,H+0.06,S.cabZ-S.cabL*0.34,-0.5);                                        // shark-fin antenna
+      // wheels: tyre + hubcap + centre + dark arch backing
+      const wz=L/2-(type==='hatch'?0.78:0.88);
+      [-1,1].forEach(sx=>[-1,1].forEach(sz=>{
+        bx('trim',0.07,wr*1.85,wr*2.25,0x101318,sx*(W/2-0.035),wr,sz*wz);
+        cyl('trim',wr,wr,0.24,0x15181c,sx*(W/2-0.09),wr,sz*wz,0,0,Math.PI/2,18);
+        cyl('trim',wr*0.58,wr*0.58,0.255,0xc7cfd6,sx*(W/2-0.09),wr,sz*wz,0,0,Math.PI/2,14);
+        cyl('trim',wr*0.20,wr*0.20,0.27,0x39424c,sx*(W/2-0.09),wr,sz*wz,0,0,Math.PI/2,10);
+      }));
+      cyl('trim',0.045,0.045,0.22,0x9aa6b0,W*0.30,0.22,-L/2-0.08,Math.PI/2,0,0,10); // exhaust
+    }
+
+    // Fill bays (~64%): nose-in to the curb, ~28% reverse-parked facing the
+    // aisle. Crossing + disabled bays stay empty. Own seeded rng: the sim
+    // rng sequence is untouched.
+    const carCols=[0xf2f3f4,0xc9ced4,0x2b2f36,0x5d6d7e,0x2471a3,0xc0392b,0x1e5631,
+      0xd8cfc0,0xe67e22,0x6c3483,0x922b3c,0x148f77];
+    const carTypes=['hatch','hatch','suv','hatch','suv','van','hatch','suv'];
+    const pr=mulberry(20261243);let carN=0; // seed picked for even bay spread (23 cars)
+    [['north',PARK.northZ,Math.PI],['south',PARK.southZ,0]].forEach(([row,cz,noseIn])=>{
+      for(let i=0;i<PARK.bays;i++){
+        if(i===PARK.crossBay)continue;
+        if(row==='north'&&i===PARK.disabledBay)continue;
+        if(pr()>0.64)continue;
+        const cx=PARK.bayX0+(i+0.5)*PARK.bayW+(pr()-0.5)*0.14;
+        buildCar(carCols[(carN*7+((pr()*4)|0))%carCols.length],
+          carTypes[(carN*5+((pr()*3)|0))%carTypes.length],
+          cx,cz+(pr()-0.5)*0.12,(pr()<0.28?noseIn+Math.PI:noseIn)+(pr()-0.5)*0.03);
+        carN++;
+      }});
+
+    // --- landscape: curbs, hedge, trees, lamp posts, bollards, P sign ---
+    carM=new THREE.Matrix4();
+    const curb=(x,z,w,d)=>bx('trim',w,0.15,d,0xb7bcbe,x,0.075,z);
+    curb(-4.4,29.55,41.2,0.28);curb(21.9,29.55,6.2,0.28);   // south, crossing gap
+    curb(-4.4,16.82,41.2,0.24);curb(21.9,16.82,6.2,0.24);   // store side, entrance gap
+    curb(-24.9,23.2,0.28,13);curb(24.9,23.2,0.28,13);
+    const greens=[0x356b3d,0x2c5a34,0x3f7a45];
+    const hedge=(x0,x1,z)=>{bx('trim',x1-x0,0.55,0.62,0x2c5a34,(x0+x1)/2,0.42,z);
+      for(let x=x0+0.35;x<x1;x+=0.72)
+        sph('trim',0.42+(Math.abs(Math.round(x*13))%3)*0.05,
+          greens[Math.abs(Math.round(x*7))%3],x,0.72,
+          z+(Math.round(x*10)%2?0.10:-0.10));};
+    hedge(-24.6,15.9,30.25);hedge(19.1,24.6,30.25);          // south, crossing gap
+    [-24.55,24.55].forEach(x=>{bx('trim',0.62,0.55,9.6,0x2c5a34,x,0.42,24.4);
+      for(let z=19.9;z<29.2;z+=0.72)
+        sph('trim',0.44+(Math.abs(Math.round(z*11))%3)*0.05,
+          greens[Math.abs(Math.round(z*7))%3],x,0.72,z);});
+    function tree(x,z,s){
+      bx('trim',1.5*s,0.16,1.5*s,0x5d4a33,x,0.08,z);                       // soil planter
+      cyl('trim',0.09*s,0.15*s,1.9*s,0x6b4a2f,x,0.95*s,z,0,0,0,8);        // trunk
+      cyl('trim',0.045*s,0.06*s,1.15*s,0x6b4a2f,x-0.34*s,2.15*s,z,0,0,0.62,7);
+      cyl('trim',0.045*s,0.06*s,1.15*s,0x6b4a2f,x+0.34*s,2.15*s,z,0.3,0,-0.62,7);
+      [[0,3.15,0,1.12],[-0.72,2.62,0.18,0.82],[0.72,2.68,-0.14,0.86],
+       [0.1,2.55,0.62,0.74],[-0.16,3.62,-0.3,0.78]].forEach(([dx,dy,dz,rr],i)=>
+        sph('trim',rr*s,greens[i%3],x+dx*s,dy*s,z+dz*s));                  // foliage
+    }
+    tree(-20,30.65,1.05);tree(-10,30.75,0.92);tree(0,30.65,1.1);
+    tree(10,30.75,0.95);tree(22.5,30.65,1.0);
+    tree(-24.0,17.7,0.85);tree(24.0,17.7,0.85);                            // storefront corners
+    function lamp(x,z){ // on the south curb, arm reaching north over the bays
+      cyl('trim',0.16,0.20,0.35,0x39424c,x,0.18,z,0,0,0,10);
+      cyl('trim',0.055,0.075,4.7,0x39424c,x,2.35,z,0,0,0,8);
+      bx('trim',0.09,0.09,1.15,0x39424c,x,4.72,z-0.55);
+      bx('trim',0.34,0.12,0.62,0x2b3138,x,4.68,z-1.05);
+      bx('lights',0.26,0.04,0.5,0xffe6b0,x,4.61,z-1.05);
+    }
+    [-18.75,-6.25,6.25,21.25].forEach(x=>lamp(x,29.5));
+    [[16.0,17.3],[19.0,17.3],[16.0,29.1],[19.0,29.1]].forEach(([x,z])=>{  // crossing bollards
+      cyl('trim',0.09,0.09,0.85,0xf2c230,x,0.43,z,0,0,0,10);
+      cyl('trim',0.095,0.095,0.16,0x1d2126,x,0.62,z,0,0,0,10);});
+    cyl('trim',0.045,0.045,2.3,0x5d6d7e,13.4,1.15,17.15,0,0,0,8);         // P-sign pole
+    const pSign=new THREE.Mesh(new THREE.PlaneGeometry(0.85,0.85),
+      new THREE.MeshStandardMaterial({side:THREE.DoubleSide,roughness:0.6,
+        map:canvasTex(256,256,g=>{g.fillStyle='#0b4ea2';g.fillRect(0,0,256,256);
+          g.strokeStyle='#fff';g.lineWidth=12;g.strokeRect(14,14,228,228);
+          g.fillStyle='#fff';g.font='900 168px system-ui,sans-serif';
+          g.textAlign='center';g.textBaseline='middle';g.fillText('P',128,138);})}));
+    pSign.position.set(13.4,2.15,17.15);pSign.castShadow=true;scene.add(pSign);
+
+    const bucketMats={
+      paint:new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.34,metalness:0.5}),
+      glass:new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.14,metalness:0.35}),
+      trim:new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.86,metalness:0.08}),
+      lights:new THREE.MeshBasicMaterial({vertexColors:true}),
+      shadow:new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false})};
+    Object.entries(buckets).forEach(([k,geos])=>{if(!geos.length)return;
+      const mesh=new THREE.Mesh(mergeGeometries(geos,false),bucketMats[k]);
+      mesh.castShadow=k!=='shadow'&&k!=='lights';
+      mesh.receiveShadow=k!=='shadow';
+      if(k==='shadow')mesh.renderOrder=1;
+      mesh.name='parking-'+k;scene.add(mesh);});
+  }
   // Ceiling group: roof slab + beams + light strips, fades from above
   ceilingGroup=new THREE.Group();scene.add(ceilingGroup);
   function ceilMesh(geo,color,x,y,z,emissive=0){
@@ -466,28 +716,30 @@ function buildStore(){
     ceilMesh(new THREE.BoxGeometry(0.5,0.08,30),0xffffff,x,6.32,0,0.9);}
 
   // Gondolas with product-texture sides + instanced top stock
-  const gondolaTex=[packShelfTexture('dry',11,5,4,3.2,1.95),packShelfTexture('snacks',17,5,4,3.2,1.95),packShelfTexture('household',19,5,4,3.2,1.95),packShelfTexture('drinks',23,5,4,3.2,1.95)];
+  // Gondola body 1.85m tall (was 2.15m: shelf top loomed over 1.7m shoppers);
+  // product faces 1.70m centred at 0.97 (0.12 kick plate -> 1.82 top row).
+  const gondolaTex=[packShelfTexture('dry',11,5,4,3.2,1.7),packShelfTexture('snacks',17,5,4,3.2,1.7),packShelfTexture('household',19,5,4,3.2,1.7),packShelfTexture('drinks',23,5,4,3.2,1.7)];
   [-12,-6,0,6].forEach((gx,gi)=>{
     const g=new THREE.Group();
-    g.add(box(1.44,2.15,12.2,0x39434f,0,1.08,0,0.6));
+    g.add(box(1.44,1.85,12.2,0x39434f,0,0.93,0,0.6));
     const tex=gondolaTex[gi];
-    [-1,1].forEach(s=>{const side=new THREE.Mesh(new THREE.PlaneGeometry(12.8,1.95),
+    [-1,1].forEach(s=>{const side=new THREE.Mesh(new THREE.PlaneGeometry(12.8,1.7),
       new THREE.MeshStandardMaterial({map:tex,roughness:0.75,emissive:0xffffff,emissiveIntensity:0.18,emissiveMap:tex}));
-      side.position.set(s*0.73,1.12,0);side.rotation.y=s>0?Math.PI/2:-Math.PI/2;side.receiveShadow=true;g.add(side);
-      addShelfGeometry(g,12.8,1.95,1.12,5,{axis:'x',at:s*0.73,dir:s});});
-    [3.56,-3.56].forEach((ez,ei)=>{const end=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.95),
-      new THREE.MeshStandardMaterial({map:packShelfTexture(ei?'bakery':'parkside',31+gi*7+ei,5,1,2.2,1.95),roughness:0.7}));
-      end.position.set(0,1.12,ez*1.845);end.rotation.y=ez>0?0:Math.PI;g.add(end);
-      addShelfGeometry(g,2.2,1.95,1.12,5,{axis:'z',at:ez*1.845,dir:Math.sign(ez)});
-      g.add(box(2.35,0.32,0.12,0xffd21a,0,2.32,ez*1.845));});
-    g.add(box(2.4,0.08,13.1,0x39434f,0,2.2,0));
+      side.position.set(s*0.73,0.97,0);side.rotation.y=s>0?Math.PI/2:-Math.PI/2;side.receiveShadow=true;g.add(side);
+      addShelfGeometry(g,12.8,1.7,0.97,5,{axis:'x',at:s*0.73,dir:s});});
+    [3.56,-3.56].forEach((ez,ei)=>{const end=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.7),
+      new THREE.MeshStandardMaterial({map:packShelfTexture(ei?'bakery':'parkside',31+gi*7+ei,5,1,2.2,1.7),roughness:0.7}));
+      end.position.set(0,0.97,ez*1.845);end.rotation.y=ez>0?0:Math.PI;g.add(end);
+      addShelfGeometry(g,2.2,1.7,0.97,5,{axis:'z',at:ez*1.845,dir:Math.sign(ez)});
+      g.add(box(2.35,0.32,0.12,0xffd21a,0,2.02,ez*1.845));});
+    g.add(box(2.4,0.08,13.1,0x39434f,0,1.89,0));
     g.position.set(gx,0,-3);scene.add(g);
     // instanced product boxes along the top (stock visual for drinks gondola)
     const inst=new THREE.InstancedMesh(new THREE.BoxGeometry(0.34,0.42,0.3),
       new THREE.MeshStandardMaterial({map:packShelfTexture(['dry','snacks','household','drinks'][gi],90+gi,2),roughness:0.8}),72);
     const m4=new THREE.Matrix4(),col=new THREE.Color(),r=mulberry(50+gi);
     for(let i=0;i<72;i++){const sx=gx+(i%2?0.55:-0.55),sz=-9+((i/2)|0)*0.36;
-      m4.makeRotationY(r()*0.3-0.15);m4.setPosition(sx,2.46,sz);inst.setMatrixAt(i,m4);
+      m4.makeRotationY(r()*0.3-0.15);m4.setPosition(sx,2.14,sz);inst.setMatrixAt(i,m4);
       inst.setColorAt(i,col.setHSL(0,0,0.86+r()*0.14));}
     inst.castShadow=true;scene.add(inst);
     if(gi===3)deptStockMesh.drinks=inst;
@@ -682,7 +934,7 @@ function buildStore(){
          g.fillText(gi%2?'AKCIÓ':'Heti akció',w/2,88);
          g.font='900 62px system-ui';g.fillText(gi%2?'-30%':'999 Ft',w/2,162);}),
          side:THREE.DoubleSide,roughness:0.7}));
-     sign.position.set(gx,2.85,3.85);scene.add(sign);});
+     sign.position.set(gx,2.42,3.85);scene.add(sign);});
   }
 
   // Hanging department signs
@@ -1250,12 +1502,12 @@ function buildDebug(){
 function toggleDebug(){debugOn=!debugOn;buildDebug();return debugOn;}
 
 /* ---------- camera, labels, main loop ---------- */
-const PRESETS=[
- {name:'Overview',pos:[19,13.5,25],target:[-2,0,-1]},
- {name:'Entrance',pos:[22,7.5,23],target:[0,0.6,0]},
+const PRESETS=[ // closer: the store fills the stage, parking stays a strip
+ {name:'Overview',pos:[16,11,22],target:[0,0,1]},
+ {name:'Entrance',pos:[19,6.5,20],target:[0,0.6,0]},
  {name:'Checkouts',pos:[-2,6.5,20],target:[-8,0.6,9.5]},
- {name:'Back / Bakery',pos:[-9,16,-33],target:[2,0,-1]},
- {name:'Top-down',pos:[0.1,54,9],target:[0,0,-1]},
+ {name:'Back / Bakery',pos:[-8,13.5,-28],target:[2,0,-1]},
+ {name:'Top-down',pos:[0.1,46,6],target:[0,0,0]},
 ];
 let presetIdx=0;
 function preset(i){

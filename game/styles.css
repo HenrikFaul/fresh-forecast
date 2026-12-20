@@ -1844,3 +1844,70 @@ table.data th{padding:9px 12px}
   .dr-head-actions .btn:first-child{grid-column:1/-1}
   .dr-node-chip{flex-basis:150px}
 }
+
+/* ================================================================
+   FULL-WIDTH OVERRIDE — no side margins / centred frame (desktop)
+   Appended last so it wins over the earlier framing rules:
+   main/.footer max-width:1400px, later max-width:1560px,
+   main:has(.ls-layout) max-width:min(1780px,98vw), and the
+   3vw / 2vw horizontal gutters. Only horizontal framing changes:
+   vertical padding and every existing responsive media query
+   (column counts, stacking, mobile sizes) are left untouched.
+   width:100% (never 100vw) + border-box + overflow-x:clip keep
+   mobile free of horizontal overflow from the scrollbar.
+   ================================================================ */
+html,body{width:100%;max-width:none;overflow-x:clip}
+main,
+main:has(.ls-layout),
+.footer,
+.topbar{
+  width:100%;
+  max-width:none;
+  margin-inline:0;
+  padding-inline:clamp(10px,1.2vw,22px);
+}
+/* Every screen container fills the frame instead of centring in it */
+main>*{width:100%;max-width:none;min-width:0}
+
+/* Live Store: layout, stage and metrics span the full width */
+.ls-layout,.ls-controls,.ls-stage,.ls-metrics,.ls-hud,
+.store-layout,.store-stage{width:100%;max-width:none;min-width:0}
+.ls-layout>*,.ls-controls>*,.ls-metrics>*,.ls-hud>*{min-width:0}
+.ls-stage canvas{width:100%;height:100%}
+@media (min-width:981px){
+  /* stage column absorbs all extra width; metrics rail grows a little */
+  .ls-layout{grid-template-columns:minmax(0,1fr) clamp(300px,18vw,360px)}
+  .ls-controls{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+
+/* Landing / Data Room / catalogue / dashboard grids stretch edge to edge.
+   Their existing 1fr column definitions (and breakpoint column counts)
+   are unchanged — the tracks simply get the full viewport width. */
+.hero,.hero-stats,.mode-strip,.game-showcase,.parkside-strip,.app-titlebar,
+.dr-wrap,.dr-kpis,.dr-models,.dr-pipe,.dr-duo,.dr-gov,
+.dr-obs-grid,.dr-obs-kpis,.dr-node-grid,
+.cat-layout,.cat-browser,.ffc-grid,
+.dash-wrap,.dash-kpis,.dash-grid,
+.brief-grid,.lab-grid,.decision-grid,.ops-grid,.api-grid,.board-grid,
+.score-grid,.how-grid,.intel-grid,.sec-domains{
+  width:100%;max-width:none;min-width:0;
+}
+.hero>*,.mode-strip>*,.dr-kpis>*,.dr-models>*,.dr-duo>*,
+.dr-obs-grid>*,.cat-layout>*,.ffc-grid>*,
+.dash-kpis>*,.dash-grid>*{min-width:0}
+@media (min-width:1025px){
+  /* catalogue analysis rail scales gently; product column takes the rest */
+  .cat-layout{grid-template-columns:minmax(0,1fr) clamp(360px,20vw,440px)}
+}
+
+/* Mobile: same slim gutter, hard guarantee against horizontal overflow.
+   Existing max-width media queries above still govern stacking/sizes. */
+@media (max-width:820px){
+  main,main:has(.ls-layout),.footer,.topbar{
+    width:100%;max-width:none;
+    padding-inline:clamp(10px,1.2vw,22px);
+  }
+  main>*,.ls-layout,.ls-stage,.ls-controls,.ls-metrics,
+  .hero,.mode-strip,.dr-wrap,.cat-layout,.ffc-grid{max-width:100%}
+  html,body{overflow-x:clip}
+}

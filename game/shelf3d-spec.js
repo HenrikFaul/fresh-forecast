@@ -63,7 +63,7 @@
  *       quality: qualityDropped ? 'low' : 'high' }); scene.add(shelf.group);
  *  4. Per frame (replacing the deptStockMesh.count block):
  *       shelf.setAllStock(sim.stock); shelf.update(dt, camera);
- *     Optionally add dry/sweets/household/nonfood/parkside keys to
+ *     Optionally add dry/processed/chilled/sweets/household/nonfood/parkside keys to
  *     sim.stock init so those gondolas deplete too (else they stay full),
  *     or pass opts.deptAlias={dry:'drinks',...} to piggyback a dept.
  *  5. Checkouts: const tills = buildCheckoutSet(THREE,{});
@@ -107,30 +107,43 @@ export function hashStr(str) { // FNV-1a -> [0,1), stable across runs
  * shelf, approx triangles/instance (for the budget), label style.
  * Unit geometry origin = bottom-centre, front faces +Z (see builders). */
 export const SHAPES = {
-  box:    { size: [0.20, 0.28, 0.07], depth: 3, tris: 12,  label: 'front' },
-  can:    { size: [0.085, 0.13, 0.085], depth: 3, tris: 40, label: 'wrap', capMetal: true },
-  bottle: { size: [0.095, 0.32, 0.095], depth: 3, tris: 96, label: 'band' },
-  jar:    { size: [0.09, 0.14, 0.09], depth: 3, tris: 80,  label: 'band', capMetal: true },
-  bag:    { size: [0.22, 0.30, 0.09], depth: 3, tris: 24,  label: 'front' },
-  carton: { size: [0.11, 0.24, 0.11], depth: 3, tris: 12,  label: 'front' },
-  tub:    { size: [0.15, 0.11, 0.15], depth: 2, tris: 40,  label: 'wrap', capMetal: true },
+  // depths are real pack depths, not cards: a 0.04-0.07m box reads as a
+  // flat plane from any oblique orbit angle, which is what looked lame.
+  box:    { size: [0.20, 0.27, 0.095], depth: 3, tris: 12,  label: 'front' },
+  can:    { size: [0.082, 0.13, 0.082], depth: 3, tris: 40, label: 'wrap', capMetal: true },
+  bottle: { size: [0.088, 0.30, 0.088], depth: 3, tris: 96, label: 'band' },
+  jar:    { size: [0.084, 0.135, 0.084], depth: 3, tris: 80,  label: 'band', capMetal: true },
+  bag:    { size: [0.22, 0.29, 0.11], depth: 3, tris: 24,  label: 'front' },
+  carton: { size: [0.105, 0.235, 0.105], depth: 3, tris: 12,  label: 'front' },
+  tub:    { size: [0.145, 0.11, 0.145], depth: 2, tris: 40,  label: 'wrap', capMetal: true },
   tray:   { size: [0.28, 0.06, 0.20], depth: 2, tris: 12,  label: 'top', stack: 2 },
-  loaf:   { size: [0.30, 0.16, 0.16], depth: 2, tris: 80,  label: 'solid' },
-  blob:   { size: [0.17, 0.15, 0.17], depth: 2, tris: 80,  label: 'solid' },
+  loaf:   { size: [0.29, 0.155, 0.155], depth: 2, tris: 80,  label: 'solid' },
+  blob:   { size: [0.15, 0.13, 0.15], depth: 2, tris: 80,  label: 'solid' },
 };
-/* Per-category size overrides where the generic shape size reads wrong. */
+/* Per-category size overrides where the generic shape size reads wrong.
+ * Bottles stay inside the hard caps below even before jitter: the tallest
+ * real shelf bottle here is a 1.5L drinks bottle (~0.32m, 0.088m across);
+ * detergent bottles are wide-but-flat, never 0.11m round. */
 const SIZE_TWEAK = {
-  'drinks:bottle': [0.09, 0.34, 0.09], 'drinks:can': [0.07, 0.16, 0.07],
-  'household:bottle': [0.11, 0.30, 0.07], 'household:bag': [0.34, 0.30, 0.16],
-  'parkside:box': [0.34, 0.30, 0.16], 'nonfood:box': [0.30, 0.24, 0.14],
-  'frozen:box': [0.26, 0.26, 0.05], 'frozen:bag': [0.24, 0.30, 0.08],
-  'sweets:box': [0.20, 0.10, 0.04], 'bakery:box': [0.26, 0.12, 0.20],
+  'drinks:bottle': [0.088, 0.32, 0.088], 'drinks:can': [0.068, 0.155, 0.068],
+  'dairy:bottle': [0.088, 0.255, 0.088],
+  'household:bottle': [0.095, 0.28, 0.065], 'household:bag': [0.32, 0.28, 0.16],
+  'parkside:box': [0.32, 0.28, 0.16], 'nonfood:box': [0.28, 0.22, 0.14],
+  'frozen:box': [0.24, 0.24, 0.07], 'frozen:bag': [0.22, 0.28, 0.09],
+  'sweets:box': [0.19, 0.10, 0.055], 'bakery:box': [0.24, 0.12, 0.20],
   'meat:tray': [0.30, 0.07, 0.22], 'fresh:tray': [0.26, 0.08, 0.19],
 };
+/* Hard realistic caps, applied AFTER per-SKU jitter so no hash roll can
+ * produce a giant: bottle h<=0.34 w/d<=0.10, jar h<=0.17 w/d<=0.095. */
+const SIZE_CAPS = { bottle: [0.10, 0.34, 0.10], jar: [0.095, 0.17, 0.095] };
 export function shapeSize(product, shape) {
   const base = SIZE_TWEAK[product.category + ':' + shape] || SHAPES[shape].size;
   const j = 0.92 + hashStr(product.id + ':size') * 0.16; // per-SKU variation
-  return [base[0] * j, base[1] * (0.94 + hashStr(product.id + ':h') * 0.12), base[2]];
+  const size = [base[0] * j,
+    base[1] * (0.94 + hashStr(product.id + ':h') * 0.12), base[2]];
+  const cap = SIZE_CAPS[shape];
+  if (cap) for (let i = 0; i < 3; i++) size[i] = Math.min(size[i], cap[i]);
+  return size;
 }
 
 /* form -> shape. Precise forms map directly; the 246 generic-form SKUs
@@ -207,7 +220,10 @@ function gondolaEnd(gi, end, dept, cats) { // end +1 south, -1 north
     sections: [{ cats, frac: 1 }] };
 }
 export const DEFAULT_FIXTURES = [
-  gondolaSide(0, 1, 'dry', ['dry']), gondolaSide(0, -1, 'dry', ['processed']),
+  // dept always names the category actually on the fixture (a processed
+  // side depleting as 'dry' was a mixed assignment); createShelf3D aliases
+  // processed->dry / chilled->dairy for sim.stock maps lacking those keys.
+  gondolaSide(0, 1, 'dry', ['dry']), gondolaSide(0, -1, 'processed', ['processed']),
   gondolaSide(1, 1, 'sweets', ['sweets']), gondolaSide(1, -1, 'household', ['household']),
   gondolaSide(2, 1, 'household', ['household']), gondolaSide(2, -1, 'nonfood', ['nonfood']),
   gondolaSide(3, 1, 'drinks', ['drinks']), gondolaSide(3, -1, 'drinks', ['drinks']),
@@ -216,23 +232,29 @@ export const DEFAULT_FIXTURES = [
   { id: 'fridge-dairy', kind: 'shelf', dept: 'dairy',
     origin: { x: -14, z: -14.6 }, yaw: 0, length: 14.1, rows: 5,
     baseY: 0.19, rowH: 0.45, back: 0.45, depth: 0.37,
-    sections: [{ cats: ['dairy'], frac: 0.66 }, { cats: ['chilled'], frac: 0.34 }] },
+    sections: [{ cats: ['dairy'], frac: 0.66 },
+               { cats: ['chilled'], frac: 0.34, dept: 'chilled' }] },
   { id: 'fridge-meat', kind: 'shelf', dept: 'meat',
     origin: { x: 2.5, z: -14.6 }, yaw: 0, length: 12.1, rows: 5,
     baseY: 0.19, rowH: 0.45, back: 0.45, depth: 0.37,
-    sections: [{ cats: ['meat'], frac: 0.72 }, { cats: ['chilled'], frac: 0.28 }] },
+    sections: [{ cats: ['meat'], frac: 0.72 },
+               { cats: ['chilled'], frac: 0.28, dept: 'chilled' }] },
   { id: 'bakery-wall', kind: 'shelf', dept: 'bakery',
     origin: { x: 16.5, z: -12.6 }, yaw: 0, length: 9.1, rows: 5,
     baseY: 0.20, rowH: 0.42, back: 0.50, depth: 0.37,
     sections: [{ cats: ['bakery'], frac: 1 }] },
+  // cage was the one truly mixed fixture (parkside+nonfood shuffled in a
+  // single picker); split into contiguous category sections like fridges.
   { id: 'nonfood-cage', kind: 'shelf', dept: 'parkside',
     origin: { x: 10.6, z: -1.5 }, yaw: Math.PI / 2, length: 7.6, rows: 3,
     baseY: 0.14, rowH: 0.42, back: 0.55, depth: 0.40,
-    sections: [{ cats: ['parkside', 'nonfood'], frac: 1 }] },
+    sections: [{ cats: ['parkside'], frac: 0.62 },
+               { cats: ['nonfood'], frac: 0.38, dept: 'nonfood' }] },
   { id: 'nonfood-cage-w', kind: 'shelf', dept: 'parkside',
     origin: { x: 10.6, z: -1.5 }, yaw: -Math.PI / 2, length: 7.6, rows: 3,
     baseY: 0.14, rowH: 0.42, back: 0.55, depth: 0.40,
-    sections: [{ cats: ['parkside', 'nonfood'], frac: 1 }] },
+    sections: [{ cats: ['parkside'], frac: 0.62 },
+               { cats: ['nonfood'], frac: 0.38, dept: 'nonfood' }] },
   { id: 'freezer-chest', kind: 'chest', dept: 'frozen',
     origin: { x: -19, z: 1 }, yaw: 0, length: 9.2, lanes: 3, width: 2.9,
     baseY: 0.72, cats: ['frozen'] },
@@ -255,8 +277,8 @@ export const DEFAULT_FIXTURES = [
  * 50% looks patchy-real (some facings full, some gone, backs remaining),
  * not uniformly thinned. Tags never deplete: empty facing + price tag is
  * exactly what a stockout looks like in a real store.
- * Budget: opts.maxInstances (default 7000). If the plan exceeds it, depth
- * caps shrink first, then facing gap grows — never silently over budget. */
+ * Budget: opts.maxInstances (default 7000). If the plan exceeds it, the
+ * facing gap grows first, then depth caps shrink — never silently over. */
 export function planStore(catalog, opts = {}) {
   const fixtures = opts.fixtures || DEFAULT_FIXTURES;
   const pool = selectPool(catalog, opts.quotas);
@@ -269,7 +291,10 @@ export function planStore(catalog, opts = {}) {
     plan = planOnce(fixtures, pool, { seed, depthCap, gap,
       promoDepts: opts.promoDepts || new Set() });
     if (plan.placements.length <= maxInstances) break;
-    if (depthCap > 1) depthCap--; else gap *= 1.6;
+    // widen spacing before sacrificing depth copies: single-depth shelves
+    // are exactly the flat-card look, a slightly airier shelf is not
+    if (attempt < 3) gap *= 1.28;
+    else if (depthCap > 1) depthCap--; else gap *= 1.6;
   }
   plan.stats.depthCapUsed = depthCap;
   plan.stats.gapUsed = gap;
@@ -320,6 +345,7 @@ function planOnce(fixtures, pool, { seed, depthCap, gap, promoDepts }) {
     if (f.kind === 'shelf') {
       let uCursor = -f.length / 2;
       for (const sec of f.sections) {
+        const secDept = sec.dept || f.dept; // section category depletes itself
         const secLen = f.length * sec.frac, secEnd = uCursor + secLen;
         for (let row = 0; row < f.rows; row++) {
           const baseY = f.baseY + row * f.rowH;
@@ -333,11 +359,16 @@ function planOnce(fixtures, pool, { seed, depthCap, gap, promoDepts }) {
             if (!sku) break;
             const shape = inferShape(sku);
             const [w, h, d] = shapeSize(sku, shape);
-            const facings = sku.hero ? 3 + (rng() * 3 | 0) : 2 + (rng() * 3 | 0);
             // small round items sit in shelf trays: min facing pitch stops
             // a drinks row becoming 130 individual bottle columns
             const pitch = Math.max(w, (shape === 'bottle' || shape === 'can' ||
               shape === 'jar') ? 0.125 : 0);
+            // brand blocks ~0.72m wide (heroes ~0.9m) whatever the shape:
+            // 2-facing blocks of every colour read as rainbow confetti,
+            // wider same-SKU runs read as a planogram. Column count (and
+            // instance budget) is unchanged — same pitch+gap fills length.
+            const facings = clamp(Math.round(
+              (sku.hero ? 0.90 : 0.72) / (pitch + gap)), 2, 6);
             const blockStart = u;
             const depthCount = clamp(Math.floor((f.depth - 0.015) / d),
               1, Math.min(SHAPES[shape].depth, depthCap));
@@ -352,7 +383,7 @@ function planOnce(fixtures, pool, { seed, depthCap, gap, promoDepts }) {
                   const out = f.back + f.depth - d / 2 - 0.008 - di * (d + 0.006);
                   const pos = toWorld(f, u + pitch / 2 + (rng() - 0.5) * 0.006,
                     baseY + st * (h + 0.004), out);
-                  add({ sku, shape, dept: f.dept, fixture: f.id, row,
+                  add({ sku, shape, dept: secDept, fixture: f.id, row,
                     depthIdx: di, score: 0.62 * colRank + 0.38 * (di / depthCount)
                       + st * 0.04,
                     ...pos, yaw: f.yaw + (rng() - 0.5) * 0.035,
@@ -364,8 +395,8 @@ function planOnce(fixtures, pool, { seed, depthCap, gap, promoDepts }) {
             if (u > blockStart) {
               const tp = toWorld(f, (blockStart + u - gap) / 2, baseY - 0.030,
                 f.back + f.depth + 0.004);
-              tags.push({ sku, dept: f.dept, fixture: f.id, ...tp,
-                promo: promoDepts.has(f.dept) });
+              tags.push({ sku, dept: secDept, fixture: f.id, ...tp,
+                promo: promoDepts.has(secDept) });
             }
           }
         }
@@ -413,12 +444,19 @@ function planOnce(fixtures, pool, { seed, depthCap, gap, promoDepts }) {
             shade: ly ? 1 : 0.88 }); }
       }
     } else if (f.kind === 'pallet') {
-      // promo pallet: stacked cases, top layer depletes first.
-      const pick = picker(f.cats, f.id);
+      // promo pallet: stacked cases, top layer depletes first. Categories
+      // get contiguous column zones and each column stacks ONE sku (real
+      // pallet cases), not a per-cell rainbow shuffle.
       const nx = 5, nz = 3;
+      const pickers = f.cats.map(c => picker([c], f.id + c));
+      const colSku = [];
+      for (let i = 0; i < nx; i++) { colSku.push([]);
+        const pick = pickers[Math.min(f.cats.length - 1,
+          Math.floor(i / nx * f.cats.length))];
+        for (let j = 0; j < nz; j++) colSku[i].push(pick(0.6)); }
       for (let layer = 0; layer < 3; layer++)
         for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
-          const sku = pick(0.6);
+          const sku = colSku[i][j];
           add({ sku, shape: 'box', dept: f.dept, fixture: f.id, row: layer,
             depthIdx: 2 - layer,
             score: 0.3 * hashStr(`${f.id}|${i}|${j}`) + 0.7 * (2 - layer) / 3,
@@ -527,7 +565,9 @@ class PackshotAtlas {
   _drawFallback(ctx, cx, cy, product) {
     const c = this.cell;
     this._cellGround(ctx, cx, cy, product);
-    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    // translucent band over the colour ground: a pastel tint of the product
+    // colour, not a white card (white labels are the lame look being fixed)
+    ctx.fillStyle = 'rgba(255,255,255,.72)';
     ctx.fillRect(cx + c * 0.10, cy + c * 0.30, c * 0.80, c * 0.42);
     ctx.fillStyle = '#14202e'; ctx.textAlign = 'center';
     ctx.font = `800 ${c * 0.13}px system-ui,sans-serif`;
@@ -541,14 +581,31 @@ class PackshotAtlas {
   _drawPhoto(ctx, cx, cy, product, im) {
     const c = this.cell;
     this._cellGround(ctx, cx, cy, product);
-    // centre-crop like packShelfTexture, drawn into v 0.06..0.92 band
-    const sw = im.width * 0.66, sh = im.height * 0.84;
-    const sx = (im.width - sw) / 2, sy = im.height * 0.08;
+    // Wide centre-crop into the v 0.06..0.92 band. The old 0.66w x 0.84h
+    // crop stretched into a square cell fattened everything ~1.5x
+    // horizontally (the giant bottles); 0.90w x 0.86h keeps distortion
+    // ~1.1x and leaves coloured-label margin around the product.
+    const sw = im.width * 0.90, sh = im.height * 0.86;
+    const sx = (im.width - sw) / 2, sy = im.height * 0.07;
     ctx.save();
-    try { ctx.filter = 'saturate(1.35) contrast(1.10) brightness(1.05)'; } catch (e) {}
+    try { ctx.filter = 'saturate(1.12) contrast(1.05)'; } catch (e) {}
     ctx.drawImage(im, sx, sy, sw, sh, cx, cy + c * 0.08, c, c * 0.86);
     try { ctx.filter = 'none'; } catch (e) {}
-    ctx.restore();
+    // Colour the packshot's white studio background into a label: product
+    // colour multiplied over the photo band at moderate alpha, then a
+    // soft-light pass to deepen mids. White bg -> clear product colour,
+    // the product itself (already coloured/dark) barely shifts. Calibrated
+    // together with the per-instance tint in createShelf3D — combined,
+    // white lands at a mid pastel of the colour, not white, not garish.
+    const col = product.color || '#cfd8dc';
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = col;
+    ctx.fillRect(cx, cy + c * 0.08, c, c * 0.86);
+    ctx.globalCompositeOperation = 'soft-light';
+    ctx.globalAlpha = 0.22;
+    ctx.fillRect(cx, cy + c * 0.08, c, c * 0.86);
+    ctx.restore(); // resets composite op + alpha
     this._topStrip(ctx, cx, cy, product);
   }
   texture(page) { return this._page(page).tex; }
@@ -741,13 +798,26 @@ function labelMaterial(THREE, tex, { capMetal = false, emissive = 0.14,
       .replace('#include <map_fragment>', `
         vec4 instTexel = texture2D(map,
           mix(vUvRect.xy, vUvRect.zw, vLabelUv));
-        vec3 labelCol = instTexel.rgb * vTint * vShade;
+        // Multiply-ish product-colour tint, weighted by whiteness: near-
+        // white packshot background (already colour-washed in the atlas)
+        // takes the full tint and becomes a coloured label, while the
+        // saturated/dark product itself only takes 30% of it and stays
+        // true. vTint is a lifted product colour (see createShelf3D), so
+        // even black/teal products tint to a mid tone, never crush to mud.
+        float lum = dot(instTexel.rgb, vec3(0.299, 0.587, 0.114));
+        float sat = max(instTexel.r, max(instTexel.g, instTexel.b))
+                  - min(instTexel.r, min(instTexel.g, instTexel.b));
+        float whiteness = smoothstep(0.45, 0.90, lum)
+                        * (1.0 - smoothstep(0.10, 0.38, sat));
+        vec3 labelBase = instTexel.rgb
+          * mix(vec3(1.0), vTint, mix(0.30, 1.0, whiteness));
+        vec3 labelCol = labelBase * vShade;
         if (uCapMetal > 0.5 && vLocalN.y > 0.82)
           labelCol = mix(labelCol, vec3(0.72, 0.75, 0.78) * vShade, 0.9);
         diffuseColor.rgb *= labelCol;`)
       .replace('#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-         totalEmissiveRadiance += instTexel.rgb * vTint * uEmissive;`);
+         totalEmissiveRadiance += labelBase * uEmissive;`);
   };
   mat.customProgramCacheKey = () =>
     'shelfLabel' + (capMetal ? 'Cap' : '') + emissive;
@@ -793,7 +863,10 @@ export function createShelf3D(THREE, opts = {}) {
   const atlas = new PackshotAtlas(THREE, opts);
   const tagAtlas = new PriceTagAtlas(THREE);
   const geometries = buildShapeGeometries(THREE);
-  const deptAlias = opts.deptAlias || {};
+  // fixture depts name their real category; alias the two sim.stock has no
+  // key for yet so depletion behaviour is unchanged until sim grows them
+  const deptAlias = { processed: 'dry', chilled: 'dairy',
+    ...(opts.deptAlias || {}) };
   const stockKey = d => deptAlias[d] || d;
   let quality = opts.quality || 'high';
   let meshes = [], tagMeshes = [], records = [], tagRecords = [];
@@ -871,12 +944,17 @@ export function createShelf3D(THREE, opts = {}) {
       list.forEach((p, i) => {
         const cell = atlas.register(p.sku);
         uvRect.set(cell.uv, i * 4);
-        // solid shapes (blob/loaf) take full product colour via tint;
-        // labelled shapes get a near-white tint so the photo stays true
-        if (SHAPES[shape].label === 'solid')
-          col.set(p.sku.color || '#ffffff').lerp(new THREE.Color(0xffffff), 0.25);
-        else col.setRGB(1, 1, 1);
-        tint.set([col.r, col.g, col.b], i * 3);
+        // Every shape tints with its product colour — labelled shapes too
+        // (pure-white tint left packshot backgrounds giant and white).
+        // Lifted per channel, 0.45 + 0.55*sqrt(linear): sqrt undoes the
+        // sRGB->linear decode, the 0.45 floor keeps black/teal products
+        // at a mid-tone label instead of multiplying the photo to mud,
+        // and a saturated colour still tints clearly (red -> 1,.45,.45).
+        // The shader applies it full-strength only to near-white texels.
+        col.set(p.sku.color || '#cfd8dc');
+        tint.set([0.45 + 0.55 * Math.sqrt(clamp(col.r, 0, 1)),
+                  0.45 + 0.55 * Math.sqrt(clamp(col.g, 0, 1)),
+                  0.45 + 0.55 * Math.sqrt(clamp(col.b, 0, 1))], i * 3);
         shade[i] = p.shade;
         const rec = { p, mesh, index: i, visible: null };
         records.push(rec);
