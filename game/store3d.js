@@ -348,9 +348,24 @@ function buildStore(){
   const disc=new THREE.Mesh(new THREE.CircleGeometry(1.5,36),
     new THREE.MeshStandardMaterial({map:canvasTex(256,256,(g)=>{g.fillStyle='#0b4ea2';g.fillRect(0,0,256,256);
       g.fillStyle='#ffd21a';g.beginPath();g.arc(128,128,104,0,7);g.fill();
-      g.fillStyle='#e30613';g.beginPath();g.moveTo(128,58);g.lineTo(178,128);g.lineTo(128,198);g.lineTo(78,128);g.closePath();g.fill();}),
+      g.fillStyle='#e30613';g.beginPath();g.moveTo(128,58);g.lineTo(178,128);g.lineTo(128,198);g.lineTo(78,128);g.closePath();g.fill();
+      g.fillStyle='#0b2a52';g.font='900 44px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+      g.fillText('LÉDA',128,130);}),
       side:THREE.DoubleSide}));
   disc.position.set(0,5.1,-15.9);scene.add(disc);
+  // LÉDA facade signs (front + back, fade with their wall segment)
+  [[W.front,16.48,0],[W.back,-16.48,Math.PI]].forEach(([seg,z,ry])=>{
+    const m=new THREE.MeshStandardMaterial({transparent:true,side:THREE.DoubleSide,roughness:0.6,
+      map:canvasTex(1024,160,(g,w,h)=>{g.fillStyle='#0b4ea2';g.fillRect(0,0,w,h);
+        g.fillStyle='#ffd21a';g.fillRect(0,h-18,w,18);
+        g.fillStyle='#fff';g.font='900 104px system-ui,sans-serif';
+        g.textAlign='center';g.textBaseline='middle';g.fillText('L É D A',w/2,h/2-6);})});
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(11,1.7),m);
+    sign.position.set(0,5.85,z);sign.rotation.y=ry;scene.add(sign);
+    seg.items.push({mesh:sign,mat:m,base:1});});
+  const discF=disc.clone();discF.material=disc.material.clone();
+  discF.position.set(-17,5.1,16.48);scene.add(discF);
+  W.front.items.push({mesh:discF,mat:discF.material,base:1});
 }
 
 /* ---------- varied articulated people ---------- */
@@ -773,7 +788,7 @@ function start(canvas,simObj,hooksObj){
   controls.minDistance=8;controls.maxDistance=85;
   controls.screenSpacePanning=false;controls.enablePan=true;
   canvas.style.touchAction='none';canvas.tabIndex=0;
-  canvas.setAttribute('aria-label','3D live store, full 360 degree orbit. Drag to orbit, scroll to zoom, WASD pan, Q E rotate.');
+  canvas.setAttribute('aria-label','LÉDA 3D live store, full 360 degree orbit. Drag to orbit, scroll to zoom, WASD pan, Q E rotate.');
   const stage=canvas.parentElement;
   labelWrap=makeLabels(stage);
   const resize=()=>{const r=stage.getBoundingClientRect();

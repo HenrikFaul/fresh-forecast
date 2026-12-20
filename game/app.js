@@ -77,7 +77,7 @@
   /* ---------------- game state ---------------- */
   var PHASES = ['briefing', 'forecast', 'decision', 'store', 'dashboard', 'boardroom'];
   var PHASE_LABELS = { briefing: 'Briefing', forecast: 'Forecast Lab', decision: 'Decisions',
-    store: 'Live Store', dashboard: 'Dashboard', boardroom: 'Boardroom' };
+    store: 'LÉDA Live Store', dashboard: 'Dashboard', boardroom: 'Boardroom' };
   var G = null;
 
   function newGame(mode, difficultyId) {
@@ -426,7 +426,7 @@
       '<div>' +
         '<span class="eyebrow">▣ Unofficial portfolio concept · Budapest</span>' +
         '<h1>FRESH<span class="sun">☀</span><span class="l2">FORECAST</span></h1>' +
-        '<p class="hero-sub">A <b>Lidl Data &amp; AI</b> retail simulation</p>' +
+        '<p class="hero-sub">A <b>LÉDA</b> retail Data &amp; AI simulation</p>' +
         '<p class="hero-hu">Három nap. Egy budapesti áruház. Minden döntésed adat. <span class="promo-sign">Heti akció!</span></p>' +
         '<div class="hero-ctas">' +
           '<button class="btn btn-primary" id="playRecruiter"><span class="play-dot">▶</span> Play Recruiter Mode · 3 min</button>' +
@@ -452,7 +452,7 @@
           '<span class="chip">🛡 Security &amp; Trust Center</span><span class="chip">🚨 Timed incident response</span>' +
           '<span class="chip">🛒 501-product catalogue · 44 Parkside</span>' +
         '</div>' +
-        '<p class="hero-note">You act as the Data &amp; AI Specialist for a Budapest pilot store. Forecast demand, set orders and prices, ' +
+        '<p class="hero-note">You act as the Data &amp; AI Specialist for a LÉDA Budapest pilot store. Forecast demand, set orders and prices, ' +
         'operate the store live, handle a data incident, model drift and timed security incidents (phishing, credential stuffing, exfiltration…) — then defend the numbers to leadership. ' +
         'Every model in this game really runs in your browser.</p>' +
       '</div>' +
@@ -465,11 +465,11 @@
       '</div>' +
     '</section>' +
     '<section class="game-showcase" aria-label="Play the Fresh Forecast game">' +
-      '<div class="game-showcase-copy"><span class="eyebrow">🎮 The game · Live Store</span>' +
+      '<div class="game-showcase-copy"><span class="eyebrow">🎮 The game · LÉDA Live Store</span>' +
       '<h2>Run the Budapest store yourself</h2>' +
-      '<p>Briefing → Forecast Lab → Decisions → <b>Live Store</b> → Dashboard → Boardroom. ' +
+      '<p>Briefing → Forecast Lab → Decisions → <b>LÉDA Live Store</b> → Dashboard → Boardroom. ' +
       'Customers queue, shelves empty, security incidents fire — your forecast decides what happens.</p>' +
-      '<div class="hero-ctas"><button class="btn btn-primary" id="showcaseLive">🏪 Open Live Store</button>' +
+      '<div class="hero-ctas"><button class="btn btn-primary" id="showcaseLive">🏪 Open LÉDA Live Store</button>' +
       '<button class="btn btn-blue" id="showcasePlay">▶ Play Recruiter Mode · 3 min</button>' +
       '<button class="btn btn-ghost" id="showcaseFull">Full pilot · 3 days</button></div></div>' +
       '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220l" alt="Fresh Forecast isometric store game">' +
@@ -719,7 +719,7 @@
     G.phase = 'briefing';
     var sc = scenario();
     render(
-    '<div class="screen-head"><div><span class="eyebrow">Morning briefing · Budapest pilot store</span>' +
+    '<div class="screen-head"><div><span class="eyebrow">Morning briefing · LÉDA Budapest pilot store</span>' +
       '<h2 style="margin-top:12px">Day ' + (G.dayIndex + 1) + ' — <span class="accent">' + esc(DAY_DISPLAY[G.dayIndex].name) + '</span></h2>' +
       '<p>' + esc(DAY_DISPLAY[G.dayIndex].headline) + '</p></div>' + stepsHtml() + '</div>' +
     guidedHtml() +
@@ -867,7 +867,7 @@
         }).join('') +
       '</div></aside>' +
       '<section class="card chart-card"><h3>' + esc(pName(p)) + '</h3>' +
-        '<p class="chart-sub">' + esc(dName(deptById(p.dept))) + ' · daily demand (units) · Budapest pilot store · updated 07:42</p>' +
+        '<p class="chart-sub">' + esc(dName(deptById(p.dept))) + ' · daily demand (units) · LÉDA Budapest pilot store · updated 07:42</p>' +
         '<div class="legend"><span><i style="background:#0b4ea2"></i>Actual</span>' +
         '<span><i style="background:#d99a00"></i>Forecast (' + MODEL_DEFS.find(function (m) { return m[0] === G.model; })[1] + ')</span>' +
         '<span><i style="background:rgba(11,78,162,.25)"></i>Confidence band</span></div>' +
@@ -1154,7 +1154,7 @@
     if (!G) newGame('recruiter');
     LS.sandbox = true;
     render(
-    '<div class="screen-head"><div><span class="eyebrow">🏪 Live Store · interactive simulation</span>' +
+    '<div class="screen-head"><div><span class="eyebrow">🏪 LÉDA Live Store · interactive simulation</span>' +
       '<h2 style="margin-top:12px">The store, <span class="accent">alive</span></h2>' +
       '<p>Not a picture: customers walk the aisles with real walk cycles, pick from shelves that visibly empty, ' +
       'queue at tills where the cashier scans every item into the bag, and restockers refill from the dock. ' +
@@ -1187,7 +1187,7 @@
     '</div>' +
     '<div class="store-layout ls-layout">' +
       '<div class="store-stage ls-stage" id="stage"><canvas id="storeCanvas" aria-label="Live store simulation with walking customers, scanning checkouts and restockers"></canvas>' +
-        '<div class="store-clock"><span id="clockLabel">Live Store · open</span>' +
+        '<div class="store-clock"><span id="clockLabel">LÉDA Live Store · open</span>' +
         '<div class="bar"><i id="clockBar" style="width:100%"></i></div>' +
         '<span id="fpsChip" class="muted" style="font-size:12px">FPS — · quality high</span></div>' +
         '<div class="ls-stage-tools ls-cam-tools">' +
@@ -1326,7 +1326,7 @@
     G.phase = 'store';
     var duration = G.mode === 'recruiter' ? 20000 : 38000;
     render(
-    '<div class="screen-head"><div><span class="eyebrow">Store operations · Day ' + (G.dayIndex + 1) + ' · Budapest pilot store</span>' +
+    '<div class="screen-head"><div><span class="eyebrow">Store operations · Day ' + (G.dayIndex + 1) + ' · LÉDA Budapest pilot store</span>' +
       '<h2 style="margin-top:12px">Live <span class="accent">operations</span></h2>' +
       '<p>Your plan meets reality. Intervene when queues or shelves demand it — every action is logged for tonight’s review.</p></div>' +
       stepsHtml() + '</div>' + missionsHtml(null, true) +
@@ -1336,7 +1336,7 @@
       hudCard('#d97706', '≡', 'Queue', 'hudQueue', '0', 'at ' + G.checkouts + ' checkouts') +
       hudCard('#b4232a', '!', 'Waste risk', 'hudWaste', 'Low', 'near-expiry lines') +
     '</div>' +
-    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220l" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
+    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220l" alt="LÉDA store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>LÉDA Budapest pilot store — visualization</figcaption></figure>' +
     '<div class="store-layout">' +
       '<div class="store-stage" id="stage"><canvas id="storeCanvas" aria-label="Isometric live store simulation"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">Day ' + (G.dayIndex + 1) + ' · 08:00</span>' +
@@ -1875,7 +1875,7 @@
         ' · price ' + (LS.price > 0 ? '+' : '') + LS.price + '%';
       if (sub[2]) sub[2].textContent = 'wait ≈ ' + waitMin.toFixed(1) + ' min · ' + openTills() + ' till(s)';
       if (sub[3]) sub[3].textContent = 'lost sales ' + sim.lostSales + ' · promo ' + Math.round(sim.stock.promo) + '%';
-      setText('clockLabel', 'Live Store · ' + customers.length + ' customers · ' +
+      setText('clockLabel', 'LÉDA Live Store · ' + customers.length + ' customers · ' +
         sim.served + ' served · ' + sim.entered + ' entered');
       var mins = Math.max(0.5, sim.t / 60000);
       var conv = sim.entered ? Math.min(100, sim.served / sim.entered * 100) : 0;
@@ -2327,7 +2327,7 @@
     var initial = window.innerWidth < 640 ? 12 : 16;
     for (var n = 0; n < initial; n++) plateSpawn(rng, true);
     sim.entered = initial;
-    pushEvent('Store opened', 'Photoreal pilot store live — customers, queues and shelves are simulated in real time.', '#0b7a55', '✓');
+    pushEvent('Store opened', 'LÉDA pilot store live — customers, queues and shelves are simulated in real time.', '#0b7a55', '✓');
     pushEvent('Delivery arrived', 'Morning replenishment checked in; restockers work from the back room.', '#0b4ea2', '▣');
     if (!sim.sandbox && G.extraIncident) pushEvent('Mini-incident',
       'One checkout is degraded — queues will build faster. Extra checkout recommended.', '#b4232a', '!');
@@ -3538,7 +3538,7 @@
     '<section class="dash-wrap">' +
       '<div class="dash-head"><div><h2>Day ' + (G.dayIndex + 1) + ' · <span class="accent">' +
         esc(DAY_DISPLAY[G.dayIndex].name) + '</span></h2>' +
-        '<p>Budapest pilot store · ' + WEEKDAYS[scenario().weekday] + ' · model ' +
+        '<p>LÉDA Budapest pilot store · ' + WEEKDAYS[scenario().weekday] + ' · model ' +
         MODEL_DEFS.find(function (m) { return m[0] === G.model; })[1] + '</p></div>' +
         '<span class="sig-badge">Gold layer refreshed 20:05</span></div>' +
       '<div class="dash-kpis">' +
@@ -5926,7 +5926,7 @@
       '<ul><li><b>Difficulty</b> (landing page): Recruiter = calmer demand, generous budget, no surprise ' +
       'incidents. Standard = realistic volatility, occasional mini-incidents. Expert = volatile demand, tight ' +
       'budget, frequent mini-incidents. It changes demand volatility, incident frequency and your order budget.</li>' +
-      '<li><b>Daily missions</b> appear on the Briefing, as a strip in the Live Store, and scored on the Dashboard.</li>' +
+      '<li><b>Daily missions</b> appear on the Briefing, as a strip in the LÉDA Live Store, and scored on the Dashboard.</li>' +
       '<li><b>Decision impact preview:</b> every Decision Board card shows expected profit / availability / waste ' +
       'delta vs the AI proposal, live as you drag.</li>' +
       '<li><b>Undo:</b> the ↩ button (or Ctrl/Cmd+Z) reverses the last decision change, including optimizer applies.</li>' +
@@ -6271,7 +6271,7 @@
     render(
     '<div class="screen-head"><div><span class="eyebrow">Product catalogue · assortment analytics</span>' +
       '<h2 style="margin-top:12px">The full <span class="accent">assortment</span></h2>' +
-      '<p>Search, filter and sort every line in the pilot store — then select a product to run its ' +
+      '<p>Search, filter and sort every line in the LÉDA pilot store — then select a product to run its ' +
       'elasticity forecast. The 12 hero SKUs drive the deep day simulation; the wider catalogue is the ' +
       'assortment layer around them, including the Parkside DIY range on the promo island.</p></div>' +
       '<div class="cat-stats">' +
@@ -6282,7 +6282,7 @@
     '<div class="cat-layout"><section class="card cat-browser"><div id="catalogRoot"></div>' +
       '<p class="muted" style="font-size:12.5px;margin:14px 0 0">Parkside model names come from public ' +
       'listings (lidl.de and Hungarian tool retailers); all prices are indicative / simulated HUF values, ' +
-      'not live shelf prices. No Lidl logo is used — this is an unofficial portfolio concept.</p></section>' +
+      'not live shelf prices. The in-game store brand is LÉDA. No Lidl logo is used — this is an unofficial portfolio concept.</p></section>' +
     '<aside class="cat-side" id="catSide">' + catalogAnalysisHtml() + '</aside></div>', 'catalog');
     function bindAnalysis() {
       var slider = document.getElementById('catPrice');
