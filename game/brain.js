@@ -106,6 +106,17 @@ export function resolvePolygons(a, obstacles = OBSTACLES) {
     a.z = clamp(a.z, STORE_BOUNDS.zMin, STORE_BOUNDS.zMax);
     if (!any) break;
   }
+  // visual circles (cart/basket ahead of body) must also stay out
+  for (let iter = 0; iter < 3; iter++) {
+    let any = false;
+    for (const c of (a.cart || a.basket) ? visualCircles(a).slice(1) : []) {
+      for (const o of obstacles) {
+        const hit = circlePolygon(c.x, c.z, c.r, o);
+        if (hit.depth > 0) { any = true; a.x += hit.nx * (hit.depth + 0.001); a.z += hit.nz * (hit.depth + 0.001); c.x += hit.nx * (hit.depth + 0.001); c.z += hit.nz * (hit.depth + 0.001); }
+      }
+    }
+    if (!any) break;
+  }
   // trapped between fixture and wall (no circle fits): relocate to the
   // nearest truly free point — invariant beats continuity
   if (maxPenetration(a.x, a.z, a.radius, obstacles).depth > 0.001) {
@@ -139,26 +150,61 @@ export function sweptMove(a, dt, obstacles = OBSTACLES) {
   }
   return worst;
 }
+/* ---- visual footprint: collision radius MUST cover what is drawn ----
+ * Billboard plane width = height*0.52; opaque body is ~43% of cell width
+ * front/back and ~66% side (stride), so visual half-width ~= 0.33*height
+ * ~= 0.58m plane * 0.33... measured: body half-width <= 0.32m. Cart prop
+ * is 0.95m wide pushed 0.62m ahead. Radii below cover body+prop+gap. */
+export const AGENT_RADIUS = { staff: 0.38, customer: 0.38, basket: 0.44, cart: 0.56, crate: 0.5 };
+export function visualCircles(a) {
+  const fx = Math.sin(a.heading || 0), fz = Math.cos(a.heading || 0);
+  const cs = [{ x: a.x, z: a.z, r: a.visualHalfWidth || 0.32 }];
+  if (a.cart) cs.push({ x: a.x + fx * 0.62, z: a.z + fz * 0.62, r: 0.44 });
+  else if (a.basket) cs.push({ x: a.x + fx * 0.3, z: a.z + fz * 0.3, r: 0.3 });
+  return cs;
+}
+export function visualOverlapPairs(agents) {
+  let pairs = 0, maxOverlap = 0;
+  for (let i = 0; i < agents.length; i++) for (let j = i + 1; j < agents.length; j++) {
+    let hit = 0;
+    for (const ca of visualCircles(agents[i])) for (const cb of visualCircles(agents[j])) {
+      const ov = ca.r + cb.r - Math.hypot(cb.x - ca.x, cb.z - ca.z);
+      if (ov > hit) hit = ov;
+    }
+    if (hit > 0.01) { pairs++; if (hit > maxOverlap) maxOverlap = hit; }
+  }
+  return { pairs, maxOverlap };
+}
+
 /* Hard agent-agent separation: circles may not overlap. Fixed agents
  * (front of queue, cashier at till) do not move; the other takes the full
  * push. Alternates with polygon resolution so nobody is pushed into a
  * shelf. Returns {pairs, maxOverlap} measured AFTER resolving. */
 export function separateAgents(agents, obstacles = OBSTACLES) {
-  for (let iter = 0; iter < 16; iter++) {
+  for (let iter = 0; iter < 24; iter++) {
     let moved = false;
     for (let i = 0; i < agents.length; i++) for (let j = i + 1; j < agents.length; j++) {
       const a = agents[i], b = agents[j];
-      const minD = a.radius + b.radius;
-      let dx = b.x - a.x, dz = b.z - a.z;
-      let d = Math.hypot(dx, dz);
-      if (d >= minD) continue;
-      if (d < 1e-6) { dx = (i % 2 ? 1 : -1) * 0.01; dz = 0.01; d = Math.hypot(dx, dz); }
-      const overlap = (minD - d) * 1.04 + 0.002, nx = dx / d, nz = dz / d;
-      const aW = a.fixed ? 0 : 1, bW = b.fixed ? 0 : 1, tot = aW + bW;
-      if (!tot) continue;
-      moved = true;
-      a.x -= nx * overlap * (aW / tot); a.z -= nz * overlap * (aW / tot);
-      b.x += nx * overlap * (bW / tot); b.z += nz * overlap * (bW / tot);
+      if (Math.hypot(b.x - a.x, b.z - a.z) > a.radius + b.radius + 1.15) continue;
+      // centre personal-space + every visual circle pair (body/cart/basket)
+      const pairs = [[{ x: a.x, z: a.z, r: a.radius }, { x: b.x, z: b.z, r: b.radius }]];
+      if (a.cart || a.basket || b.cart || b.basket)
+        for (const ca of visualCircles(a)) for (const cb of visualCircles(b)) pairs.push([ca, cb]);
+      for (const [ca, cb] of pairs) {
+        const minD = ca.r + cb.r + 0.04;
+        let dx = cb.x - ca.x, dz = cb.z - ca.z;
+        let d = Math.hypot(dx, dz);
+        if (d >= minD) continue;
+        if (d < 1e-6) { dx = (i % 2 ? 1 : -1) * 0.01; dz = 0.01; d = Math.hypot(dx, dz); }
+        const overlap = (minD - d) * 1.04 + 0.002, nx = dx / d, nz = dz / d;
+        const aW = a.fixed ? 0 : 1, bW = b.fixed ? 0 : 1, tot = aW + bW;
+        if (!tot) continue;
+        moved = true;
+        a.x -= nx * overlap * (aW / tot); a.z -= nz * overlap * (aW / tot);
+        b.x += nx * overlap * (bW / tot); b.z += nz * overlap * (bW / tot);
+        ca.x -= nx * overlap * (aW / tot); ca.z -= nz * overlap * (aW / tot);
+        cb.x += nx * overlap * (bW / tot); cb.z += nz * overlap * (bW / tot);
+      }
     }
     for (const a of agents) if (!a.fixed) resolvePolygons(a, obstacles);
     if (!moved) break;
@@ -168,7 +214,7 @@ export function separateAgents(agents, obstacles = OBSTACLES) {
     const a = agents[i], b = agents[j];
     const d = Math.hypot(b.x - a.x, b.z - a.z);
     if (d < minDist) minDist = d;
-    const ov = a.radius + b.radius - d;
+    const ov = a.radius + b.radius + 0.04 - d;
     if (ov > 0.005) { pairs++; if (ov > maxOverlap) maxOverlap = ov; }
   }
   return { pairs, maxOverlap, minDist };
@@ -282,3 +328,32 @@ export const TALK_LINES = [
   'Gyönyörű a zöldség!', 'Köszi, szép napot!', 'Megéri az akciós!',
   'Hosszú a sor, de gyorsan halad.', 'Új a LÉDA? Szép lett!', 'A pékség illata…',
 ];
+
+/* Predictive avoidance: velocity-obstacle style. Returns lateral steer
+ * vector + speed factor. Right-hand lane discipline: steer to own right
+ * when meeting head-on, slow when following someone slower. */
+export function avoidance(a, agents, dirx, dirz) {
+  let sx = 0, sz = 0, speedFactor = 1;
+  const rx = dirz, rz = -dirx; // own-right perpendicular (consistent side)
+  for (const o of agents) {
+    if (o === a) continue;
+    const ox = o.x - a.x, oz = o.z - a.z;
+    const dist = Math.hypot(ox, oz);
+    const minD = a.radius + o.radius + 0.08;
+    if (dist > minD + 1.5 || dist < 1e-6) continue;
+    const ahead = (ox * dirx + oz * dirz) / dist;      // 1 = dead ahead
+    const lateral = (ox * rx + oz * rz) / dist;
+    const closing = -(((o.vx || 0) - (a.vx || 0)) * ox + ((o.vz || 0) - (a.vz || 0)) * oz) / dist;
+    if (ahead > 0.35) {
+      const urgency = clamp((minD + 1.5 - dist) / 1.5, 0, 1) * (0.5 + Math.max(0, closing) * 0.5);
+      // steer right if other is left/centre, left if other already right
+      const side = lateral > 0.25 ? -1 : 1;
+      sx += rx * side * urgency * 1.15; sz += rz * side * urgency * 1.15;
+      if (Math.abs(lateral) < 0.55 && dist < minD + 0.75)
+        speedFactor = Math.min(speedFactor, clamp((dist - minD * 0.72) / 0.75, 0.18, 1));
+    } else if (dist < minD + 0.35) {
+      sx -= ox / dist * 0.7; sz -= oz / dist * 0.7;   // personal-space push
+    }
+  }
+  return { sx, sz, speedFactor };
+}

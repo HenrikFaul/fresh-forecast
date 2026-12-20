@@ -5,7 +5,7 @@ import {
   OBSTACLES, sweptMove, separateAgents, resolvePolygons, maxPenetration,
   customerParams, staffParams, footfallTarget, deptWeights, buyDecision,
   chooseQueue, abandonChance, scanIntervalSec, restockPriority, marginRate,
-  mulberry, inObstacle,
+  mulberry, inObstacle, AGENT_RADIUS, visualOverlapPairs, avoidance,
 } from '../brain.js';
 
 let fail = 0, total = 0;
@@ -48,9 +48,10 @@ function check(name, ok, detail = '') {
   const agents = [];
   for (let i = 0; i < 30; i++) {
     let x, z, guard = 0;
-    do { x = -21 + rng() * 42; z = -14 + rng() * 28; } while (inObstacle(x, z, 0.45) && guard++ < 200);
+    do { x = -21 + rng() * 42; z = -14 + rng() * 28; } while (inObstacle(x, z, 0.65) && guard++ < 200);
     agents.push({
-      x, z, vx: 0, vz: 0, radius: i % 3 ? 0.3 : 0.4, fixed: false,
+      x, z, vx: 0, vz: 0, radius: i % 3 ? AGENT_RADIUS.customer : AGENT_RADIUS.cart, fixed: false,
+      cart: i % 3 === 0, heading: 0, visualHalfWidth: 0.32,
       tx: x, tz: z, speed: 0.9 + rng() * 0.8,
     });
   }
@@ -63,8 +64,9 @@ function check(name, ok, detail = '') {
       if (d < 0.4) {
         let guard = 0;
         do { a.tx = -21 + rng() * 42; a.tz = -14 + rng() * 28; }
-        while (inObstacle(a.tx, a.tz, 0.45) && guard++ < 200);
+        while (inObstacle(a.tx, a.tz, 0.65) && guard++ < 200);
       } else {
+        a.heading = Math.atan2(a.tx - a.x, a.tz - a.z);
         a.vx = (a.tx - a.x) / d * a.speed * speedMul;
         a.vz = (a.tz - a.z) / d * a.speed * speedMul;
       }
@@ -83,7 +85,10 @@ function check(name, ok, detail = '') {
   check('soak 5min: penetration events (deep) = 0', penEvents === 0, 'events=' + penEvents + ' maxPen=' + maxPen.toFixed(3));
   check('soak 5min: agent overlap pairs after separation = 0', sep.pairs === 0,
     'pairs=' + sep.pairs + ' overlapSteps=' + overlapSteps + '/' + steps);
-  check('soak 5min: min agent distance sane', sep.minDist > 0.5, 'minDist=' + sep.minDist.toFixed(2));
+  check('soak 5min: min agent distance sane', sep.minDist > 0.7, 'minDist=' + sep.minDist.toFixed(2));
+  const vo = visualOverlapPairs(agents);
+  check('soak 5min: VISUAL overlap pairs (body+cart circles) = 0', vo.pairs === 0,
+    'pairs=' + vo.pairs + ' maxOverlap=' + vo.maxOverlap.toFixed(3));
 }
 
 /* --- economy causal response --- */
@@ -134,3 +139,15 @@ function check(name, ok, detail = '') {
 
 console.log(`\nbrain: ${total - fail}/${total} OK`);
 if (fail) process.exit(1);
+
+/* --- visual footprint + predictive avoidance --- */
+{
+  const a = { x: 0, z: 0, vx: 0, vz: 1.2, radius: AGENT_RADIUS.cart, cart: true, heading: 0, visualHalfWidth: 0.32 };
+  const b = { x: 0, z: 2.2, vx: 0, vz: -1.2, radius: AGENT_RADIUS.customer, heading: Math.PI, visualHalfWidth: 0.32 };
+  const av = avoidance(a, [a, b], 0, 1);
+  check('avoidance: head-on meeting steers sideways', Math.abs(av.sx) > 0.1, 'sx=' + av.sx.toFixed(2));
+  const c = { x: 0, z: 1.15, vx: 0, vz: 0.4, radius: AGENT_RADIUS.customer, heading: 0, visualHalfWidth: 0.32 };
+  const av2 = avoidance(a, [a, c], 0, 1);
+  check('avoidance: following slower person slows down', av2.speedFactor < 0.85, 'sf=' + av2.speedFactor.toFixed(2));
+  check('radii cover visual footprint', AGENT_RADIUS.cart >= 0.55 && AGENT_RADIUS.customer >= 0.36);
+}

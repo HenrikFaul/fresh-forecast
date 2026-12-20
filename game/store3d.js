@@ -11,7 +11,7 @@ import { OBSTACLES, TILLS_X, inObstacle, sweptMove, separateAgents,
   resolvePolygons, maxPenetration, customerParams, staffParams, deptWeights,
   pickDept, buyDecision, chooseQueue, abandonChance, scanIntervalSec,
   restockPriority, marginRate, footfallTarget, SUBSTITUTE, DEPT_PRICE,
-  TALK_LINES } from './brain.js';
+  TALK_LINES, AGENT_RADIUS, visualOverlapPairs, avoidance } from './brain.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -22,7 +22,7 @@ const DEPTS=[
  {id:'dairy',name:'Dairy',x:-14,z:-14.2,color:0x3b82c4,spot:()=>({x:-19.5+rng()*11,z:-12.3,face:Math.PI})},
  {id:'meat',name:'Meat',x:2.5,z:-14.2,color:0xc0392b,spot:()=>({x:-2.5+rng()*10,z:-12.3,face:Math.PI})},
  {id:'frozen',name:'Frozen',x:-19,z:1,color:0x5bc0de,spot:()=>({x:-16.6,z:-2.6+rng()*7.2,face:-Math.PI/2})},
- {id:'drinks',name:'Drinks',x:6,z:-3,color:0x7c4dbd,spot:()=>({x:4.35,z:-8+rng()*10,face:Math.PI/2})},
+ {id:'drinks',name:'Drinks',x:6,z:-3,color:0x7c4dbd,spot:()=>({x:4.05,z:-8+rng()*10,face:Math.PI/2})},
 ];
 const deptById=id=>DEPTS.find(d=>d.id===id);
 const TILLS=TILLS_X;
@@ -31,13 +31,13 @@ const TILLS=TILLS_X;
 const CELL=0.5,GX0=-22.5,GZ0=-15.5,GW=91,GD=63;
 const blocked=new Uint8Array(GW*GD);
 for(let j=0;j<GD;j++)for(let i=0;i<GW;i++)
-  blocked[j*GW+i]=inObstacle(GX0+i*CELL,GZ0+j*CELL,0.44)?1:0;
+  blocked[j*GW+i]=inObstacle(GX0+i*CELL,GZ0+j*CELL,0.58)?1:0;
 const cellOf=(x,z)=>[clamp(Math.round((x-GX0)/CELL),0,GW-1),clamp(Math.round((z-GZ0)/CELL),0,GD-1)];
 function nearestFree(i,j){if(!blocked[j*GW+i])return[i,j];
   for(let r=1;r<12;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){
     const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<GW&&b<GD&&!blocked[b*GW+a])return[a,b];}return[i,j];}
 function los(x0,z0,x1,z1){const d=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ceil(d/0.22));
-  for(let k=1;k<n;k++){const t=k/n;if(inObstacle(lerp(x0,x1,t),lerp(z0,z1,t),0.42))return false;}return true;}
+  for(let k=1;k<n;k++){const t=k/n;if(inObstacle(lerp(x0,x1,t),lerp(z0,z1,t),0.56))return false;}return true;}
 function findPath(x0,z0,x1,z1){
   let[sx,sz]=nearestFree(...cellOf(x0,z0));let[tx,tz]=nearestFree(...cellOf(x1,z1));
   const open=new Map(),came=new Map(),gs=new Map(),key=(i,j)=>j*GW+i;
@@ -109,7 +109,7 @@ function starburstTexture(){return canvasTex(256,256,(g)=>{
 
 
 /* ---------- REALISM: photoreal packshot shelves + people billboards ---------- */
-const ASSET_V='?v=20261220q';
+const ASSET_V='?v=20261220r';
 const _imgCache=new Map();
 function loadImg(src){if(_imgCache.has(src))return _imgCache.get(src);
   const pr=new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src;});
@@ -128,54 +128,104 @@ const SHELF_SETS={
  produce:['apple','banana','orange','lemon','strawberry','tomato','pepper','carrot','broccoli','avocado','grape','peach'],
 };
 /* Composite a photoreal shelf strip from real catalog packshots.
-   Draws a detailed fallback immediately, redraws when packshots arrive. */
-function packShelfTexture(setName,seed,rows=4,repeatX=1){
+ * PHYSICALLY SCALED: caller passes the real-world size (metres) of ONE
+ * texture repeat, so products render at true size/aspect (bottles tall &
+ * narrow, meat trays wide & flat), bottoms sit exactly on the shelf-board
+ * line (matching the 3D board geometry), price tag centred under each
+ * product, uprights every 1.6m that products never cross, darker back row
+ * for depth. Draws fallback immediately, redraws when packshots arrive. */
+const PRODUCT_SIZE={ // metres [width,height] per category
+  dry:[0.20,0.30],drinks:[0.11,0.34],dairy:[0.16,0.26],meat:[0.30,0.20],
+  bakery:[0.34,0.22],frozen:[0.24,0.28],snacks:[0.22,0.28],
+  household:[0.16,0.33],parkside:[0.36,0.36],produce:[0.28,0.24]};
+function packShelfTexture(setName,seed,rows=5,repeatX=1,physW=3.2,physH=1.95){
   const ids=SHELF_SETS[setName]||SHELF_SETS.dry;
-  const c=document.createElement('canvas');c.width=1024;c.height=512;
-  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;tex.wrapS=THREE.RepeatWrapping;tex.repeat.x=repeatX;
+  const c=document.createElement('canvas');c.width=1600;c.height=800;
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  tex.anisotropy=renderer?Math.min(8,renderer.capabilities.getMaxAnisotropy()):8;
+  tex.wrapS=THREE.RepeatWrapping;tex.repeat.x=repeatX;
+  const [prodW,prodH]=PRODUCT_SIZE[setName]||PRODUCT_SIZE.dry;
   const draw=imgs=>{
-    const g=c.getContext('2d'),r=mulberry(seed),W=1024,H=512,rh=H/rows;
-    const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#252c36');bg.addColorStop(1,'#12171f');
+    const g=c.getContext('2d'),r=mulberry(seed),W=1600,H=800,rh=H/rows;
+    const pxmX=W/physW,pxmY=H/physH;              // pixels per metre
+    const edgeH=Math.max(12,0.045*pxmY);          // shelf-edge strip height
+    const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#3a4350');bg.addColorStop(1,'#20262f');
     g.fillStyle=bg;g.fillRect(0,0,W,H);
-    for(let row=0;row<rows;row++){const y0=row*rh;
-      // back panel shading + top light
+    const uprightEvery=1.6*pxmX,uprightW=Math.max(8,0.05*pxmX);
+    const drawProduct=(im,x,baseY,pw,ph,dark)=>{
+      const py=baseY-ph;
+      g.fillStyle='rgba(0,0,0,.42)';g.fillRect(x+2,baseY-3,pw,5); // contact shadow ON board
+      if(im){ // contain: preserve packshot aspect, bottom-aligned on board
+        // crop to the product area of the square packshot, then contain
+        const sw=im.width*0.66,sh=im.height*0.84,sx=(im.width-sw)/2,sy=im.height*0.08;
+        const sc=Math.min(pw/sw,ph/sh);
+        const dw=sw*sc,dh=sh*sc,dx=x+(pw-dw)/2,dy=baseY-dh;
+        g.save();try{g.filter='saturate(1.4) contrast(1.12) brightness('+(dark?0.6:1.06)+')';}catch(e){}
+        g.drawImage(im,sx,sy,sw,sh,dx,dy,dw,dh);try{g.filter='none';}catch(e){}g.restore();
+      }else{
+        const pal=PALETTES.dry;g.fillStyle=pal[(r()*pal.length)|0];
+        g.globalAlpha=dark?0.55:1;g.fillRect(x,py,pw,ph);g.globalAlpha=1;
+        g.fillStyle='rgba(255,255,255,.88)';g.fillRect(x+pw*0.12,py+ph*0.14,pw*0.76,ph*0.34);
+      }
+    };
+    for(let row=0;row<rows;row++){const y0=row*rh,baseY=y0+rh-edgeH;
       const lg=g.createLinearGradient(0,y0,0,y0+rh);
-      lg.addColorStop(0,'rgba(255,244,214,.20)');lg.addColorStop(.35,'rgba(255,255,255,0)');
-      lg.addColorStop(1,'rgba(0,0,0,.34)');g.fillStyle=lg;g.fillRect(0,y0,W,rh);
-      let x=6;
-      while(x<W-40){
-        const pw=34+r()*24,ph=rh*0.9*(0.82+r()*0.18);
+      lg.addColorStop(0,'rgba(255,244,214,.16)');lg.addColorStop(.4,'rgba(255,255,255,0)');
+      lg.addColorStop(1,'rgba(0,0,0,.30)');g.fillStyle=lg;g.fillRect(0,y0,W,rh);
+      let x=uprightW+4;
+      while(x<W-uprightW-20){
+        const pw=prodW*pxmX*(0.88+r()*0.3),ph=Math.min(prodH*pxmY*(0.9+r()*0.18),rh-edgeH-4);
+        // never cross an upright / repeat seam
+        const segEnd=Math.min(W,(Math.floor(x/uprightEvery)+1)*uprightEvery-uprightW/2);
+        if(x+pw>segEnd){x=segEnd+uprightW+4;continue;}
         const im=imgs?imgs[(r()*imgs.length)|0]:null;
-        const py=y0+rh-16-ph;
-        g.fillStyle='rgba(0,0,0,.38)';g.fillRect(x+3,py+ph-4,pw,7); // contact shadow
-        if(im){ // crop packshot center, keep product large
-          const sw=im.width*0.98,sx=(im.width-sw)/2,sy=im.height*0.01,sh=im.height*0.98;
-          g.save();g.beginPath();g.rect(x,py,pw,ph);g.clip();
-          try{g.filter='saturate(1.65) contrast(1.16) brightness(1.02)';}catch(e){} g.drawImage(im,sx,sy,sw,sh,x-4,py-2,pw+8,ph+4);try{g.filter='none';}catch(e){} g.restore();
-          g.fillStyle='rgba(255,255,255,.10)';g.fillRect(x,py,pw*0.32,ph); // sheen
-        }else{
-          const pal=PALETTES.dry;g.fillStyle=pal[(r()*pal.length)|0];g.fillRect(x,py,pw,ph);
-          g.fillStyle='rgba(255,255,255,.88)';g.fillRect(x+5,py+8,pw-10,ph*0.34);
-          g.fillStyle='rgba(20,30,45,.75)';
-          for(let ln=0;ln<3;ln++)g.fillRect(x+9,py+14+ln*9,pw-18-r()*16,4);
-        }
-        x+=pw+3;
+        drawProduct(im,x+pw*0.38,baseY-0.03*pxmY,pw*0.92,ph*0.94,true); // back row, depth
+        drawProduct(im,x,baseY,pw,ph,false);                              // front row on board
+        // price tag centred under THIS product, on the shelf edge
+        const tw=Math.min(pw*0.78,0.16*pxmX),tx=x+(pw-tw)/2;
+        g.fillStyle='#ffd21a';g.fillRect(tx,baseY+2,tw,edgeH-4);
+        g.fillStyle='#c00';g.fillRect(tx+3,baseY+4,tw*0.34,edgeH-9);
+        g.fillStyle='rgba(0,0,0,.82)';
+        g.fillRect(tx+tw*0.46,baseY+4,tw*0.44,3);g.fillRect(tx+tw*0.46,baseY+edgeH-8,tw*0.32,3);
+        x+=pw+Math.max(3,0.018*pxmX);
       }
-      // metal shelf edge + yellow price tags with print lines
-      const eg=g.createLinearGradient(0,y0+rh-16,0,y0+rh);
-      eg.addColorStop(0,'#aeb9c6');eg.addColorStop(.45,'#6d7887');eg.addColorStop(1,'#454f5c');
-      g.fillStyle=eg;g.fillRect(0,y0+rh-16,W,16);
-      for(let tx=10;tx<W-30;tx+=64+r()*30){
-        g.fillStyle='#ffd21a';g.fillRect(tx,y0+rh-14,44,12);
-        g.fillStyle='#c00';g.fillRect(tx+3,y0+rh-11,16,6);
-        g.fillStyle='rgba(0,0,0,.8)';g.fillRect(tx+22,y0+rh-11,18,3);g.fillRect(tx+22,y0+rh-6,13,3);
-      }
+      // shelf board + metal edge exactly at product baseline
+      const eg=g.createLinearGradient(0,baseY,0,y0+rh);
+      eg.addColorStop(0,'#c3ccd8');eg.addColorStop(.35,'#7d8898');eg.addColorStop(1,'#454f5c');
+      g.fillStyle=eg;g.fillRect(0,baseY,W,edgeH);
+      g.fillStyle='rgba(255,255,255,.55)';g.fillRect(0,baseY,W,2);
+    }
+    // uprights over everything (products stop before them)
+    for(let ux=0;ux<=W;ux+=uprightEvery){
+      const ug=g.createLinearGradient(ux-uprightW/2,0,ux+uprightW/2,0);
+      ug.addColorStop(0,'#20262f');ug.addColorStop(.5,'#525d6c');ug.addColorStop(1,'#1c222b');
+      g.fillStyle=ug;g.fillRect(ux-uprightW/2,0,uprightW,H);
     }
     tex.needsUpdate=true;
   };
   draw(null);
   Promise.all(ids.map(packImg)).then(imgs=>{const ok=imgs.filter(Boolean);if(ok.length)draw(ok);});
   return tex;
+}
+/* 3D shelf boards + uprights aligned to the texture rows, so the drawn
+ * product baseline coincides with real geometry from every angle. */
+function addShelfGeometry(group,w,h,centerY,rows,face){ // face: {axis:'x'|'z', at, dir}
+  const bottom=centerY-h/2,rh=h/rows;
+  for(let i=0;i<rows;i++){
+    const y=bottom+i*rh;
+    const board=face.axis==='x'
+      ?box(0.07,0.045,w,0x8b96a5,face.at+face.dir*0.035,y-0.022,0,0.45)
+      :box(w,0.045,0.07,0x8b96a5,0,y-0.022,face.at+face.dir*0.035,0.45);
+    group.add(board);
+  }
+  const n=Math.max(2,Math.round(w/3.2));
+  for(let i=0;i<=n;i++){
+    const t=-w/2+i*(w/n);
+    const up=face.axis==='x'
+      ?box(0.06,h,0.07,0x39434f,face.at+face.dir*0.03,centerY,t,0.5)
+      :box(0.07,h,0.06,0x39434f,t,centerY,face.at+face.dir*0.03,0.5);
+    group.add(up);
+  }
 }
 function photoTex(src){const t=new THREE.TextureLoader().load(src+ASSET_V);
   t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
@@ -207,15 +257,15 @@ function buildPhotoPerson(staff){
   const tint=staff?[0xffffff,0xeaf1ff,0xfff1e0][(rng()*3)|0]:PEOPLE_TINTS[(rng()*PEOPLE_TINTS.length)|0];
   const tex=PEOPLE_TEX[idx].clone();tex.needsUpdate=true;
   tex.wrapS=THREE.RepeatWrapping;tex.repeat.set(0.25,1/3);tex.offset.set(0,2/3);
-  const hgt=(staff?1.72+rng()*0.12:((idx===2||idx===9)?1.58+rng()*0.08:1.68+rng()*0.18))*1.06;
-  const wid=hgt*0.64*(0.94+rng()*0.14);
+  const hgt=staff?1.72+rng()*0.12:((idx===2||idx===9)?1.58+rng()*0.08:1.68+rng()*0.18);
+  const wid=hgt*0.52*(0.94+rng()*0.12); // plane width; opaque body ~43% front, ~66% side
   const plane=new THREE.Mesh(new THREE.PlaneGeometry(wid,hgt),
     new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:0.42,side:THREE.DoubleSide,color:tint}));
   plane.position.y=hgt/2;plane.renderOrder=4;g.add(plane);
   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(wid*1.25,wid*0.62),
     new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));
   shadow.rotation.x=-Math.PI/2;shadow.position.set(0.16,0.015,0.05);shadow.renderOrder=1;g.add(shadow);
-  return{group:g,plane,tex,hgt,width:wid/0.9,variant:idx+'/'+tint.toString(16),
+  return{group:g,plane,tex,hgt,width:wid,visualHalfWidth:wid*0.34,variant:idx+'/'+tint.toString(16),
     legL:{rotation:{x:0}},legR:{rotation:{x:0}},armL:{rotation:{x:0}},armR:{rotation:{x:0}},
     torso:{rotation:{x:0}},headG:{rotation:{y:0}}};
 }
@@ -352,17 +402,19 @@ function buildStore(){
     ceilMesh(new THREE.BoxGeometry(0.5,0.08,30),0xffffff,x,6.32,0,0.9);}
 
   // Gondolas with product-texture sides + instanced top stock
-  const gondolaTex=[packShelfTexture('dry',11,5,4),packShelfTexture('snacks',17,5,4),packShelfTexture('household',19,5,4),packShelfTexture('drinks',23,5,4)];
+  const gondolaTex=[packShelfTexture('dry',11,5,4,3.2,1.95),packShelfTexture('snacks',17,5,4,3.2,1.95),packShelfTexture('household',19,5,4,3.2,1.95),packShelfTexture('drinks',23,5,4,3.2,1.95)];
   [-12,-6,0,6].forEach((gx,gi)=>{
     const g=new THREE.Group();
     g.add(box(2.3,2.15,13,0x39434f,0,1.08,0,0.6));
     const tex=gondolaTex[gi];
     [-1,1].forEach(s=>{const side=new THREE.Mesh(new THREE.PlaneGeometry(12.8,1.95),
-      new THREE.MeshStandardMaterial({map:tex,roughness:0.75}));
-      side.position.set(s*1.16,1.12,0);side.rotation.y=s>0?Math.PI/2:-Math.PI/2;side.receiveShadow=true;g.add(side);});
+      new THREE.MeshStandardMaterial({map:tex,roughness:0.75,emissive:0xffffff,emissiveIntensity:0.18,emissiveMap:tex}));
+      side.position.set(s*1.16,1.12,0);side.rotation.y=s>0?Math.PI/2:-Math.PI/2;side.receiveShadow=true;g.add(side);
+      addShelfGeometry(g,12.8,1.95,1.12,5,{axis:'x',at:s*1.16,dir:s});});
     [3.56,-3.56].forEach((ez,ei)=>{const end=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.95),
-      new THREE.MeshStandardMaterial({map:packShelfTexture(ei?'bakery':'parkside',31+gi*7+ei),roughness:0.7}));
+      new THREE.MeshStandardMaterial({map:packShelfTexture(ei?'bakery':'parkside',31+gi*7+ei,5,1,2.2,1.95),roughness:0.7}));
       end.position.set(0,1.12,ez*1.845);end.rotation.y=ez>0?0:Math.PI;g.add(end);
+      addShelfGeometry(g,2.2,1.95,1.12,5,{axis:'z',at:ez*1.845,dir:Math.sign(ez)});
       g.add(box(2.35,0.32,0.12,0xffd21a,0,2.32,ez*1.845));});
     g.add(box(2.4,0.08,13.1,0x39434f,0,2.2,0));
     g.position.set(gx,0,-3);scene.add(g);
@@ -381,10 +433,10 @@ function buildStore(){
   [['dairy',-14,14.5],['meat',2.5,12.5]].forEach(([id,cx,w])=>{
     const g=new THREE.Group();
     g.add(box(w,2.7,1.6,0x2b3440,0,1.35,0,0.5));
-    const ftex=packShelfTexture(id,id==='dairy'?41:43,5,4);
+    const ftex=packShelfTexture(id,id==='dairy'?41:43,5,4,(w-0.4)/4,2.25);
     const front=new THREE.Mesh(new THREE.PlaneGeometry(w-0.4,2.25),
       new THREE.MeshStandardMaterial({map:ftex,roughness:0.22,emissive:0xffffff,emissiveIntensity:0.32,emissiveMap:ftex}));
-    front.position.set(0,1.3,0.82);g.add(front);
+    front.position.set(0,1.3,0.82);g.add(front);addShelfGeometry(g,w-0.4,2.25,1.3,5,{axis:'z',at:0.82,dir:1});
     const glow=new THREE.Mesh(new THREE.BoxGeometry(w,0.14,0.14),
       new THREE.MeshStandardMaterial({color:0xbfe6ff,emissive:0xbfe6ff,emissiveIntensity:2}));
     glow.position.set(0,2.85,0.8);g.add(glow);
@@ -406,8 +458,8 @@ function buildStore(){
   {const g=new THREE.Group();
    g.add(box(9.5,2.5,1.7,0x9a7448,0,1.25,0,0.9));
    const front=new THREE.Mesh(new THREE.PlaneGeometry(9.1,2.1),
-     new THREE.MeshStandardMaterial({map:packShelfTexture('bakery',61,5,3),roughness:0.8}));
-   front.position.set(0,1.25,0.87);g.add(front);
+     new THREE.MeshStandardMaterial({map:packShelfTexture('bakery',61,5,3,9.1/3,2.1),roughness:0.8}));
+   front.position.set(0,1.25,0.87);g.add(front);addShelfGeometry(g,9.1,2.1,1.25,5,{axis:'z',at:0.87,dir:1});
    g.add(box(9.6,0.4,1.9,0x6e4f2a,0,2.75,0));
    g.position.set(16.5,0,-12.6);scene.add(g);
    const bread=new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.16,0.34,2,6),
@@ -681,7 +733,7 @@ function buildPerson(staff){
     mat(hairC,0.95));beard.position.set(0,0.08,0.05);headG.add(beard);}
   return{group:g,legL,legR,armL,armR,torso,headG,hgt,width};
 }
-function buildCart(){return photoProp('assets/sprites/meshy/prop_shopping_cart_45.webp',1.05,1.0,0.5);}
+function buildCart(){return photoProp('assets/sprites/meshy/prop_shopping_cart_45.webp',0.95,0.92,0.46);}
 function buildBasket(){return photoProp('assets/sprites/meshy/prop_shopping_basket_45.webp',0.55,0.5,0.28);}
 function buildCrate(){return photoProp('assets/sprites/meshy/prop_vegetable_crate_45.webp',0.72,0.55,0.28);}
 
@@ -696,17 +748,17 @@ function spawnAgent(kind,role,idx,x,z){
     x,z,vx:0,vz:0,heading:rng()*6.28,path:[],state:'enter',wait:rng()*0.8,
     speed:staff?1.15+rng()*0.3:params.speed,stride:rng()*6.28,body,visits:0,pickedItems:0,
     cart:false,basket:false,prop:null,till:-1,slot:-1,faceTarget:null,phase:rng()*6.28,
-    radius:0.3,fixed:false,spent:0,queueWaited:0,talkWith:null,bubble:null,bubbleUntil:0,
+    radius:AGENT_RADIUS.staff,fixed:false,visualHalfWidth:body.visualHalfWidth,spent:0,queueWaited:0,talkWith:null,bubble:null,bubbleUntil:0,
     mode:staff?(role==='cashier'?'till':'work'):'shop',idleAt:0,fatigue:params.fatigue||0};
   if(!staff){a.cart=params.basketTarget>=8?rng()<0.75:rng()<0.35;a.basket=!a.cart&&rng()<0.6;
-    a.radius=a.cart?0.4:0.3;
+    a.radius=a.cart?AGENT_RADIUS.cart:(a.basket?AGENT_RADIUS.basket:AGENT_RADIUS.customer);
     if(a.cart){a.prop=buildCart();scene.add(a.prop);}
     else if(a.basket){a.prop=buildBasket();scene.add(a.prop);}}
-  if(role==='restocker'){a.prop=buildCrate();a.prop.visible=false;scene.add(a.prop);}
+  if(role==='restocker'){a.radius=AGENT_RADIUS.crate;a.prop=buildCrate();a.prop.visible=false;scene.add(a.prop);}
   agents.push(a);sim.agents=agents;return a;
 }
 function goTo(a,x,z,face){a.path=findPath(a.x,a.z,x,z);a.tx=x;a.tz=z;a.faceTarget=face??null;}
-function queueSlot(till,slot){return{x:TILLS[till]-0.55,z:8.55-slot*0.98};}
+function queueSlot(till,slot){return{x:TILLS[till]-0.55,z:8.45-slot*1.18};}
 function expectedWaits(){
   const waits=[0,0,0,0];
   agents.forEach(o=>{if(o.state==='queue'&&o.till>=0){
@@ -980,12 +1032,12 @@ function stepAgents(dt){
       if(d<0.3)a.path.shift();
       else{dx=(wp.x-a.x)/d;dz=(wp.z-a.z)/d;moving=true;}
     }
-    // gentle avoidance steering (anticipation, hard separation below enforces)
-    if(moving)for(const o of agents){if(o===a)continue;
-      const ox=a.x-o.x,oz=a.z-o.z,od=Math.hypot(ox,oz);
-      if(od>0.01&&od<1.15){const w=(1.15-od)*0.55;dx+=ox/od*w;dz+=oz/od*w;}}
+    // predictive avoidance (velocity-obstacle + right-hand lane + follow
+    // slowing); hard separation below enforces the visual footprint
+    let speedFactor=1;
+    if(moving){const av=avoidance(a,agents,dx,dz);dx+=av.sx;dz+=av.sz;speedFactor=av.speedFactor;}
     const dl=Math.hypot(dx,dz);if(dl>0.01){dx/=dl;dz/=dl;}
-    const desired=moving?a.speed*(a.state==='queue'?0.55:1):0;
+    const desired=moving?a.speed*(a.state==='queue'?0.55:1)*speedFactor:0;
     a.vx=lerp(a.vx,dx*desired,1-Math.exp(-dt*5));
     a.vz=lerp(a.vz,dz*desired,1-Math.exp(-dt*5));
     a.fixed=(a.state==='queue'&&a.slot===0&&!a.path.length)||
@@ -1023,7 +1075,7 @@ function stepAgents(dt){
     if(b.plane){updatePhotoPerson(a,dt,now);
       if(a.prop){const fx=Math.sin(a.heading),fz=Math.cos(a.heading);
         if(a.staff)a.prop.position.set(a.x+fx*0.5,0.55,a.z+fz*0.5);
-        else if(a.cart)a.prop.position.set(a.x+fx*0.66,0,a.z+fz*0.66);
+        else if(a.cart)a.prop.position.set(a.x+fx*0.62,0,a.z+fz*0.62);
         else a.prop.position.set(a.x+fx*0.3-Math.cos(a.heading)*0.36,0.32,a.z+fz*0.3+Math.sin(a.heading)*0.36);
         a.prop.rotation.y=Math.atan2(camera.position.x-a.prop.position.x,camera.position.z-a.prop.position.z);}
       continue;}
@@ -1385,6 +1437,7 @@ window.FF3D={start,stop,preset,
     inObstacleNow:agents.filter(a=>inObstacle(a.x,a.z,0.3)).length,
     post:postOn,calls:renderer?renderer.info.render.calls:0,tris:renderer?renderer.info.render.triangles:0,variants:new Set(agents.map(a=>a.body.variant+'/'+a.body.hgt.toFixed(2))).size,
     penetrationEvents,maxPenDepth:Math.round(maxPenDepth*1000)/1000,overlapPairs,
+    visualOverlap:visualOverlapPairs(agents),
     talking:agents.filter(a=>a.state==='talk').length,
     cashierModes:agents.filter(a=>a.role==='cashier').map(a=>a.mode),
     econ:sim&&sim.econ?{reputation:Math.round(sim.econ.reputation*100)/100,
