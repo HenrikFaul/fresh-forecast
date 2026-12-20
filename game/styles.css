@@ -1521,3 +1521,9 @@ main:has(.ls-layout){max-width:min(1780px,98vw)}
 .ff3d-compass b{font-size:12px;line-height:1.1}
 .ff3d-compass small{font-size:10px;opacity:.9;line-height:1.1}
 .ff3d-compass:active{transform:scale(.95)}
+
+.ff3d-bubble{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#123;
+border:1.5px solid #0b4ea2;border-radius:12px;padding:3px 9px;font-size:12px;font-weight:700;
+white-space:nowrap;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.25);z-index:6}
+.ff3d-bubble:after{content:'';position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
+border:7px solid transparent;border-top-color:#0b4ea2;border-bottom:0}

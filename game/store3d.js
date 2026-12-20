@@ -7,6 +7,11 @@
  * for the existing HUD in app.js. */
 import * as THREE from './vendor/three.module.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
+import { OBSTACLES, TILLS_X, inObstacle, sweptMove, separateAgents,
+  resolvePolygons, maxPenetration, customerParams, staffParams, deptWeights,
+  pickDept, buyDecision, chooseQueue, abandonChance, scanIntervalSec,
+  restockPriority, marginRate, footfallTarget, SUBSTITUTE, DEPT_PRICE,
+  TALK_LINES } from './brain.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -20,31 +25,19 @@ const DEPTS=[
  {id:'drinks',name:'Drinks',x:6,z:-3,color:0x7c4dbd,spot:()=>({x:4.35,z:-8+rng()*10,face:Math.PI/2})},
 ];
 const deptById=id=>DEPTS.find(d=>d.id===id);
-const TILLS=[-15,-10,-5,0];
-const OBSTACLES=[]; // {x,z,w,d} centre + size
-function obstacle(x,z,w,d){OBSTACLES.push({x,z,w,d});}
-[-12,-6,0,6].forEach(x=>obstacle(x,-3,2.3,13));           // gondolas
-obstacle(17.5,0,5,9.5); obstacle(16.5,-12.4,9.5,3);      // produce, bakery
-obstacle(-14,-14.4,14.5,2.2); obstacle(2.5,-14.4,12.5,2.2); // fridge walls
-obstacle(-19,1,3.2,9.5);                                  // freezer island
-obstacle(11,7.2,3.4,2.2);                                 // promo pallet
-TILLS.forEach(x=>obstacle(x,11,2.7,3.4));                 // tills
-[6,8.6,11.2].forEach(x=>obstacle(x,11.4,1.5,1.6));        // self checkout
-obstacle(20.6,11.5,3.6,6.5);                              // cart corral
-obstacle(-20.5,-13.8,3.6,3);                              // backroom crates
-const inObstacle=(x,z,pad=0.3)=>OBSTACLES.some(o=>Math.abs(x-o.x)<o.w/2+pad&&Math.abs(z-o.z)<o.d/2+pad);
+const TILLS=TILLS_X;
 
 /* ---------- navmesh: 0.5m grid + A* ---------- */
 const CELL=0.5,GX0=-22.5,GZ0=-15.5,GW=91,GD=63;
 const blocked=new Uint8Array(GW*GD);
 for(let j=0;j<GD;j++)for(let i=0;i<GW;i++)
-  blocked[j*GW+i]=inObstacle(GX0+i*CELL,GZ0+j*CELL,0.34)?1:0;
+  blocked[j*GW+i]=inObstacle(GX0+i*CELL,GZ0+j*CELL,0.44)?1:0;
 const cellOf=(x,z)=>[clamp(Math.round((x-GX0)/CELL),0,GW-1),clamp(Math.round((z-GZ0)/CELL),0,GD-1)];
 function nearestFree(i,j){if(!blocked[j*GW+i])return[i,j];
   for(let r=1;r<12;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){
     const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<GW&&b<GD&&!blocked[b*GW+a])return[a,b];}return[i,j];}
 function los(x0,z0,x1,z1){const d=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ceil(d/0.22));
-  for(let k=1;k<n;k++){const t=k/n;if(inObstacle(lerp(x0,x1,t),lerp(z0,z1,t),0.3))return false;}return true;}
+  for(let k=1;k<n;k++){const t=k/n;if(inObstacle(lerp(x0,x1,t),lerp(z0,z1,t),0.42))return false;}return true;}
 function findPath(x0,z0,x1,z1){
   let[sx,sz]=nearestFree(...cellOf(x0,z0));let[tx,tz]=nearestFree(...cellOf(x1,z1));
   const open=new Map(),came=new Map(),gs=new Map(),key=(i,j)=>j*GW+i;
@@ -73,6 +66,15 @@ let rng=Math.random,renderer,scene,camera,controls,raf=null,sim=null,hooks=null;
 let agents=[],labelEls=[],popPool=[],deptStockMesh={},promoStack=null,scanFx={};
 let wallSegments=[],ceilingGroup=null,ceilingMats=[],compassEl=null,compassNeedle=null,compassText=null;
 let clock={last:0,fps:60,frames:0,fpsAt:0},camTween=null,labelsOn=true,violations=0,worstOverlap=0,sunLight=null,qualityDropped=false;
+let debugOn=false,debugGroup=null,bubblePool=[],penetrationEvents=0,maxPenDepth=0,overlapPairs=0;
+function econ(){if(!sim.econ)sim.econ={reputation:0.75,satisfaction:0.78,abandoned:0,
+  substitutions:0,compares:0,rejects:0,talks:0,stockouts:0,marginEur:0,promoItems:0,
+  basketSum:0,basketN:0,decisions:{}};
+  return sim.econ;}
+function decideCount(k){const e=econ();e.decisions[k]=(e.decisions[k]||0)+1;}
+function satisfy(a,delta){if(a.params)a.params.satisfaction=clamp(a.params.satisfaction+delta,0,1);
+  const e=econ();e.satisfaction=clamp(e.satisfaction+delta*0.03,0,1);
+  e.reputation=clamp(e.reputation+delta*0.01,0,1);}
 const matCache=new Map(),geoCache=new Map();
 function mat(color,rough=0.85,metal=0){const k=color+'/'+rough+'/'+metal;
   if(!matCache.has(k))matCache.set(k,new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal}));
@@ -107,7 +109,7 @@ function starburstTexture(){return canvasTex(256,256,(g)=>{
 
 
 /* ---------- REALISM: photoreal packshot shelves + people billboards ---------- */
-const ASSET_V='?v=20261220p';
+const ASSET_V='?v=20261220q';
 const _imgCache=new Map();
 function loadImg(src){if(_imgCache.has(src))return _imgCache.get(src);
   const pr=new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src;});
@@ -689,11 +691,15 @@ function spawnAgent(kind,role,idx,x,z){
   const staff=kind==='staff';
   const body=buildPhotoPerson(staff);
   body.group.position.set(x,0,z);scene.add(body.group);
-  const a={id:nextId++,staff,role:role||'customer',tillIdx:idx,restIdx:idx,
+  const params=staff?staffParams(rng,role||'staff'):customerParams(rng);
+  const a={id:nextId++,staff,role:role||'customer',tillIdx:idx,restIdx:idx,params,
     x,z,vx:0,vz:0,heading:rng()*6.28,path:[],state:'enter',wait:rng()*0.8,
-    speed:1.05+rng()*0.55,stride:rng()*6.28,body,visits:0,pickedItems:0,
-    cart:false,basket:false,prop:null,till:-1,slot:-1,faceTarget:null,phase:rng()*6.28};
-  if(!staff){a.cart=rng()<0.42;a.basket=!a.cart&&rng()<0.55;
+    speed:staff?1.15+rng()*0.3:params.speed,stride:rng()*6.28,body,visits:0,pickedItems:0,
+    cart:false,basket:false,prop:null,till:-1,slot:-1,faceTarget:null,phase:rng()*6.28,
+    radius:0.3,fixed:false,spent:0,queueWaited:0,talkWith:null,bubble:null,bubbleUntil:0,
+    mode:staff?(role==='cashier'?'till':'work'):'shop',idleAt:0,fatigue:params.fatigue||0};
+  if(!staff){a.cart=params.basketTarget>=8?rng()<0.75:rng()<0.35;a.basket=!a.cart&&rng()<0.6;
+    a.radius=a.cart?0.4:0.3;
     if(a.cart){a.prop=buildCart();scene.add(a.prop);}
     else if(a.basket){a.prop=buildBasket();scene.add(a.prop);}}
   if(role==='restocker'){a.prop=buildCrate();a.prop.visible=false;scene.add(a.prop);}
@@ -701,109 +707,260 @@ function spawnAgent(kind,role,idx,x,z){
 }
 function goTo(a,x,z,face){a.path=findPath(a.x,a.z,x,z);a.tx=x;a.tz=z;a.faceTarget=face??null;}
 function queueSlot(till,slot){return{x:TILLS[till]-0.55,z:8.55-slot*0.98};}
+function expectedWaits(){
+  const waits=[0,0,0,0];
+  agents.forEach(o=>{if(o.state==='queue'&&o.till>=0){
+    const cashier=agents.find(c=>c.staff&&c.role==='cashier'&&c.tillIdx===o.till);
+    const per=cashier?scanIntervalSec(cashier.params):0.46;
+    waits[o.till]+=Math.max(1,(o.items||6)-(o.scanned||0))*per+4;}});
+  // cashier away restocking adds return time
+  for(let t=0;t<4;t++){const c=agents.find(c=>c.staff&&c.role==='cashier'&&c.tillIdx===t);
+    if(c&&c.mode!=='till')waits[t]+=9;}
+  return waits;
+}
 function joinQueue(a){
+  const open=hooks.openTills();
+  const {till,wait}=chooseQueue(expectedWaits(),open);
   const counts=[0,0,0,0];agents.forEach(o=>{if(o.state==='queue'&&o.till>=0)counts[o.till]++;});
-  const open=hooks.openTills();let till=0;
-  for(let t=1;t<open;t++)if(counts[t]<counts[till])till=t;
   a.till=till;a.slot=counts[till];a.state='queue';a.paid=false;a.scanned=0;a.scanT=0;
-  a.items=Math.max(2,a.pickedItems+2+((rng()*3)|0));
-  a.basketEur=a.items*(2.2+rng()*3.4)*(1+(sim.sandbox?hooks.params().price:0)/100);
+  a.queueWaited=0;a.expectedWait=wait;
+  a.items=Math.max(1,a.pickedItems);
+  a.basketEur=Math.max(1.5,a.spent);
+  decideCount('queue-choice');
   const p=queueSlot(till,a.slot);goTo(a,p.x,p.z,0);
 }
-function shopTarget(a){
+function shopTarget(a,forceDept){
   const p=hooks.params();
-  if(sim.sandbox&&p.promo&&rng()<0.34){a.currentDept='promo';a.state='shop';
-    goTo(a,9.6+rng()*2.8,5.55,0);return;}
-  const d=DEPTS[(rng()*DEPTS.length)|0];a.currentDept=d.id;a.state='shop';
-  const s=d.spot();goTo(a,s.x,s.z,s.face);
+  const dept=forceDept||pickDept(rng,deptWeights(a.params,p.price,p.promo,sim.stock));
+  a.currentDept=dept;a.state='shop';a.compared=false;a.browsed=false;a.justTalked=false;
+  if(dept==='promo'){goTo(a,9.5+rng()*3,5.5,0);return;}
+  const s=deptById(dept).spot();goTo(a,s.x,s.z,s.face);
 }
 function pick(a){
-  if(!sim.sandbox||a.staff)return;
-  const dept=a.currentDept||'produce';
-  if(sim.stock[dept]>2){sim.stock[dept]=Math.max(0,sim.stock[dept]-(dept==='promo'?3.4:1.7));
-    a.pickedItems++;sim.picked++;
+  if(a.staff)return true;
+  const p=hooks.params(),dept=a.currentDept||'produce',e=econ();
+  // compare step: price vs willingness (segment sensitivity, loyalty)
+  e.compares++;decideCount('compare');
+  const dec=buyDecision(rng,a.params,dept,p.price,p.promo);
+  if(!dec.buy){e.rejects++;decideCount('price-reject');satisfy(a,-0.03);
+    if(sim.t-(sim._eventAt.reject||-99999)>30000){sim._eventAt.reject=sim.t;
+      hooks.event('Price rejected','A '+a.params.segment+' customer put the '+(dept==='promo'?'promo':deptById(dept).name)+' item back at '+(p.price>0?'+':'')+p.price+'% prices.','#d97706','€');}
+    return false;}
+  if(sim.stock[dept]>2){
+    sim.stock[dept]=Math.max(0,sim.stock[dept]-(dept==='promo'?3.2:1.6));
+    a.pickedItems++;a.spent+=dec.shelfPrice;sim.picked++;
+    if(dept==='promo')e.promoItems++;
+    satisfy(a,dept==='promo'?0.03:0.012);decideCount('pick');
     if(sim.stock[dept]<22&&sim.t-(sim._eventAt[dept]||-99999)>20000){sim._eventAt[dept]=sim.t;
       hooks.event((dept==='promo'?'Promo':deptById(dept).name)+' stock low',
-        'Shelf at '+Math.round(sim.stock[dept])+'% — restockers '+(hooks.params().restockers?'are on it.':'are OFF: sales will be lost.'),'#b4232a','!');}}
-  else{sim.lostSales++;
-    if(sim.t-(sim._eventAt.lost||-99999)>15000){sim._eventAt.lost=sim.t;
-      hooks.event('Lost sale','Empty '+(dept==='promo'?'promo island':deptById(dept).name)+' shelf — customer leaves without that item.','#b4232a','✕');}}
+        'Shelf at '+Math.round(sim.stock[dept])+'% — restockers '+(p.restockers?'are on it.':'are OFF: sales will be lost.'),'#b4232a','!');}
+    return true;}
+  // stockout: substitute or lost sale
+  e.stockouts++;decideCount('stockout');satisfy(a,-0.09);
+  const sub=SUBSTITUTE[dept];
+  if(sub&&sim.stock[sub]>15&&rng()<0.55){e.substitutions++;decideCount('substitute');
+    if(sim.t-(sim._eventAt.sub||-99999)>25000){sim._eventAt.sub=sim.t;
+      hooks.event('Substitution','Empty '+(dept==='promo'?'promo island':deptById(dept).name)+' — customer switches to '+deptById(sub).name+'.','#d97706','⇄');}
+    shopTarget(a,sub);a.wait=0.5+rng();return 'sub';}
+  sim.lostSales++;decideCount('lost-sale');
+  if(sim.t-(sim._eventAt.lost||-99999)>15000){sim._eventAt.lost=sim.t;
+    hooks.event('Lost sale','Empty '+(dept==='promo'?'promo island':deptById(dept).name)+' shelf — customer leaves without that item.','#b4232a','✕');}
+  return false;
 }
 function advanceQueues(){
   for(let t=0;t<4;t++){const line=agents.filter(o=>o.state==='queue'&&o.till===t)
       .sort((a,b)=>a.slot-b.slot);
     line.forEach((o,idx)=>{if(o.slot!==idx){o.slot=idx;const p=queueSlot(t,idx);goTo(o,p.x,p.z,0);}});}
 }
+function say(a,text,secs=3){a.bubble=text;a.bubbleUntil=sim.t+secs*1000;}
+function tryTalk(a){
+  if(a.params.social<0.45||a.talkWith)return false;
+  const near=agents.find(o=>o!==a&&!o.staff&&!o.talkWith&&
+    (o.state==='shop'||o.state==='enter')&&Math.hypot(o.x-a.x,o.z-a.z)<2.6);
+  if(!near||rng()>a.params.social*0.5)return false;
+  a.talkWith=near;near.talkWith=a;
+  a.prevState=a.state;near.prevState=near.state;
+  a.state='talk';near.state='talk';
+  a.wait=near.wait=2.2+rng()*2.4;
+  a.faceTarget=Math.atan2(near.x-a.x,near.z-a.z);
+  near.faceTarget=Math.atan2(a.x-near.x,a.z-near.z);
+  a.path=[];near.path=[];
+  say(a,TALK_LINES[(rng()*TALK_LINES.length)|0],a.wait);
+  if(rng()<0.7)say(near,TALK_LINES[(rng()*TALK_LINES.length)|0],near.wait);
+  econ().talks++;decideCount('talk');satisfy(a,0.02);satisfy(near,0.02);
+  return true;
+}
 function decide(a,dt){
-  const p=hooks.params(),arrived=!a.path||a.path.length===0;
-  if(a.staff&&a.role==='cashier'){
-    const active=a.tillIdx<hooks.openTills();
-    const tx=active?TILLS[a.tillIdx]+1.78:-19.5+a.tillIdx*1.1;
-    const tz=active?11.2:7.5;
-    if(Math.hypot(tx-a.x,tz-a.z)>0.25&&arrived)goTo(a,tx,tz,active?-Math.PI/2:0);
-    a.scanning=active&&agents.some(o=>o.state==='queue'&&o.till===a.tillIdx&&o.slot===0&&o.paid);
-    return;
-  }
-  if(a.wait>0){a.wait-=dt;
-    if(a.state==='queue'&&a.slot===0&&a.paid&&a.scanned<a.items){
-      a.scanT+=dt;
-      if(a.scanT>=0.42){a.scanT=0;a.scanned++;
-        scanFx[a.till]={at:performance.now(),price:a.basketEur/a.items,scanned:a.scanned,items:a.items};}}
-    return;}
-  if(!arrived)return;
+  const p=hooks.params(),arrived=!a.path||a.path.length===0,e=econ();
+  /* ---------- staff brain ---------- */
   if(a.staff){
-    if(a.role==='manager'){goTo(a,-8+rng()*20,5.6+rng()*1.6);a.wait=1+rng()*2;return;}
+    a.fatigue=clamp(a.fatigue+(a.mode==='break'?-dt*0.03:dt*0.0016),0,1);
+    a.params.fatigue=a.fatigue;
+    if(a.role==='cashier'){
+      const active=a.tillIdx<hooks.openTills();
+      const myQueue=agents.filter(o=>o.state==='queue'&&o.till===a.tillIdx).length;
+      const anyQueue=agents.filter(o=>o.state==='queue').length;
+      // hysteresis: leave till only after 6s empty; return instantly on queue
+      if(active&&myQueue===0&&a.mode==='till'){a.idleAt+=dt;
+        if(a.idleAt>6&&hooks.openTills()>1){a.mode='restock';a.phase=null;decideCount('cashier-restock');}}
+      else a.idleAt=0;
+      if(active&&myQueue>0&&a.mode!=='till'){a.mode='till';a.phase=null;decideCount('cashier-return');
+        if(a.prop)a.prop.visible=false;}
+      if(!active&&a.mode==='till')a.mode='restock';
+      if(a.fatigue>0.92&&myQueue===0)a.mode='break';
+      if(a.mode==='break'){
+        if(Math.hypot(a.x+20.5,a.z-6.5)>0.4&&arrived)goTo(a,-20.5+a.tillIdx,-6.5);
+        if(a.fatigue<0.35)a.mode=active?'till':'restock';
+        a.scanning=false;return;}
+      if(a.mode==='till'){
+        const tx=TILLS[a.tillIdx]+1.78,tz=11.2;
+        if(Math.hypot(tx-a.x,tz-a.z)>0.22&&arrived)goTo(a,tx,tz,-Math.PI/2);
+        a.fixed=Math.hypot(tx-a.x,tz-a.z)<=0.3;
+        a.scanning=agents.some(o=>o.state==='queue'&&o.till===a.tillIdx&&o.slot===0&&o.paid);
+        if(a.scanning)a.fatigue=clamp(a.fatigue+dt*0.004,0,1);
+        return;}
+      a.fixed=false;
+      // restock / face shelves while till is empty (not static!)
+      restockBrain(a,dt,arrived);
+      return;
+    }
+    if(a.role==='manager'){
+      const queue=agents.filter(o=>o.state==='queue').length;
+      if(queue>=5){ // coordinate: go to longest queue, calm customers
+        if(arrived){goTo(a,-7.5+rng()*3,6.4);a.wait=2;
+          agents.filter(o=>o.state==='queue').forEach(o=>satisfy(o,0.01));
+          if(sim.t-(sim._eventAt.mgr||-99999)>30000){sim._eventAt.mgr=sim.t;
+            hooks.event('Manager on the floor','Queue of '+queue+' — manager calming customers, patience +','#0b4ea2','★');}
+          decideCount('manager-coordinate');}
+        return;}
+      if(a.wait>0){a.wait-=dt;return;}
+      if(arrived){const spots=[[-9,5.8],[2,5.8],[12,4.5],[-16,5.5],[8,-11]];
+        const sp=spots[(rng()*spots.length)|0];goTo(a,sp[0],sp[1]);a.wait=1+rng()*2;}
+      return;
+    }
     if(a.role==='restocker'){
-      if(a.restIdx>=p.restockers){if(a.prop)a.prop.visible=false;
-        if(Math.hypot(a.x+20.5,a.z+10)>0.4)goTo(a,-20.5+a.restIdx*1.2,-10.5);a.wait=1.2;return;}
-      if(a.phase==='refill'){
-        if(sim.stock[a.restockDept]<96){sim.stock[a.restockDept]=Math.min(100,sim.stock[a.restockDept]+26);
-          if(sim.t-(sim._eventAt['refill'+a.restockDept]||-99999)>25000){
-            sim._eventAt['refill'+a.restockDept]=sim.t;
-            hooks.event('Restocked '+(a.restockDept==='promo'?'promo island':deptById(a.restockDept).name),
-              'Shelf back to '+Math.round(sim.stock[a.restockDept])+'%.','#0b7a55','▣');}}
-        a.phase=null;a.wait=0.7;if(a.prop)a.prop.visible=false;return;}
-      if(a.phase==='fetch'){a.phase='refill';
-        const d=a.restockDept;
-        if(d==='promo')goTo(a,9.8+a.restIdx*1.1,5.55,0);
-        else{const s=deptById(d).spot();goTo(a,s.x,s.z,s.face);}
-        if(a.prop)a.prop.visible=true;return;}
-      let worst=null,worstVal=101;
-      Object.keys(sim.stock).forEach(k=>{if(k==='promo'&&!p.promo)return;
-        if(sim.stock[k]<worstVal){worstVal=sim.stock[k];worst=k;}});
-      a.restockDept=worst;a.phase='fetch';goTo(a,-19.8+a.restIdx*0.9,-11.6);a.wait=0.35;return;
+      if(a.restIdx>=p.restockers){a.mode='off';if(a.prop)a.prop.visible=false;
+        if(Math.hypot(a.x+20.5,a.z+10.5)>0.4&&arrived)goTo(a,-20.5+a.restIdx*1.2,-10.5);
+        return;}
+      a.mode='work';
+      if(a.fatigue>0.92&&a.phase!=='refill'){a.mode='break';
+        if(Math.hypot(a.x+20.5,a.z-6.5)>0.4&&arrived)goTo(a,-20.5+a.restIdx,-6.5);
+        if(a.fatigue<0.35)a.mode='work';
+        return;}
+      restockBrain(a,dt,arrived);
+      return;
     }
     return;
   }
-  if(a.state==='enter'||a.state==='shop'){
-    if(a.state==='shop')pick(a);
-    a.visits++;
-    if(rng()<(sim.sandbox&&a.pickedItems>=3?0.3:0.6)&&a.visits<6){shopTarget(a);a.wait=0.4+rng()*1.1;}
-    else joinQueue(a);
+  /* ---------- customer brain ---------- */
+  if(a.state==='talk'){
+    a.wait-=dt;
+    if(a.wait<=0){const other=a.talkWith;a.talkWith=null;
+      if(other&&other.talkWith===a){other.talkWith=null;other.state=other.prevState||'shop';other.wait=0.3;}
+      a.state=a.prevState||'shop';a.wait=0.25;a.justTalked=true;}
     return;
   }
   if(a.state==='queue'){
-    if(a.slot>0){a.wait=0.7+rng()*1.2;return;}
-    if(!a.paid){a.paid=true;a.scanned=0;a.scanT=0;a.wait=0.42*a.items+0.7;return;}
-    if(sim.sandbox){sim.salesEur+=a.basketEur||0;sim.served++;}
-    a.pickedItems=0;a.till=-1;a.slot=-1;a.state='exit';
-    goTo(a,17+rng()*2-1,15.2);return;
+    a.queueWaited+=dt;
+    const patience=a.params.patience*(p.patience||1);
+    if(a.slot>0&&a.queueWaited>8){
+      const chance=abandonChance(a.queueWaited,patience,a.params.satisfaction);
+      if(rng()<chance*dt*0.25){ // abandon: lost basket, reputation hit
+        e.abandoned++;decideCount('abandon');satisfy(a,-0.22);
+        sim.lostSales+=Math.max(1,a.pickedItems);
+        if(sim.t-(sim._eventAt.abandon||-99999)>20000){sim._eventAt.abandon=sim.t;
+          hooks.event('Queue abandoned','A '+a.params.segment+' customer left after '+Math.round(a.queueWaited)+'s wait with €'+a.spent.toFixed(0)+' basket.','#b4232a','↩');}
+        a.till=-1;a.slot=-1;a.state='exit';a.pickedItems=0;a.spent=0;
+        goTo(a,17+rng()*2-1,14.6);return;}}
   }
+  if(a.wait>0){a.wait-=dt;
+    if(a.state==='queue'&&a.slot===0&&a.paid&&a.scanned<a.items){
+      const cashier=agents.find(c=>c.staff&&c.role==='cashier'&&c.tillIdx===a.till);
+      if(cashier&&cashier.mode==='till'&&Math.hypot(cashier.x-(TILLS[a.till]+1.78),cashier.z-11.2)<0.6){
+        a.scanT+=dt;
+        if(a.scanT>=scanIntervalSec(cashier.params)){a.scanT=0;a.scanned++;
+          scanFx[a.till]={at:performance.now(),price:a.basketEur/Math.max(1,a.items),scanned:a.scanned,items:a.items};}}}
+    return;}
+  if(!arrived)return;
+  if(a.state==='enter'||a.state==='shop'){
+    if(a.state==='shop'&&!a.browsed&&!a.justTalked){
+      a.browsed=true;a.wait=0.7+rng()*1.6*(1.2-a.params.timePressure*0.5);
+      a.faceTarget=a.faceTarget;return;}
+    if(a.state==='shop'&&!a.justTalked){
+      const res=pick(a);
+      if(res==='sub')return; // heading to substitute department
+      if(tryTalk(a))return;
+    }
+    a.visits++;
+    const wantsMore=a.pickedItems<a.params.basketTarget&&a.spent<a.params.budget&&a.visits<7;
+    const timeUp=a.visits>3&&rng()<a.params.timePressure*0.35;
+    if(wantsMore&&!timeUp){shopTarget(a);a.wait=0.5+rng()*1.4*(1.2-a.params.timePressure*0.5);}
+    else if(a.pickedItems>0)joinQueue(a);
+    else{decideCount('leave-empty');satisfy(a,-0.05);a.state='exit';goTo(a,17+rng()*2-1,14.6);}
+    return;
+  }
+  if(a.state==='queue'){
+    if(a.slot>0){a.wait=0.6+rng();return;}
+    if(!a.paid){a.paid=true;a.scanned=0;a.scanT=0;
+      a.wait=a.items*0.5+1.0;return;}
+    // pack, pay, satisfaction from wait vs patience
+    if(sim.sandbox){sim.salesEur+=a.basketEur||0;sim.served++;
+      const promoShare=e.promoItems/Math.max(1,sim.picked);
+      e.marginEur+=(a.basketEur||0)*marginRate(p.price,promoShare);
+      e.basketSum+=a.basketEur||0;e.basketN++;}
+    satisfy(a,a.queueWaited<a.params.patience*0.4?0.06:-0.04);
+    decideCount('checkout');
+    a.pickedItems=0;a.spent=0;a.till=-1;a.slot=-1;a.state='pack';a.wait=0.9;
+    return;
+  }
+  if(a.state==='pack'){a.state='exit';goTo(a,17+rng()*2-1,14.6);return;}
   if(a.state==='exit'){
     const customers=agents.filter(o=>!o.staff).length;
-    if(sim.sandbox&&customers>hooks.targetCustomers()){a.dead=true;return;}
-    a.x=15.8+rng()*2.4;a.z=15.1;a.vx=a.vz=0;a.state='enter';a.visits=0;
+    const target=sim.sandbox?Math.round(hooks.targetCustomers()*(0.72+e.reputation*0.42)*(p.footfall||1)):16;
+    if(sim.sandbox&&customers>target){a.dead=true;return;}
+    // recycle as a fresh customer with fresh parameters (new person)
+    a.params=customerParams(rng);a.speed=a.params.speed;
+    a.x=15.8+rng()*2.4;a.z=14.7;a.vx=a.vz=0;a.state='enter';a.visits=0;
+    a.pickedItems=0;a.spent=0;resolvePolygons(a);
     if(sim.sandbox)sim.entered++;
     shopTarget(a);a.state='enter';a.wait=rng()*0.7;
   }
+}
+function restockBrain(a,dt,arrived){
+  const p=hooks.params();
+  if(a.wait>0){a.wait-=dt;return;}
+  if(!arrived)return;
+  if(a.phase==='refill'){
+    const rate=7*a.params.skill*(1-a.fatigue*0.4);
+    if(sim.stock[a.restockDept]<97){
+      sim.stock[a.restockDept]=Math.min(100,sim.stock[a.restockDept]+rate*0.5);
+      a.wait=0.55;return;}
+    if(sim.t-(sim._eventAt['refill'+a.restockDept]||-99999)>25000){
+      sim._eventAt['refill'+a.restockDept]=sim.t;
+      hooks.event('Restocked '+(a.restockDept==='promo'?'promo island':deptById(a.restockDept).name),
+        'Shelf back to '+Math.round(sim.stock[a.restockDept])+'% by '+(a.role==='cashier'?'cashier helping out':'restocker')+'.','#0b7a55','▣');}
+    decideCount('restock');
+    a.phase=null;a.wait=0.5;if(a.prop)a.prop.visible=false;return;}
+  if(a.phase==='fetch'){a.phase='refill';
+    const d=a.restockDept;
+    if(d==='promo')goTo(a,9.6+(a.restIdx||a.tillIdx)*1.2,5.5,0);
+    else{const s=deptById(d).spot();goTo(a,s.x,s.z,s.face);}
+    if(a.prop)a.prop.visible=true;
+    else if(a.role==='cashier'){a.prop=buildCrate();scene.add(a.prop);a.prop.visible=true;}
+    return;}
+  a.restockDept=restockPriority(sim.stock,p.promo);
+  if(sim.stock[a.restockDept]>88){ // shelves full: face shelves / patrol aisle
+    const spots=[[-9,5.6],[-3,5.6],[3,5.6],[9,3.5],[-16,6],[13,-10.5]];
+    const sp=spots[(rng()*spots.length)|0];goTo(a,sp[0],sp[1]);a.wait=1.4;return;}
+  a.phase='fetch';goTo(a,-19.6+(a.restIdx||a.tillIdx)*0.9,-11.4);a.wait=0.3;
 }
 function stepAgents(dt){
   advanceQueues();
   // footfall spawning
   if(sim.t-(sim._spawnAt||0)>900){sim._spawnAt=sim.t;
     const customers=agents.filter(a=>!a.staff).length;
-    const target=sim.sandbox?hooks.targetCustomers():16;
-    if(customers<target){const a=spawnAgent('customer',null,0,15.8+rng()*2.4,15.1);
+    const target=sim.sandbox?Math.round(hooks.targetCustomers()*(0.72+econ().reputation*0.42)*(hooks.params().footfall||1)):16;
+    if(customers<target){const a=spawnAgent('customer',null,0,15.8+rng()*2.4,14.7);resolvePolygons(a);
       shopTarget(a);a.state='enter';if(sim.sandbox)sim.entered++;}
     const queue=agents.filter(a=>a.state==='queue').length;
     if(sim.sandbox&&queue>6&&sim.t-(sim._eventAt.queue||-99999)>20000){sim._eventAt.queue=sim.t;
@@ -814,37 +971,40 @@ function stepAgents(dt){
       queue:agents.filter(a=>a.state==='queue').length});
     if(sim.history.length>40)sim.history.shift();}
   agents.forEach(a=>decide(a,dt));
-  // steering + separation + collision
-  let overlaps=0,minDist=Infinity;
+  // steering: desired velocity, then SWEPT polygon collision (no tunneling
+  // at 4x), then hard agent separation alternating with polygon resolution
   for(const a of agents){
     let dx=0,dz=0,moving=false;
-    if(a.path&&a.path.length&&a.wait<=0){
+    if(a.path&&a.path.length&&a.wait<=0&&a.state!=='talk'){
       const wp=a.path[0],d=Math.hypot(wp.x-a.x,wp.z-a.z);
-      if(d<0.32)a.path.shift();
+      if(d<0.3)a.path.shift();
       else{dx=(wp.x-a.x)/d;dz=(wp.z-a.z)/d;moving=true;}
     }
-    const desired=moving?a.speed:0;
+    // gentle avoidance steering (anticipation, hard separation below enforces)
+    if(moving)for(const o of agents){if(o===a)continue;
+      const ox=a.x-o.x,oz=a.z-o.z,od=Math.hypot(ox,oz);
+      if(od>0.01&&od<1.15){const w=(1.15-od)*0.55;dx+=ox/od*w;dz+=oz/od*w;}}
+    const dl=Math.hypot(dx,dz);if(dl>0.01){dx/=dl;dz/=dl;}
+    const desired=moving?a.speed*(a.state==='queue'?0.55:1):0;
     a.vx=lerp(a.vx,dx*desired,1-Math.exp(-dt*5));
     a.vz=lerp(a.vz,dz*desired,1-Math.exp(-dt*5));
-    a.x+=a.vx*dt;a.z+=a.vz*dt;
-    a.x=clamp(a.x,-22.3,22.3);a.z=clamp(a.z,-15.3,15.6);
-    // hard collision: push out of furniture
-    for(const o of OBSTACLES){const px=o.w/2+0.3-Math.abs(a.x-o.x),pz=o.d/2+0.3-Math.abs(a.z-o.z);
-      if(px>0&&pz>0){
-        if(px<pz)a.x=o.x+Math.sign(a.x-o.x||1)*(o.w/2+0.3);
-        else a.z=o.z+Math.sign(a.z-o.z||1)*(o.d/2+0.3);}}
-    if(inObstacle(a.x,a.z,0.28))violations++;
+    a.fixed=(a.state==='queue'&&a.slot===0&&!a.path.length)||
+      (a.staff&&a.role==='cashier'&&a.mode==='till'&&!a.path.length);
+    const worst=sweptMove(a,dt);
+    if(worst>0.035){penetrationEvents++;if(worst>maxPenDepth)maxPenDepth=worst;}
     a.moving=Math.hypot(a.vx,a.vz)>0.14;
   }
-  for(let i=0;i<agents.length;i++)for(let j=i+1;j<agents.length;j++){
-    const a=agents[i],b=agents[j],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);
-    if(d<minDist)minDist=d;
-    if(d>0.001&&d<0.58){overlaps++;const push=(0.58-d)/2,nx=dx/d,nz=dz/d;
-      const aFixed=a.state==='queue'&&a.slot===0,bFixed=b.state==='queue'&&b.slot===0;
-      if(!aFixed){a.x-=nx*push;a.z-=nz*push;}
-      if(!bFixed){b.x+=nx*push;b.z+=nz*push;}}}
-  worstOverlap=Math.max(worstOverlap,overlaps);
-  sim.worstOverlaps=worstOverlap;sim.minAgentDist=minDist;
+  const sep=separateAgents(agents);
+  overlapPairs=sep.pairs;
+  worstOverlap=Math.max(worstOverlap,sep.pairs);
+  sim.worstOverlaps=sep.pairs;sim.minAgentDist=sep.minDist;
+  // invariant audit: nobody inside a fixture polygon, ever
+  let penNow=0;
+  for(const a of agents){const mp=maxPenetration(a.x,a.z,a.radius);
+    if(mp.depth>0.02){penNow++;resolvePolygons(a);}}
+  violations=penNow;
+  sim.penetrationEvents=penetrationEvents;sim.maxPenDepth=maxPenDepth;
+  sim.overlapPairs=sep.pairs;
   if(agents.some(a=>a.dead)){agents.filter(a=>a.dead).forEach(a=>{
       scene.remove(a.body.group);if(a.prop)scene.remove(a.prop);});
     agents=agents.filter(a=>!a.dead);sim.agents=agents;}
@@ -862,7 +1022,7 @@ function stepAgents(dt){
     const b=a.body,sw=a.moving?Math.sin(a.stride)*0.62:0;
     if(b.plane){updatePhotoPerson(a,dt,now);
       if(a.prop){const fx=Math.sin(a.heading),fz=Math.cos(a.heading);
-        if(a.role==='restocker')a.prop.position.set(a.x+fx*0.5,0.55,a.z+fz*0.5);
+        if(a.staff)a.prop.position.set(a.x+fx*0.5,0.55,a.z+fz*0.5);
         else if(a.cart)a.prop.position.set(a.x+fx*0.66,0,a.z+fz*0.66);
         else a.prop.position.set(a.x+fx*0.3-Math.cos(a.heading)*0.36,0.32,a.z+fz*0.3+Math.sin(a.heading)*0.36);
         a.prop.rotation.y=Math.atan2(camera.position.x-a.prop.position.x,camera.position.z-a.prop.position.z);}
@@ -954,6 +1114,25 @@ function initPost(w,h){
   quad.frustumCulled=false;postScene.add(quad);
 }
 
+/* ---------- collision debug overlay ---------- */
+function buildDebug(){
+  if(debugGroup){scene.remove(debugGroup);debugGroup=null;}
+  if(!debugOn)return;
+  debugGroup=new THREE.Group();
+  OBSTACLES.forEach(o=>{
+    const pts=o.poly.map(c=>new THREE.Vector3(c.x,0.06,c.z));
+    pts.push(pts[0].clone());
+    const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({color:o.kind==='wall'?0xff8800:0xff2244}));
+    line.renderOrder=9;debugGroup.add(line);
+    const fill=new THREE.Mesh(new THREE.PlaneGeometry(o.w,o.d),
+      new THREE.MeshBasicMaterial({color:0xff2244,transparent:true,opacity:0.13,depthWrite:false}));
+    fill.rotation.x=-Math.PI/2;fill.position.set(o.x,0.05,o.z);fill.renderOrder=8;
+    debugGroup.add(fill);});
+  scene.add(debugGroup);
+}
+function toggleDebug(){debugOn=!debugOn;buildDebug();return debugOn;}
+
 /* ---------- camera, labels, main loop ---------- */
 const PRESETS=[
  {name:'Overview',pos:[19,13.5,25],target:[-2,0,-1]},
@@ -980,6 +1159,8 @@ function makeLabels(stage){
     d:{id:'promo',x:11,z:7.2}});
   popPool=[];for(let i=0;i<4;i++){const el=document.createElement('div');
     el.className='ff3d-pop';wrap.appendChild(el);popPool.push(el);}
+  bubblePool=[];for(let i=0;i<8;i++){const el=document.createElement('div');
+    el.className='ff3d-bubble';el.style.display='none';wrap.appendChild(el);bubblePool.push(el);}
   compassEl=document.createElement('button');compassEl.type='button';
   compassEl.className='ff3d-compass';compassEl.title='Compass — click to reset north (full 360° orbit)';
   compassEl.setAttribute('aria-label','Compass, click to reset north');
@@ -1056,12 +1237,23 @@ function projectLabels(stage){
     el.style.left=((_v.x*0.5+0.5)*r.width)+'px';
     el.style.top=((-_v.y*0.5+0.5)*r.height-(performance.now()-fx.at)/28)+'px';
     el.textContent='€'+fx.price.toFixed(2)+' · '+fx.scanned+'/'+fx.items;});
+  const talking=agents.filter(a=>a.bubble&&sim.t<a.bubbleUntil);
+  bubblePool.forEach((el,i)=>{
+    const a=talking[i];
+    if(!a){el.style.display='none';return;}
+    _v.set(a.x,2.25,a.z).project(camera);
+    if(_v.z>1){el.style.display='none';return;}
+    el.style.display='block';
+    el.style.left=((_v.x*0.5+0.5)*r.width)+'px';
+    el.style.top=((-_v.y*0.5+0.5)*r.height)+'px';
+    if(el.textContent!==a.bubble)el.textContent='💬 '+a.bubble;});
 }
 let keyHandler=null,resizeObs=null,labelWrap=null;
 function start(canvas,simObj,hooksObj){
   stop();
   sim=simObj;hooks=hooksObj;rng=mulberry(hooks.seed||12345);
   agents=[];violations=0;worstOverlap=0;scanFx={};nextId=1;qualityDropped=false;
+  penetrationEvents=0;maxPenDepth=0;overlapPairs=0;debugGroup=null;sim.econ=null;econ();
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   try{const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
@@ -1069,7 +1261,7 @@ function start(canvas,simObj,hooksObj){
     if(/swiftshader|software|llvmpipe/i.test(gpu))qualityDropped=true;}catch(e){}
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.24;postOn=true;initPost(960,540);
   renderer.outputColorSpace=THREE.SRGBColorSpace;
-  buildStore();
+  buildStore();buildDebug();
   camera=new THREE.PerspectiveCamera(42,16/9,0.1,220);
   camera.position.set(...PRESETS[0].pos);
   controls=new OrbitControls(camera,canvas);
@@ -1102,7 +1294,7 @@ function start(canvas,simObj,hooksObj){
   for(let i=0;i<initial;i++){
     const d=DEPTS[i%DEPTS.length],s=d.spot();
     const a=spawnAgent('customer',null,0,s.x+(rng()-0.5)*1.2,s.z+(rng()-0.5)*1.2);
-    if(inObstacle(a.x,a.z,0.3)){a.x=15.8+rng()*2;a.z=15;}
+    resolvePolygons(a);
     a.currentDept=d.id;a.state='shop';a.wait=rng()*2.4;}
   sim.entered=initial;sim.agents=agents;
   clock.last=performance.now();clock.startReal=clock.last;clock.frames=0;clock.fpsAt=clock.last;
@@ -1119,7 +1311,7 @@ function start(canvas,simObj,hooksObj){
         scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});}
       clock.frames=0;clock.fpsAt=now;
       const chip=document.getElementById('fpsChip');
-      if(chip)chip.textContent='FPS '+clock.fps+' · 360° az '+Math.round(azimuthDeg())+'° · viol '+violations+' · WASD/QE';}
+      if(chip)chip.textContent='FPS '+clock.fps+' · 360° az '+Math.round(azimuthDeg())+'° · viol '+violations+' · pen '+penetrationEvents+' · overlap '+overlapPairs+' · WASD/QE';}
     // keyboard camera
     const panSpeed=rawDt*0.02,fwd=new THREE.Vector3();
     camera.getWorldDirection(fwd);fwd.y=0;fwd.normalize();
@@ -1181,7 +1373,9 @@ function stop(){
   if(renderer){renderer.dispose();renderer=null;}
   scene=null;agents=[];
 }
-window.FF3D={start,stop,preset,azimuth:azimuthDeg,setAzimuth,resetNorth,presetCount:()=>PRESETS.length,
+window.FF3D={start,stop,preset,
+  fastForward:(seconds)=>{const steps=Math.min(36000,Math.round(seconds*60));
+    for(let i=0;i<steps;i++){sim.t+=1000/60;stepAgents(1/60);}return steps;},azimuth:azimuthDeg,setAzimuth,resetNorth,toggleDebug,debugOn:()=>debugOn,presetCount:()=>PRESETS.length,
   presetName:()=>PRESETS[presetIdx].name,
   toggleLabels:()=>{labelsOn=!labelsOn;return labelsOn;},
   metrics:()=>({fps:clock.fps,agents:agents.length,
@@ -1189,4 +1383,14 @@ window.FF3D={start,stop,preset,azimuth:azimuthDeg,setAzimuth,resetNorth,presetCo
     queue:agents.filter(a=>a.state==='queue').length,
     violations,worstOverlap,azimuth:Math.round(azimuthDeg()),wallOpacity:wallSegments.map(s=>Math.round(s.opacity*100)/100),
     inObstacleNow:agents.filter(a=>inObstacle(a.x,a.z,0.3)).length,
-    post:postOn,calls:renderer?renderer.info.render.calls:0,tris:renderer?renderer.info.render.triangles:0,variants:new Set(agents.map(a=>a.body.variant+'/'+a.body.hgt.toFixed(2))).size})};
+    post:postOn,calls:renderer?renderer.info.render.calls:0,tris:renderer?renderer.info.render.triangles:0,variants:new Set(agents.map(a=>a.body.variant+'/'+a.body.hgt.toFixed(2))).size,
+    penetrationEvents,maxPenDepth:Math.round(maxPenDepth*1000)/1000,overlapPairs,
+    talking:agents.filter(a=>a.state==='talk').length,
+    cashierModes:agents.filter(a=>a.role==='cashier').map(a=>a.mode),
+    econ:sim&&sim.econ?{reputation:Math.round(sim.econ.reputation*100)/100,
+      satisfaction:Math.round(sim.econ.satisfaction*100)/100,
+      abandoned:sim.econ.abandoned,talks:sim.econ.talks,compares:sim.econ.compares,
+      rejects:sim.econ.rejects,substitutions:sim.econ.substitutions,
+      stockouts:sim.econ.stockouts,marginEur:Math.round(sim.econ.marginEur),
+      avgBasket:sim.econ.basketN?Math.round(sim.econ.basketSum/sim.econ.basketN*100)/100:0,
+      decisions:sim.econ.decisions}:null})};

@@ -1,0 +1,284 @@
+/* LÉDA Live Store — intelligence engine core (pure, deterministic, testable).
+ * Spatial collision polygons for every fixture/wall, swept circle collision
+ * with push-out + slide, hard agent-agent separation, customer/staff
+ * parameters, and the causal economy rules (price/promo/queue/stock/staff
+ * all affect each other). Imported by store3d.js, bundled into the IIFE,
+ * and unit/soak-tested directly in node (tests/brain.test.mjs). */
+export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+export const lerp = (a, b, t) => a + (b - a) * t;
+export function mulberry(seed) {
+  let s = seed >>> 0 || 1;
+  return () => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = s; t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------------- collision polygons ----------------
+ * Every shelf/wall/fixture is a spatial polygon (axis-aligned rectangle in
+ * store space, stored as 4 corners so the geometry is a real polygon, not a
+ * point test). Moving assets are circles; they may never cross a boundary. */
+export const TILLS_X = [-15, -10, -5, 0];
+function rect(id, kind, x, z, w, d) {
+  return {
+    id, kind, x, z, w, d,
+    poly: [
+      { x: x - w / 2, z: z - d / 2 }, { x: x + w / 2, z: z - d / 2 },
+      { x: x + w / 2, z: z + d / 2 }, { x: x - w / 2, z: z + d / 2 },
+    ],
+  };
+}
+export const OBSTACLES = [
+  ...[-12, -6, 0, 6].map((x, i) => rect('gondola' + i, 'gondola', x, -3, 2.3, 13)),
+  rect('produce', 'produce', 17.5, 0, 5, 9.5),
+  rect('bakery', 'bakery', 16.5, -12.4, 9.5, 3),
+  rect('fridge-dairy', 'fridge', -14, -14.4, 14.5, 2.2),
+  rect('fridge-meat', 'fridge', 2.5, -14.4, 12.5, 2.2),
+  rect('freezer', 'freezer', -19, 1, 3.2, 9.5),
+  rect('promo', 'promo', 11, 7.2, 3.4, 2.2),
+  ...TILLS_X.map((x, i) => rect('till' + i, 'till', x, 11, 2.7, 3.4)),
+  ...[6, 8.6, 11.2].map((x, i) => rect('selfcheckout' + i, 'till', x, 11.4, 1.5, 1.6)),
+  rect('cart-corral', 'corral', 20.6, 11.5, 3.6, 6.5),
+  rect('backroom-crates', 'crates', -20.5, -13.8, 3.6, 3),
+  rect('bottle-pallet-a', 'pallet', 9.8, -9.8, 1.7, 1.5),
+  rect('bottle-pallet-b', 'pallet', 9.8, -7.6, 1.7, 1.5),
+  rect('bottle-pallet-c', 'pallet', -15.8, 7.8, 1.7, 1.5),
+  rect('flower-stand', 'flowers', 13.4, 13.6, 3.6, 1.1),
+  rect('nonfood-cage', 'cage', 10.6, -1.5, 2.0, 7.7),
+  // walls (store bounds; entrance gap is inside the south wall line, agents
+  // spawn/despawn inside, so the wall polygon is solid for movement)
+  rect('wall-north', 'wall', 0, -16.2, 47.4, 0.8),
+  rect('wall-south', 'wall', 0, 16.2, 47.4, 0.8),
+  rect('wall-west', 'wall', -23.2, 0, 0.8, 33.4),
+  rect('wall-east', 'wall', 23.2, 0, 0.8, 33.4),
+];
+export const STORE_BOUNDS = { x: 22.55, zMin: -15.45, zMax: 15.45 };
+
+/* Signed penetration of a circle into a polygon.
+ * depth > 0 means the circle crosses the boundary (forbidden).
+ * Returns depth + outward normal (direction to push the centre). */
+export function circlePolygon(x, z, r, o) {
+  const cx = clamp(x, o.x - o.w / 2, o.x + o.w / 2);
+  const cz = clamp(z, o.z - o.d / 2, o.z + o.d / 2);
+  const dx = x - cx, dz = z - cz;
+  const d2 = dx * dx + dz * dz;
+  if (d2 > 1e-12) {
+    const d = Math.sqrt(d2);
+    return { depth: r - d, nx: dx / d, nz: dz / d };
+  }
+  // centre inside the polygon: push out through the nearest face
+  const px = o.w / 2 - Math.abs(x - o.x), pz = o.d / 2 - Math.abs(z - o.z);
+  if (px < pz) return { depth: r + px, nx: Math.sign(x - o.x) || 1, nz: 0 };
+  return { depth: r + pz, nx: 0, nz: Math.sign(z - o.z) || 1 };
+}
+export function maxPenetration(x, z, r, obstacles = OBSTACLES) {
+  let m = -Infinity, hit = null;
+  for (const o of obstacles) {
+    const c = circlePolygon(x, z, r, o);
+    if (c.depth > m) { m = c.depth; hit = o; }
+  }
+  return { depth: m, obstacle: hit };
+}
+export const inObstacle = (x, z, pad = 0.3) =>
+  OBSTACLES.some(o => Math.abs(x - o.x) < o.w / 2 + pad && Math.abs(z - o.z) < o.d / 2 + pad);
+
+/* Resolve one agent against every polygon: push-out + slide (kill the
+ * into-wall velocity component). Iterates so corners between two fixtures
+ * settle. Returns the deepest penetration found BEFORE resolving. */
+export function resolvePolygons(a, obstacles = OBSTACLES) {
+  let worst = -Infinity;
+  for (let iter = 0; iter < 4; iter++) {
+    let any = false;
+    for (const o of obstacles) {
+      const c = circlePolygon(a.x, a.z, a.radius, o);
+      if (iter === 0 && c.depth > worst) worst = c.depth;
+      if (c.depth > 0) {
+        any = true;
+        a.x += c.nx * (c.depth + 0.001);
+        a.z += c.nz * (c.depth + 0.001);
+        const vn = a.vx * c.nx + a.vz * c.nz;
+        if (vn < 0) { a.vx -= vn * c.nx; a.vz -= vn * c.nz; }
+      }
+    }
+    a.x = clamp(a.x, -STORE_BOUNDS.x, STORE_BOUNDS.x);
+    a.z = clamp(a.z, STORE_BOUNDS.zMin, STORE_BOUNDS.zMax);
+    if (!any) break;
+  }
+  // trapped between fixture and wall (no circle fits): relocate to the
+  // nearest truly free point — invariant beats continuity
+  if (maxPenetration(a.x, a.z, a.radius, obstacles).depth > 0.001) {
+    let best = null, bestD = Infinity;
+    for (let r = 0.25; r <= 4 && !best; r += 0.25) {
+      for (let k = 0; k < 24; k++) {
+        const ang = k / 24 * Math.PI * 2;
+        const x = clamp(a.x + Math.cos(ang) * r, -STORE_BOUNDS.x, STORE_BOUNDS.x);
+        const z = clamp(a.z + Math.sin(ang) * r, STORE_BOUNDS.zMin, STORE_BOUNDS.zMax);
+        if (maxPenetration(x, z, a.radius, obstacles).depth <= 0) {
+          const d = Math.hypot(x - a.x, z - a.z);
+          if (d < bestD) { bestD = d; best = { x, z }; }
+        }
+      }
+    }
+    if (best) { a.x = best.x; a.z = best.z; }
+  }
+  return worst;
+}
+/* Swept movement: substep so a fast agent (4x speed) can never tunnel
+ * through a shelf. Max 4 cm per substep, resolve after every substep. */
+export function sweptMove(a, dt, obstacles = OBSTACLES) {
+  const dist = Math.hypot(a.vx, a.vz) * dt;
+  const steps = Math.max(1, Math.min(40, Math.ceil(dist / 0.04)));
+  const sdt = dt / steps;
+  let worst = -Infinity;
+  for (let s = 0; s < steps; s++) {
+    a.x += a.vx * sdt; a.z += a.vz * sdt;
+    const w = resolvePolygons(a, obstacles);
+    if (w > worst) worst = w;
+  }
+  return worst;
+}
+/* Hard agent-agent separation: circles may not overlap. Fixed agents
+ * (front of queue, cashier at till) do not move; the other takes the full
+ * push. Alternates with polygon resolution so nobody is pushed into a
+ * shelf. Returns {pairs, maxOverlap} measured AFTER resolving. */
+export function separateAgents(agents, obstacles = OBSTACLES) {
+  for (let iter = 0; iter < 16; iter++) {
+    let moved = false;
+    for (let i = 0; i < agents.length; i++) for (let j = i + 1; j < agents.length; j++) {
+      const a = agents[i], b = agents[j];
+      const minD = a.radius + b.radius;
+      let dx = b.x - a.x, dz = b.z - a.z;
+      let d = Math.hypot(dx, dz);
+      if (d >= minD) continue;
+      if (d < 1e-6) { dx = (i % 2 ? 1 : -1) * 0.01; dz = 0.01; d = Math.hypot(dx, dz); }
+      const overlap = (minD - d) * 1.04 + 0.002, nx = dx / d, nz = dz / d;
+      const aW = a.fixed ? 0 : 1, bW = b.fixed ? 0 : 1, tot = aW + bW;
+      if (!tot) continue;
+      moved = true;
+      a.x -= nx * overlap * (aW / tot); a.z -= nz * overlap * (aW / tot);
+      b.x += nx * overlap * (bW / tot); b.z += nz * overlap * (bW / tot);
+    }
+    for (const a of agents) if (!a.fixed) resolvePolygons(a, obstacles);
+    if (!moved) break;
+  }
+  let pairs = 0, maxOverlap = 0, minDist = Infinity;
+  for (let i = 0; i < agents.length; i++) for (let j = i + 1; j < agents.length; j++) {
+    const a = agents[i], b = agents[j];
+    const d = Math.hypot(b.x - a.x, b.z - a.z);
+    if (d < minDist) minDist = d;
+    const ov = a.radius + b.radius - d;
+    if (ov > 0.005) { pairs++; if (ov > maxOverlap) maxOverlap = ov; }
+  }
+  return { pairs, maxOverlap, minDist };
+}
+
+/* ---------------- people parameters ---------------- */
+export const DEPT_IDS = ['produce', 'bakery', 'dairy', 'meat', 'frozen', 'drinks'];
+export const DEPT_PRICE = { produce: 2.4, bakery: 1.9, dairy: 2.8, meat: 6.5, frozen: 3.6, drinks: 2.2, promo: 4.2 };
+export const DEPT_MARGIN = { produce: 0.32, bakery: 0.38, dairy: 0.26, meat: 0.22, frozen: 0.3, drinks: 0.34, promo: 0.12 };
+export const SUBSTITUTE = { produce: 'frozen', bakery: 'dairy', dairy: 'bakery', meat: 'frozen', frozen: 'produce', drinks: 'dairy', promo: 'drinks' };
+export function customerParams(rng) {
+  const segment = rng() < 0.3 ? 'bargain' : rng() < 0.55 ? 'family' : rng() < 0.8 ? 'regular' : 'premium';
+  const seg = {
+    bargain: { budget: 18, sens: 1.5, promo: 0.85, basket: 5 },
+    family: { budget: 55, sens: 0.9, promo: 0.55, basket: 11 },
+    regular: { budget: 34, sens: 0.7, promo: 0.4, basket: 7 },
+    premium: { budget: 85, sens: 0.35, promo: 0.2, basket: 8 },
+  }[segment];
+  const list = DEPT_IDS.filter(() => rng() < 0.55);
+  if (!list.length) list.push(DEPT_IDS[(rng() * DEPT_IDS.length) | 0]);
+  return {
+    segment,
+    budget: seg.budget * (0.7 + rng() * 0.7),
+    priceSensitivity: seg.sens * (0.75 + rng() * 0.5),
+    promoAffinity: clamp(seg.promo + (rng() - 0.5) * 0.3, 0, 1),
+    patience: 45 + rng() * 150,          // seconds of queue wait tolerated
+    speed: 0.95 + rng() * 0.65,          // m/s
+    basketTarget: Math.max(2, Math.round(seg.basket * (0.55 + rng() * 0.55))),
+    list,
+    social: rng(),                        // talkativeness 0..1
+    loyalty: rng(),
+    impulse: rng(),
+    timePressure: rng(),
+    satisfaction: 0.72 + rng() * 0.2,
+  };
+}
+export function staffParams(rng, role) {
+  return {
+    skill: 0.8 + rng() * 0.55,            // scan / refill speed multiplier
+    fatigue: rng() * 0.15,
+    friendliness: 0.4 + rng() * 0.6,
+    role,
+  };
+}
+
+/* ---------------- causal economy rules ----------------
+ * Everything affects everything:
+ * price -> footfall/basket/conversion; promo -> footfall + dept spike +
+ * cannibalisation; stockout -> substitution/lost/satisfaction; queue wait
+ * -> abandonment -> reputation -> future footfall; staff -> wait/restock
+ * -> availability -> sales. */
+export function footfallTarget(base, pricePct, promo, reputation = 0.75, footfallMul = 1) {
+  const priceFactor = 1 - pricePct * 0.018;
+  const repFactor = 0.72 + reputation * 0.42;         // reputation 0..1
+  return Math.round(clamp(base * priceFactor * (promo ? 1.18 : 1) * repFactor * footfallMul, 4, 34));
+}
+export function deptWeights(params, pricePct, promo, stock) {
+  const w = {};
+  for (const id of DEPT_IDS) {
+    let v = params.list.includes(id) ? 2.6 : 0.55;
+    v *= 1 - pricePct * 0.006 * params.priceSensitivity;
+    if (promo) v *= 0.86;                              // cannibalisation
+    if (stock[id] < 18) v *= 0.45;                     // empty shelf repels
+    w[id] = Math.max(0.02, v);
+  }
+  w.promo = promo ? 0.4 + params.promoAffinity * 3.4 : 0;
+  return w;
+}
+export function pickDept(rng, weights) {
+  let tot = 0; for (const k in weights) tot += weights[k];
+  let r = rng() * tot;
+  for (const k in weights) { r -= weights[k]; if (r <= 0) return k; }
+  return 'produce';
+}
+/* Will this customer buy at the current price? Compare step. */
+export function buyDecision(rng, params, dept, pricePct, promo) {
+  const shelf = DEPT_PRICE[dept] * (1 + pricePct / 100) * (dept === 'promo' && promo ? 0.7 : 1);
+  const willingness = DEPT_PRICE[dept] * (1.25 - params.priceSensitivity * 0.22 + params.loyalty * 0.12);
+  const pBuy = clamp(0.5 + (willingness - shelf) / DEPT_PRICE[dept] * 1.6, 0.04, 0.97);
+  return { buy: rng() < pBuy, shelfPrice: shelf, pBuy };
+}
+/* Queue choice: shortest expected wait, not just shortest line.
+ * waits[i] = expected seconds; returns till index + expected wait. */
+export function chooseQueue(waits, openTills) {
+  let best = 0;
+  for (let t = 1; t < openTills; t++) if (waits[t] < waits[best]) best = t;
+  return { till: best, wait: waits[best] };
+}
+export function abandonChance(waitedSec, patience, satisfaction) {
+  if (waitedSec < patience * 0.55) return 0;
+  return clamp((waitedSec / patience - 0.55) * 0.9 - (satisfaction - 0.6) * 0.25, 0, 0.85);
+}
+export function scanIntervalSec(cashier) {
+  return 0.34 / Math.max(0.45, cashier.skill * (1 - cashier.fatigue * 0.45));
+}
+export function restockPriority(stock, promo) {
+  let best = null, bestScore = -1;
+  for (const k in stock) {
+    if (k === 'promo' && !promo) continue;
+    const score = (100 - stock[k]) * (0.6 + (DEPT_MARGIN[k] || 0.25));
+    if (score > bestScore) { bestScore = score; best = k; }
+  }
+  return best;
+}
+export function marginRate(pricePct, promoShare) {
+  return clamp(0.27 + pricePct * 0.0035 - promoShare * 0.13, 0.05, 0.5);
+}
+export const TALK_LINES = [
+  'Szia! Láttad az akciót?', 'Friss a kenyér ma?', 'Elnézést, hol a tej?',
+  'Jó árak vannak ma!', 'Sok a sor a kasszánál…', 'Ez a sajt nagyon finom!',
+  'Gyönyörű a zöldség!', 'Köszi, szép napot!', 'Megéri az akciós!',
+  'Hosszú a sor, de gyorsan halad.', 'Új a LÉDA? Szép lett!', 'A pékség illata…',
+];

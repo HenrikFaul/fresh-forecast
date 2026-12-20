@@ -5,8 +5,8 @@
   var I = window.FreshForecastIntelligence;
   var app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
-  var ASSET_V = '?v=20261220p';
-  var FF_VERSION = '20261220p';
+  var ASSET_V = '?v=20261220q';
+  var FF_VERSION = '20261220q';
   /* Version check: if server has newer build than this cached app.js,
      reload once (guards against stale Samsung Internet cache). */
   try {
@@ -17,7 +17,7 @@
       }
     }).catch(function () {});
   } catch (e) {}
-  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220p'; }
+  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220q'; }
 
   /* ---------------- helpers ---------------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -468,7 +468,7 @@
         'Every model in this game really runs in your browser.</p>' +
       '</div>' +
       '<div class="hero-art">' +
-        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261220p" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
+        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261220q" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
         '<div class="float-card fc-weather"><small>☀ Budapest now · Open-Meteo live</small><b id="liveWeather">21°C</b> <span class="up" id="liveWeatherSub">seeded · updating live</span></div>' +
         '<div class="float-card fc-stock"><small>▥ Stock availability</small><b id="liveStock">92%</b> <span class="up" id="liveDemand">+18% demand signal</span><div class="mini-bar"><i id="liveStockBar" style="width:92%"></i></div></div>' +
         '<div class="float-card fc-today"><small>🧾 Today\'s sales · live</small><b id="liveSales">€12,480</b> <span class="up">counting…</span></div>' +
@@ -483,7 +483,7 @@
       '<div class="hero-ctas"><button class="btn btn-primary" id="showcaseLive">🏪 Open LÉDA Live Store</button>' +
       '<button class="btn btn-blue" id="showcasePlay">▶ Play Recruiter Mode · 3 min</button>' +
       '<button class="btn btn-ghost" id="showcaseFull">Full pilot · 3 days</button></div></div>' +
-      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220p" alt="Fresh Forecast isometric store game">' +
+      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220q" alt="Fresh Forecast isometric store game">' +
       '<span class="fx-burst b3" aria-hidden="true">AKCIÓ<br>-30%</span><span class="game-play-badge">▶ PLAY</span></button></section>' +
     parksideStripHtml() +
     '<section class="mode-strip">' +
@@ -1153,7 +1153,7 @@
     .concat([0, 1, 2, 3].map(function (i) { return [5.95 + i, 5.6, 0.85, 0.9]; })); // tills
 
   /* ---- Live Store sandbox: real parameters driving the same engine ---- */
-  var LS = { sandbox: false, price: 0, promo: true, cashiers: 2, restockers: 2 };
+  var LS = { sandbox: false, price: 0, promo: true, cashiers: 2, restockers: 2, patience: 1, footfall: 1 };
   function lsTargetCustomers() {
     var base = (typeof window !== 'undefined' && window.innerWidth < 640) ? 13 : 17;
     var priceFactor = 1 - LS.price * 0.018; // -20% -> +36% footfall, +20% -> -36%
@@ -1185,6 +1185,12 @@
       '<label class="ls-ctl"><span>Restockers <b id="lsRestVal">' + LS.restockers + '</b></span>' +
         '<input type="range" id="lsRestockers" min="0" max="3" step="1" value="' + LS.restockers + '">' +
         '<small>0 = shelves empty and sales are lost</small></label>' +
+      '<label class="ls-ctl"><span>Customer patience <b id="lsPatienceVal">1.0×</b></span>' +
+        '<input type="range" id="lsPatience" min="0.3" max="2" step="0.1" value="' + LS.patience + '">' +
+        '<small>Low patience → queue abandonment, reputation falls</small></label>' +
+      '<label class="ls-ctl"><span>Footfall <b id="lsFootVal">1.0×</b></span>' +
+        '<input type="range" id="lsFootfall" min="0.5" max="1.8" step="0.1" value="' + LS.footfall + '">' +
+        '<small>Demand multiplier — queues, stock and staff react</small></label>' +
       '<div class="ls-ctl"><span>Speed</span><div class="seg" role="group" aria-label="Simulation speed">' +
         '<button data-lsspeed="0">⏸</button><button data-lsspeed="1" class="on">1×</button>' +
         '<button data-lsspeed="2">2×</button><button data-lsspeed="4">4×</button></div>' +
@@ -1206,6 +1212,7 @@
         '<button id="lsCamName" type="button" aria-label="Camera angle">📷 Overview</button>' +
         '<button id="lsCamNext" type="button" aria-label="Rotate camera right">▶</button>' +
         '<button id="lsLabels" type="button">🏷 Labels</button>' +
+        '<button id="lsDebug" type="button" title="Collision polygons">🧠 Polygons</button>' +
         '<button id="lsZoom" type="button">🔍 Zoom</button></div></div>' +
       '<aside class="card events-panel"><h3>Live metrics <span class="live-dot">● LIVE</span></h3>' +
         '<div class="ls-metrics" id="lsMetrics"></div>' +
@@ -1216,7 +1223,7 @@
     '</div>' +
     '<section class="card panel" style="margin-top:14px"><h3>What you are watching</h3>' +
       '<p>True real-time 3D store (Three.js, Diablo-style architecture): FULL 360° orbit camera like Google Earth with mouse/touch/keyboard (drag rotate any direction, WASD pan, Q/E rotate, R/F zoom, compass resets north, walls fade Diablo-style), ' +
-      'grid navmesh with A* routing so nobody walks through furniture, varied articulated people with stride-locked walk cycles, ' +
+      'collision polygons on every shelf/wall with swept movement and hard agent separation, a decision brain per person (budget, price sensitivity, patience, shopping list, talking, queue abandonment), cashiers who restock when tills are empty and return when queues form, and causal economy feedback (price/promo/stock/queue/reputation all affect each other), ' +
       'price-elastic footfall, promo-driven stock depletion, Erlang-style queueing at 1–4 tills, item-by-item ' +
       'scanning with bag packing, and restockers who fetch the emptiest department first. ' +
       'Honest label: procedural low-poly 3D, not photorealism — but every movement, queue and shelf number is really simulated.</p></section>',
@@ -1231,6 +1238,18 @@
       this.classList.toggle('off', !on);
     };
     document.getElementById('lsZoom').onclick = function () { cyclePreset(1); };
+    document.getElementById('lsDebug').onclick = function () {
+      var on = window.FF3D && window.FF3D.toggleDebug ? window.FF3D.toggleDebug() : false;
+      this.classList.toggle('off', !on);
+      lsEvent(on ? 'Collision polygons ON' : 'Collision polygons OFF',
+        on ? 'Red polygons = shelf/wall boundaries no agent may cross.' : 'Debug overlay hidden.', '#b4232a', '🧠');
+    };
+    var pat = document.getElementById('lsPatience');
+    pat.oninput = function () { LS.patience = Number(pat.value);
+      document.getElementById('lsPatienceVal').textContent = LS.patience.toFixed(1) + '×'; };
+    var foot = document.getElementById('lsFootfall');
+    foot.oninput = function () { LS.footfall = Number(foot.value);
+      document.getElementById('lsFootVal').textContent = LS.footfall.toFixed(1) + '×'; };
     (function () {
       var st = document.getElementById('stage'), cv = document.getElementById('storeCanvas');
       var drag = null;
@@ -1347,7 +1366,7 @@
       hudCard('#d97706', '≡', 'Queue', 'hudQueue', '0', 'at ' + G.checkouts + ' checkouts') +
       hudCard('#b4232a', '!', 'Waste risk', 'hudWaste', 'Low', 'near-expiry lines') +
     '</div>' +
-    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220p" alt="LÉDA store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>LÉDA Budapest pilot store — visualization</figcaption></figure>' +
+    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220q" alt="LÉDA store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>LÉDA Budapest pilot store — visualization</figcaption></figure>' +
     '<div class="store-layout">' +
       '<div class="store-stage" id="stage"><canvas id="storeCanvas" aria-label="Isometric live store simulation"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">Day ' + (G.dayIndex + 1) + ' · 08:00</span>' +
@@ -1485,7 +1504,7 @@
        older Samsung Internet lacks importmap and silently fell back). */
     (window.FF3D ? Promise.resolve() : new Promise(function (resolve, reject) {
       var sc = document.createElement('script');
-      sc.src = 'store3d.bundle.js?v=20261220p';
+      sc.src = 'store3d.bundle.js?v=20261220q';
       sc.onload = resolve;
       sc.onerror = function () { reject(new Error('store3d.bundle.js failed to load')); };
       document.head.appendChild(sc);
@@ -1923,7 +1942,16 @@
           '<div><span>Items picked</span><b>' + sim.picked + '</b></div>' +
           '<div><span>Cashier utilisation</span><b>' + util.toFixed(0) + '%</b></div>' +
           '<div><span>Restockers active</span><b>' + LS.restockers + ' / 3</b></div>' +
-          '<div><span>Physics overlaps</span><b>' + sim.worstOverlaps + '</b></div>';
+          '<div><span>Physics overlaps</span><b>' + (sim.overlapPairs || 0) + '</b></div>' +
+          (sim.econ ?
+          '<div><span>Reputation</span><b>' + Math.round(sim.econ.reputation * 100) + '%</b></div>' +
+          '<div><span>Satisfaction</span><b>' + Math.round(sim.econ.satisfaction * 100) + '%</b></div>' +
+          '<div><span>Avg basket</span><b>€' + (sim.econ.basketN ? (sim.econ.basketSum / sim.econ.basketN).toFixed(2) : '0') + '</b></div>' +
+          '<div><span>Margin</span><b>€' + Math.round(sim.econ.marginEur) + '</b></div>' +
+          '<div><span>Abandoned queues</span><b>' + sim.econ.abandoned + '</b></div>' +
+          '<div><span>Substitutions</span><b>' + sim.econ.substitutions + '</b></div>' +
+          '<div><span>Price rejects</span><b>' + sim.econ.rejects + ' / ' + sim.econ.compares + '</b></div>' +
+          '<div><span>Conversations</span><b>' + sim.econ.talks + '</b></div>' : '');
         var spark = document.getElementById('lsSpark');
         if (spark && sim.history.length > 1) {
           var c = spark.getContext('2d'), W = spark.width, H = spark.height;
@@ -3800,7 +3828,7 @@
         '<button class="btn btn-primary" id="boardNext" disabled>' +
         (G.dayIndex < 2 ? 'Start Day ' + (G.dayIndex + 2) + ' →' : 'See final evaluation →') + '</button></div>' +
       '</section>' +
-      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220p" alt="Leadership review meeting with an analyst presenting results"></div>' +
+      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220q" alt="Leadership review meeting with an analyst presenting results"></div>' +
         '<div class="card panel" style="margin-top:14px"><h3>What leadership is testing</h3>' +
         '<p>Can you translate MAPE, PSI and p-values into decisions about money, availability and waste — ' +
         'without hiding uncertainty? That translation is the Data &amp; AI Specialist job.</p></div></div>' +
