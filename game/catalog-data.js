@@ -105,7 +105,7 @@
     "shelfLifeDays": 5,
     "hero": true,
     "parkside": false,
-    "image": "assets/sprites/v14/products/banana.png"
+    "image": "assets/sprites/v14/products/banana.webp"
   },
   {
     "id": "tomato",
@@ -122,7 +122,7 @@
     "shelfLifeDays": 5,
     "hero": true,
     "parkside": false,
-    "image": "assets/sprites/v14/products/tomato.png"
+    "image": "assets/sprites/v14/products/tomato.webp"
   },
   {
     "id": "apple",
@@ -139,7 +139,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/apple.png"
+    "image": "assets/sprites/v14/catalog/apple.webp"
   },
   {
     "id": "pear",
@@ -156,7 +156,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/pear.png"
+    "image": "assets/sprites/v14/catalog/pear.webp"
   },
   {
     "id": "orange",
@@ -173,7 +173,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/orange.png"
+    "image": "assets/sprites/v14/catalog/orange.webp"
   },
   {
     "id": "lemon",
@@ -190,7 +190,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/lemon.png"
+    "image": "assets/sprites/v14/catalog/lemon.webp"
   },
   {
     "id": "grape",
@@ -207,7 +207,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/grape.png"
+    "image": "assets/sprites/v14/catalog/grape.webp"
   },
   {
     "id": "strawberry",
@@ -224,7 +224,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/strawberry.png"
+    "image": "assets/sprites/v14/catalog/strawberry.webp"
   },
   {
     "id": "blueberry",
@@ -241,7 +241,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/blueberry.png"
+    "image": "assets/sprites/v14/catalog/blueberry.webp"
   },
   {
     "id": "peach",
@@ -258,7 +258,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/peach.png"
+    "image": "assets/sprites/v14/catalog/peach.webp"
   },
   {
     "id": "plum",
@@ -275,7 +275,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/plum.png"
+    "image": "assets/sprites/v14/catalog/plum.webp"
   },
   {
     "id": "melon",
@@ -292,7 +292,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/melon.png"
+    "image": "assets/sprites/v14/catalog/melon.webp"
   },
   {
     "id": "cucumber",
@@ -309,7 +309,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/cucumber.png"
+    "image": "assets/sprites/v14/catalog/cucumber.webp"
   },
   {
     "id": "pepper",
@@ -326,7 +326,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/pepper.png"
+    "image": "assets/sprites/v14/catalog/pepper.webp"
   },
   {
     "id": "carrot",
@@ -343,7 +343,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/carrot.png"
+    "image": "assets/sprites/v14/catalog/carrot.webp"
   },
   {
     "id": "potato",
@@ -360,7 +360,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/potato.png"
+    "image": "assets/sprites/v14/catalog/potato.webp"
   },
   {
     "id": "onion",
@@ -377,7 +377,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/onion.png"
+    "image": "assets/sprites/v14/catalog/onion.webp"
   },
   {
     "id": "garlic",
@@ -394,7 +394,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/garlic.png"
+    "image": "assets/sprites/v14/catalog/garlic.webp"
   },
   {
     "id": "lettuce",
@@ -411,7 +411,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/lettuce.png"
+    "image": "assets/sprites/v14/catalog/lettuce.webp"
   },
   {
     "id": "cabbage",
@@ -428,7 +428,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/cabbage.png"
+    "image": "assets/sprites/v14/catalog/cabbage.webp"
   },
   {
     "id": "zucchini",
@@ -445,7 +445,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/zucchini.png"
+    "image": "assets/sprites/v14/catalog/zucchini.webp"
   },
   {
     "id": "eggplant",
@@ -462,7 +462,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/eggplant.png"
+    "image": "assets/sprites/v14/catalog/eggplant.webp"
   },
   {
     "id": "mushroom",
@@ -479,7 +479,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/mushroom.png"
+    "image": "assets/sprites/v14/catalog/mushroom.webp"
   },
   {
     "id": "broccoli",
@@ -496,7 +496,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/broccoli.png"
+    "image": "assets/sprites/v14/catalog/broccoli.webp"
   },
   {
     "id": "cauliflower",
@@ -513,7 +513,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/cauliflower.png"
+    "image": "assets/sprites/v14/catalog/cauliflower.webp"
   },
   {
     "id": "avocado",
@@ -530,7 +530,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/avocado.png"
+    "image": "assets/sprites/v14/catalog/avocado.webp"
   },
   {
     "id": "croissant",
@@ -547,7 +547,7 @@
     "shelfLifeDays": 2,
     "hero": true,
     "parkside": false,
-    "image": "assets/sprites/v14/products/croissant.png"
+    "image": "assets/sprites/v14/products/croissant.webp"
   },
   {
     "id": "bread",
@@ -564,7 +564,7 @@
     "shelfLifeDays": 2,
     "hero": true,
     "parkside": false,
-    "image": "assets/sprites/v14/products/bread.png"
+    "image": "assets/sprites/v14/products/bread.webp"
   },
   {
     "id": "baguette",
@@ -581,7 +581,7 @@
     "shelfLifeDays": 2,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/baguette.png"
+    "image": "assets/sprites/v14/catalog/baguette.webp"
   },
   {
     "id": "roll",
@@ -598,7 +598,7 @@
     "shelfLifeDays": 2,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/roll.png"
+    "image": "assets/sprites/v14/catalog/roll.webp"
   },
   {
     "id": "kifli",
@@ -615,7 +615,7 @@
     "shelfLifeDays": 2,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/kifli.png"
+    "image": "assets/sprites/v14/catalog/kifli.webp"
   },
   {
     "id": "pretzel",
@@ -632,7 +632,7 @@
     "shelfLifeDays": 2,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/pretzel.png"
+    "image": "assets/sprites/v14/catalog/pretzel.webp"
   },
   {
     "id": "donut",
@@ -649,7 +649,7 @@
     "shelfLifeDays": 2,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/donut.png"
+    "image": "assets/sprites/v14/catalog/donut.webp"
   },
   {
     "id": "muffin",
@@ -666,7 +666,7 @@
     "shelfLifeDays": 2,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/muffin.png"
+    "image": "assets/sprites/v14/catalog/muffin.webp"
   },
   {
     "id": "cinnamon-roll",
@@ -683,7 +683,7 @@
     "shelfLifeDays": 2,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/cinnamon-roll.png"
+    "image": "assets/sprites/v14/catalog/cinnamon-roll.webp"
   },
   {
     "id": "turo-batyu",
@@ -700,7 +700,7 @@
     "shelfLifeDays": 2,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/turo-batyu.png"
+    "image": "assets/sprites/v14/catalog/turo-batyu.webp"
   },
   {
     "id": "pogacsa",
@@ -717,7 +717,7 @@
     "shelfLifeDays": 2,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/pogacsa.png"
+    "image": "assets/sprites/v14/catalog/pogacsa.webp"
   },
   {
     "id": "wholemeal-bread",
@@ -734,7 +734,7 @@
     "shelfLifeDays": 2,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/wholemeal-bread.png"
+    "image": "assets/sprites/v14/catalog/wholemeal-bread.webp"
   },
   {
     "id": "rye-bread",
@@ -751,7 +751,7 @@
     "shelfLifeDays": 2,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/rye-bread.png"
+    "image": "assets/sprites/v14/catalog/rye-bread.webp"
   },
   {
     "id": "toast-bread",
@@ -768,7 +768,7 @@
     "shelfLifeDays": 2,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/toast-bread.png"
+    "image": "assets/sprites/v14/catalog/toast-bread.webp"
   },
   {
     "id": "brioche",
@@ -785,7 +785,7 @@
     "shelfLifeDays": 2,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/brioche.png"
+    "image": "assets/sprites/v14/catalog/brioche.webp"
   },
   {
     "id": "apple-pie",
@@ -802,7 +802,7 @@
     "shelfLifeDays": 2,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/apple-pie.png"
+    "image": "assets/sprites/v14/catalog/apple-pie.webp"
   },
   {
     "id": "retes",
@@ -819,7 +819,7 @@
     "shelfLifeDays": 2,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/retes.png"
+    "image": "assets/sprites/v14/catalog/retes.webp"
   },
   {
     "id": "hamburger-bun",
@@ -836,7 +836,7 @@
     "shelfLifeDays": 2,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/hamburger-bun.png"
+    "image": "assets/sprites/v14/catalog/hamburger-bun.webp"
   },
   {
     "id": "tortilla",
@@ -853,7 +853,7 @@
     "shelfLifeDays": 2,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/tortilla.png"
+    "image": "assets/sprites/v14/catalog/tortilla.webp"
   },
   {
     "id": "kakaos-csiga",
@@ -870,7 +870,7 @@
     "shelfLifeDays": 2,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/kakaos-csiga.png"
+    "image": "assets/sprites/v14/catalog/kakaos-csiga.webp"
   },
   {
     "id": "milk",
@@ -887,7 +887,7 @@
     "shelfLifeDays": 9,
     "hero": true,
     "parkside": false,
-    "image": "assets/sprites/v14/products/milk.png"
+    "image": "assets/sprites/v14/products/milk.webp"
   },
   {
     "id": "yogurt",
@@ -904,7 +904,7 @@
     "shelfLifeDays": 9,
     "hero": true,
     "parkside": false,
-    "image": "assets/sprites/v14/products/yogurt.png"
+    "image": "assets/sprites/v14/products/yogurt.webp"
   },
   {
     "id": "kefir",
@@ -921,7 +921,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/kefir.png"
+    "image": "assets/sprites/v14/catalog/kefir.webp"
   },
   {
     "id": "tejfol",
@@ -938,7 +938,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/tejfol.png"
+    "image": "assets/sprites/v14/catalog/tejfol.webp"
   },
   {
     "id": "turo",
@@ -955,7 +955,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/turo.png"
+    "image": "assets/sprites/v14/catalog/turo.webp"
   },
   {
     "id": "butter",
@@ -972,7 +972,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/butter.png"
+    "image": "assets/sprites/v14/catalog/butter.webp"
   },
   {
     "id": "margarine",
@@ -989,7 +989,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/margarine.png"
+    "image": "assets/sprites/v14/catalog/margarine.webp"
   },
   {
     "id": "gouda",
@@ -1006,7 +1006,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/gouda.png"
+    "image": "assets/sprites/v14/catalog/gouda.webp"
   },
   {
     "id": "edam",
@@ -1023,7 +1023,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/edam.png"
+    "image": "assets/sprites/v14/catalog/edam.webp"
   },
   {
     "id": "mozzarella",
@@ -1040,7 +1040,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/mozzarella.png"
+    "image": "assets/sprites/v14/catalog/mozzarella.webp"
   },
   {
     "id": "feta",
@@ -1057,7 +1057,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/feta.png"
+    "image": "assets/sprites/v14/catalog/feta.webp"
   },
   {
     "id": "parmesan",
@@ -1074,7 +1074,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/parmesan.png"
+    "image": "assets/sprites/v14/catalog/parmesan.webp"
   },
   {
     "id": "cream-cheese",
@@ -1091,7 +1091,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/cream-cheese.png"
+    "image": "assets/sprites/v14/catalog/cream-cheese.webp"
   },
   {
     "id": "whipped-cream",
@@ -1108,7 +1108,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/whipped-cream.png"
+    "image": "assets/sprites/v14/catalog/whipped-cream.webp"
   },
   {
     "id": "chocolate-milk",
@@ -1125,7 +1125,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chocolate-milk.png"
+    "image": "assets/sprites/v14/catalog/chocolate-milk.webp"
   },
   {
     "id": "oat-drink",
@@ -1142,7 +1142,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/oat-drink.png"
+    "image": "assets/sprites/v14/catalog/oat-drink.webp"
   },
   {
     "id": "eggs",
@@ -1159,7 +1159,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/eggs.png"
+    "image": "assets/sprites/v14/catalog/eggs.webp"
   },
   {
     "id": "skyr",
@@ -1176,7 +1176,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/skyr.png"
+    "image": "assets/sprites/v14/catalog/skyr.webp"
   },
   {
     "id": "pudding",
@@ -1193,7 +1193,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/pudding.png"
+    "image": "assets/sprites/v14/catalog/pudding.webp"
   },
   {
     "id": "cheese-slices",
@@ -1210,7 +1210,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/cheese-slices.png"
+    "image": "assets/sprites/v14/catalog/cheese-slices.webp"
   },
   {
     "id": "brie",
@@ -1227,7 +1227,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/brie.png"
+    "image": "assets/sprites/v14/catalog/brie.webp"
   },
   {
     "id": "fruit-yogurt",
@@ -1244,7 +1244,7 @@
     "shelfLifeDays": 9,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/fruit-yogurt.png"
+    "image": "assets/sprites/v14/catalog/fruit-yogurt.webp"
   },
   {
     "id": "chicken",
@@ -1261,7 +1261,7 @@
     "shelfLifeDays": 4,
     "hero": true,
     "parkside": false,
-    "image": "assets/sprites/v14/products/chicken.png"
+    "image": "assets/sprites/v14/products/chicken.webp"
   },
   {
     "id": "ham",
@@ -1278,7 +1278,7 @@
     "shelfLifeDays": 4,
     "hero": true,
     "parkside": false,
-    "image": "assets/sprites/v14/products/ham.png"
+    "image": "assets/sprites/v14/products/ham.webp"
   },
   {
     "id": "pork-chop",
@@ -1295,7 +1295,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/pork-chop.png"
+    "image": "assets/sprites/v14/catalog/pork-chop.webp"
   },
   {
     "id": "minced-pork",
@@ -1312,7 +1312,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/minced-pork.png"
+    "image": "assets/sprites/v14/catalog/minced-pork.webp"
   },
   {
     "id": "minced-beef",
@@ -1329,7 +1329,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/minced-beef.png"
+    "image": "assets/sprites/v14/catalog/minced-beef.webp"
   },
   {
     "id": "beef-steak",
@@ -1346,7 +1346,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/beef-steak.png"
+    "image": "assets/sprites/v14/catalog/beef-steak.webp"
   },
   {
     "id": "turkey-breast",
@@ -1363,7 +1363,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/turkey-breast.png"
+    "image": "assets/sprites/v14/catalog/turkey-breast.webp"
   },
   {
     "id": "duck-leg",
@@ -1380,7 +1380,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/duck-leg.png"
+    "image": "assets/sprites/v14/catalog/duck-leg.webp"
   },
   {
     "id": "kolbasz",
@@ -1397,7 +1397,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/kolbasz.png"
+    "image": "assets/sprites/v14/catalog/kolbasz.webp"
   },
   {
     "id": "salami",
@@ -1414,7 +1414,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/salami.png"
+    "image": "assets/sprites/v14/catalog/salami.webp"
   },
   {
     "id": "bacon",
@@ -1431,7 +1431,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/bacon.png"
+    "image": "assets/sprites/v14/catalog/bacon.webp"
   },
   {
     "id": "virsli",
@@ -1448,7 +1448,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/virsli.png"
+    "image": "assets/sprites/v14/catalog/virsli.webp"
   },
   {
     "id": "majkrem",
@@ -1465,7 +1465,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/majkrem.png"
+    "image": "assets/sprites/v14/catalog/majkrem.webp"
   },
   {
     "id": "smoked-ribs",
@@ -1482,7 +1482,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/smoked-ribs.png"
+    "image": "assets/sprites/v14/catalog/smoked-ribs.webp"
   },
   {
     "id": "chicken-wings",
@@ -1499,7 +1499,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chicken-wings.png"
+    "image": "assets/sprites/v14/catalog/chicken-wings.webp"
   },
   {
     "id": "whole-chicken",
@@ -1516,7 +1516,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/whole-chicken.png"
+    "image": "assets/sprites/v14/catalog/whole-chicken.webp"
   },
   {
     "id": "fasirt",
@@ -1533,7 +1533,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/fasirt.png"
+    "image": "assets/sprites/v14/catalog/fasirt.webp"
   },
   {
     "id": "prosciutto",
@@ -1550,7 +1550,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/prosciutto.png"
+    "image": "assets/sprites/v14/catalog/prosciutto.webp"
   },
   {
     "id": "hurka",
@@ -1567,7 +1567,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/hurka.png"
+    "image": "assets/sprites/v14/catalog/hurka.webp"
   },
   {
     "id": "salmon",
@@ -1584,7 +1584,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/salmon.png"
+    "image": "assets/sprites/v14/catalog/salmon.webp"
   },
   {
     "id": "pork-loin",
@@ -1601,7 +1601,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/pork-loin.png"
+    "image": "assets/sprites/v14/catalog/pork-loin.webp"
   },
   {
     "id": "cheese-sausage",
@@ -1618,7 +1618,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/cheese-sausage.png"
+    "image": "assets/sprites/v14/catalog/cheese-sausage.webp"
   },
   {
     "id": "icecream",
@@ -1635,7 +1635,7 @@
     "shelfLifeDays": 60,
     "hero": true,
     "parkside": false,
-    "image": "assets/sprites/v14/products/icecream.png"
+    "image": "assets/sprites/v14/products/icecream.webp"
   },
   {
     "id": "pizza",
@@ -1652,7 +1652,7 @@
     "shelfLifeDays": 60,
     "hero": true,
     "parkside": false,
-    "image": "assets/sprites/v14/products/pizza.png"
+    "image": "assets/sprites/v14/products/pizza.webp"
   },
   {
     "id": "fries",
@@ -1669,7 +1669,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/fries.png"
+    "image": "assets/sprites/v14/catalog/fries.webp"
   },
   {
     "id": "frozen-peas",
@@ -1686,7 +1686,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-peas.png"
+    "image": "assets/sprites/v14/catalog/frozen-peas.webp"
   },
   {
     "id": "mixed-veg",
@@ -1703,7 +1703,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/mixed-veg.png"
+    "image": "assets/sprites/v14/catalog/mixed-veg.webp"
   },
   {
     "id": "spinach",
@@ -1720,7 +1720,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/spinach.png"
+    "image": "assets/sprites/v14/catalog/spinach.webp"
   },
   {
     "id": "sweetcorn",
@@ -1737,7 +1737,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/sweetcorn.png"
+    "image": "assets/sprites/v14/catalog/sweetcorn.webp"
   },
   {
     "id": "berry-mix",
@@ -1754,7 +1754,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/berry-mix.png"
+    "image": "assets/sprites/v14/catalog/berry-mix.webp"
   },
   {
     "id": "fish-fingers",
@@ -1771,7 +1771,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/fish-fingers.png"
+    "image": "assets/sprites/v14/catalog/fish-fingers.webp"
   },
   {
     "id": "breaded-cheese",
@@ -1788,7 +1788,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/breaded-cheese.png"
+    "image": "assets/sprites/v14/catalog/breaded-cheese.webp"
   },
   {
     "id": "derelye",
@@ -1805,7 +1805,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/derelye.png"
+    "image": "assets/sprites/v14/catalog/derelye.webp"
   },
   {
     "id": "ice-lolly",
@@ -1822,7 +1822,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/ice-lolly.png"
+    "image": "assets/sprites/v14/catalog/ice-lolly.webp"
   },
   {
     "id": "sorbet",
@@ -1839,7 +1839,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/sorbet.png"
+    "image": "assets/sprites/v14/catalog/sorbet.webp"
   },
   {
     "id": "chicken-nuggets",
@@ -1856,7 +1856,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chicken-nuggets.png"
+    "image": "assets/sprites/v14/catalog/chicken-nuggets.webp"
   },
   {
     "id": "lasagne",
@@ -1873,7 +1873,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/lasagne.png"
+    "image": "assets/sprites/v14/catalog/lasagne.webp"
   },
   {
     "id": "spring-rolls",
@@ -1890,7 +1890,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/spring-rolls.png"
+    "image": "assets/sprites/v14/catalog/spring-rolls.webp"
   },
   {
     "id": "shrimp",
@@ -1907,7 +1907,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/shrimp.png"
+    "image": "assets/sprites/v14/catalog/shrimp.webp"
   },
   {
     "id": "frozen-broccoli",
@@ -1924,7 +1924,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-broccoli.png"
+    "image": "assets/sprites/v14/catalog/frozen-broccoli.webp"
   },
   {
     "id": "puff-pastry",
@@ -1941,7 +1941,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/puff-pastry.png"
+    "image": "assets/sprites/v14/catalog/puff-pastry.webp"
   },
   {
     "id": "frozen-strudel",
@@ -1958,7 +1958,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-strudel.png"
+    "image": "assets/sprites/v14/catalog/frozen-strudel.webp"
   },
   {
     "id": "water",
@@ -1975,7 +1975,7 @@
     "shelfLifeDays": 120,
     "hero": true,
     "parkside": false,
-    "image": "assets/sprites/v14/products/water.png"
+    "image": "assets/sprites/v14/products/water.webp"
   },
   {
     "id": "cola",
@@ -1992,7 +1992,7 @@
     "shelfLifeDays": 120,
     "hero": true,
     "parkside": false,
-    "image": "assets/sprites/v14/products/cola.png"
+    "image": "assets/sprites/v14/products/cola.webp"
   },
   {
     "id": "orange-juice",
@@ -2009,7 +2009,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/orange-juice.png"
+    "image": "assets/sprites/v14/catalog/orange-juice.webp"
   },
   {
     "id": "apple-juice",
@@ -2026,7 +2026,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/apple-juice.png"
+    "image": "assets/sprites/v14/catalog/apple-juice.webp"
   },
   {
     "id": "lemonade",
@@ -2043,7 +2043,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/lemonade.png"
+    "image": "assets/sprites/v14/catalog/lemonade.webp"
   },
   {
     "id": "iced-tea",
@@ -2060,7 +2060,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/iced-tea.png"
+    "image": "assets/sprites/v14/catalog/iced-tea.webp"
   },
   {
     "id": "energy-drink",
@@ -2077,7 +2077,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/energy-drink.png"
+    "image": "assets/sprites/v14/catalog/energy-drink.webp"
   },
   {
     "id": "beer",
@@ -2094,7 +2094,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/beer.png"
+    "image": "assets/sprites/v14/catalog/beer.webp"
   },
   {
     "id": "beer-zero",
@@ -2111,7 +2111,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/beer-zero.png"
+    "image": "assets/sprites/v14/catalog/beer-zero.webp"
   },
   {
     "id": "white-wine",
@@ -2128,7 +2128,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/white-wine.png"
+    "image": "assets/sprites/v14/catalog/white-wine.webp"
   },
   {
     "id": "red-wine",
@@ -2145,7 +2145,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/red-wine.png"
+    "image": "assets/sprites/v14/catalog/red-wine.webp"
   },
   {
     "id": "sparkling-wine",
@@ -2162,7 +2162,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/sparkling-wine.png"
+    "image": "assets/sprites/v14/catalog/sparkling-wine.webp"
   },
   {
     "id": "coffee-beans",
@@ -2179,7 +2179,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/coffee-beans.png"
+    "image": "assets/sprites/v14/catalog/coffee-beans.webp"
   },
   {
     "id": "ground-coffee",
@@ -2196,7 +2196,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/ground-coffee.png"
+    "image": "assets/sprites/v14/catalog/ground-coffee.webp"
   },
   {
     "id": "tea-bags",
@@ -2213,7 +2213,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/tea-bags.png"
+    "image": "assets/sprites/v14/catalog/tea-bags.webp"
   },
   {
     "id": "cocoa",
@@ -2230,7 +2230,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/cocoa.png"
+    "image": "assets/sprites/v14/catalog/cocoa.webp"
   },
   {
     "id": "szorp",
@@ -2247,7 +2247,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/szorp.png"
+    "image": "assets/sprites/v14/catalog/szorp.webp"
   },
   {
     "id": "tonic",
@@ -2264,7 +2264,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/tonic.png"
+    "image": "assets/sprites/v14/catalog/tonic.webp"
   },
   {
     "id": "soda",
@@ -2281,7 +2281,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/soda.png"
+    "image": "assets/sprites/v14/catalog/soda.webp"
   },
   {
     "id": "smoothie",
@@ -2298,7 +2298,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/smoothie.png"
+    "image": "assets/sprites/v14/catalog/smoothie.webp"
   },
   {
     "id": "spaghetti",
@@ -2315,7 +2315,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/spaghetti.png"
+    "image": "assets/sprites/v14/catalog/spaghetti.webp"
   },
   {
     "id": "penne",
@@ -2332,7 +2332,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/penne.png"
+    "image": "assets/sprites/v14/catalog/penne.webp"
   },
   {
     "id": "rice",
@@ -2349,7 +2349,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/rice.png"
+    "image": "assets/sprites/v14/catalog/rice.webp"
   },
   {
     "id": "flour",
@@ -2366,7 +2366,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/flour.png"
+    "image": "assets/sprites/v14/catalog/flour.webp"
   },
   {
     "id": "sugar",
@@ -2383,7 +2383,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/sugar.png"
+    "image": "assets/sprites/v14/catalog/sugar.webp"
   },
   {
     "id": "salt",
@@ -2400,7 +2400,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/salt.png"
+    "image": "assets/sprites/v14/catalog/salt.webp"
   },
   {
     "id": "sunflower-oil",
@@ -2417,7 +2417,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/sunflower-oil.png"
+    "image": "assets/sprites/v14/catalog/sunflower-oil.webp"
   },
   {
     "id": "olive-oil",
@@ -2434,7 +2434,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/olive-oil.png"
+    "image": "assets/sprites/v14/catalog/olive-oil.webp"
   },
   {
     "id": "vinegar",
@@ -2451,7 +2451,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/vinegar.png"
+    "image": "assets/sprites/v14/catalog/vinegar.webp"
   },
   {
     "id": "passata",
@@ -2468,7 +2468,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/passata.png"
+    "image": "assets/sprites/v14/catalog/passata.webp"
   },
   {
     "id": "canned-tomatoes",
@@ -2485,7 +2485,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/canned-tomatoes.png"
+    "image": "assets/sprites/v14/catalog/canned-tomatoes.webp"
   },
   {
     "id": "canned-beans",
@@ -2502,7 +2502,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/canned-beans.png"
+    "image": "assets/sprites/v14/catalog/canned-beans.webp"
   },
   {
     "id": "canned-corn",
@@ -2519,7 +2519,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/canned-corn.png"
+    "image": "assets/sprites/v14/catalog/canned-corn.webp"
   },
   {
     "id": "tuna",
@@ -2536,7 +2536,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/tuna.png"
+    "image": "assets/sprites/v14/catalog/tuna.webp"
   },
   {
     "id": "oats",
@@ -2553,7 +2553,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/oats.png"
+    "image": "assets/sprites/v14/catalog/oats.webp"
   },
   {
     "id": "muesli",
@@ -2570,7 +2570,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/muesli.png"
+    "image": "assets/sprites/v14/catalog/muesli.webp"
   },
   {
     "id": "cornflakes",
@@ -2587,7 +2587,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/cornflakes.png"
+    "image": "assets/sprites/v14/catalog/cornflakes.webp"
   },
   {
     "id": "honey",
@@ -2604,7 +2604,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/honey.png"
+    "image": "assets/sprites/v14/catalog/honey.webp"
   },
   {
     "id": "jam",
@@ -2621,7 +2621,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/jam.png"
+    "image": "assets/sprites/v14/catalog/jam.webp"
   },
   {
     "id": "peanut-butter",
@@ -2638,7 +2638,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/peanut-butter.png"
+    "image": "assets/sprites/v14/catalog/peanut-butter.webp"
   },
   {
     "id": "ketchup",
@@ -2655,7 +2655,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/ketchup.png"
+    "image": "assets/sprites/v14/catalog/ketchup.webp"
   },
   {
     "id": "mayo",
@@ -2672,7 +2672,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/mayo.png"
+    "image": "assets/sprites/v14/catalog/mayo.webp"
   },
   {
     "id": "mustard",
@@ -2689,7 +2689,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/mustard.png"
+    "image": "assets/sprites/v14/catalog/mustard.webp"
   },
   {
     "id": "lentils",
@@ -2706,7 +2706,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/lentils.png"
+    "image": "assets/sprites/v14/catalog/lentils.webp"
   },
   {
     "id": "milk-chocolate",
@@ -2723,7 +2723,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/milk-chocolate.png"
+    "image": "assets/sprites/v14/catalog/milk-chocolate.webp"
   },
   {
     "id": "dark-chocolate",
@@ -2740,7 +2740,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dark-chocolate.png"
+    "image": "assets/sprites/v14/catalog/dark-chocolate.webp"
   },
   {
     "id": "wafer",
@@ -2757,7 +2757,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/wafer.png"
+    "image": "assets/sprites/v14/catalog/wafer.webp"
   },
   {
     "id": "biscuits",
@@ -2774,7 +2774,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/biscuits.png"
+    "image": "assets/sprites/v14/catalog/biscuits.webp"
   },
   {
     "id": "cookies",
@@ -2791,7 +2791,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/cookies.png"
+    "image": "assets/sprites/v14/catalog/cookies.webp"
   },
   {
     "id": "gummy",
@@ -2808,7 +2808,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/gummy.png"
+    "image": "assets/sprites/v14/catalog/gummy.webp"
   },
   {
     "id": "lollipop",
@@ -2825,7 +2825,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/lollipop.png"
+    "image": "assets/sprites/v14/catalog/lollipop.webp"
   },
   {
     "id": "chewing-gum",
@@ -2842,7 +2842,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chewing-gum.png"
+    "image": "assets/sprites/v14/catalog/chewing-gum.webp"
   },
   {
     "id": "chips-paprika",
@@ -2859,7 +2859,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chips-paprika.png"
+    "image": "assets/sprites/v14/catalog/chips-paprika.webp"
   },
   {
     "id": "chips-salt",
@@ -2876,7 +2876,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chips-salt.png"
+    "image": "assets/sprites/v14/catalog/chips-salt.webp"
   },
   {
     "id": "tortilla-chips",
@@ -2893,7 +2893,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/tortilla-chips.png"
+    "image": "assets/sprites/v14/catalog/tortilla-chips.webp"
   },
   {
     "id": "peanuts",
@@ -2910,7 +2910,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/peanuts.png"
+    "image": "assets/sprites/v14/catalog/peanuts.webp"
   },
   {
     "id": "cashew",
@@ -2927,7 +2927,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/cashew.png"
+    "image": "assets/sprites/v14/catalog/cashew.webp"
   },
   {
     "id": "trail-mix",
@@ -2944,7 +2944,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/trail-mix.png"
+    "image": "assets/sprites/v14/catalog/trail-mix.webp"
   },
   {
     "id": "popcorn",
@@ -2961,7 +2961,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/popcorn.png"
+    "image": "assets/sprites/v14/catalog/popcorn.webp"
   },
   {
     "id": "ropi",
@@ -2978,7 +2978,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/ropi.png"
+    "image": "assets/sprites/v14/catalog/ropi.webp"
   },
   {
     "id": "rice-cakes",
@@ -2995,7 +2995,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/rice-cakes.png"
+    "image": "assets/sprites/v14/catalog/rice-cakes.webp"
   },
   {
     "id": "protein-bar",
@@ -3012,7 +3012,7 @@
     "shelfLifeDays": 120,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/protein-bar.png"
+    "image": "assets/sprites/v14/catalog/protein-bar.webp"
   },
   {
     "id": "toilet-paper",
@@ -3029,7 +3029,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/toilet-paper.png"
+    "image": "assets/sprites/v14/catalog/toilet-paper.webp"
   },
   {
     "id": "paper-towel",
@@ -3046,7 +3046,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/paper-towel.png"
+    "image": "assets/sprites/v14/catalog/paper-towel.webp"
   },
   {
     "id": "dish-soap",
@@ -3063,7 +3063,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dish-soap.png"
+    "image": "assets/sprites/v14/catalog/dish-soap.webp"
   },
   {
     "id": "laundry",
@@ -3080,7 +3080,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/laundry.png"
+    "image": "assets/sprites/v14/catalog/laundry.webp"
   },
   {
     "id": "fabric-softener",
@@ -3097,7 +3097,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/fabric-softener.png"
+    "image": "assets/sprites/v14/catalog/fabric-softener.webp"
   },
   {
     "id": "all-purpose-cleaner",
@@ -3114,7 +3114,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/all-purpose-cleaner.png"
+    "image": "assets/sprites/v14/catalog/all-purpose-cleaner.webp"
   },
   {
     "id": "bathroom-cleaner",
@@ -3131,7 +3131,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/bathroom-cleaner.png"
+    "image": "assets/sprites/v14/catalog/bathroom-cleaner.webp"
   },
   {
     "id": "bleach",
@@ -3148,7 +3148,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/bleach.png"
+    "image": "assets/sprites/v14/catalog/bleach.webp"
   },
   {
     "id": "trash-bags",
@@ -3165,7 +3165,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/trash-bags.png"
+    "image": "assets/sprites/v14/catalog/trash-bags.webp"
   },
   {
     "id": "foil",
@@ -3182,7 +3182,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/foil.png"
+    "image": "assets/sprites/v14/catalog/foil.webp"
   },
   {
     "id": "baking-paper",
@@ -3199,7 +3199,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/baking-paper.png"
+    "image": "assets/sprites/v14/catalog/baking-paper.webp"
   },
   {
     "id": "sponge",
@@ -3216,7 +3216,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/sponge.png"
+    "image": "assets/sprites/v14/catalog/sponge.webp"
   },
   {
     "id": "dish-brush",
@@ -3233,7 +3233,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dish-brush.png"
+    "image": "assets/sprites/v14/catalog/dish-brush.webp"
   },
   {
     "id": "hand-soap",
@@ -3250,7 +3250,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/hand-soap.png"
+    "image": "assets/sprites/v14/catalog/hand-soap.webp"
   },
   {
     "id": "shampoo",
@@ -3267,7 +3267,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/shampoo.png"
+    "image": "assets/sprites/v14/catalog/shampoo.webp"
   },
   {
     "id": "shower-gel",
@@ -3284,7 +3284,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/shower-gel.png"
+    "image": "assets/sprites/v14/catalog/shower-gel.webp"
   },
   {
     "id": "toothpaste",
@@ -3301,7 +3301,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/toothpaste.png"
+    "image": "assets/sprites/v14/catalog/toothpaste.webp"
   },
   {
     "id": "deodorant",
@@ -3318,7 +3318,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/deodorant.png"
+    "image": "assets/sprites/v14/catalog/deodorant.webp"
   },
   {
     "id": "sunscreen",
@@ -3335,7 +3335,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/sunscreen.png"
+    "image": "assets/sprites/v14/catalog/sunscreen.webp"
   },
   {
     "id": "wet-wipes",
@@ -3352,7 +3352,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/wet-wipes.png"
+    "image": "assets/sprites/v14/catalog/wet-wipes.webp"
   },
   {
     "id": "socks",
@@ -3369,7 +3369,7 @@
     "shelfLifeDays": 730,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/socks.png"
+    "image": "assets/sprites/v14/catalog/socks.webp"
   },
   {
     "id": "tshirt",
@@ -3386,7 +3386,7 @@
     "shelfLifeDays": 730,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/tshirt.png"
+    "image": "assets/sprites/v14/catalog/tshirt.webp"
   },
   {
     "id": "leggings",
@@ -3403,7 +3403,7 @@
     "shelfLifeDays": 730,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/leggings.png"
+    "image": "assets/sprites/v14/catalog/leggings.webp"
   },
   {
     "id": "running-shoes",
@@ -3420,7 +3420,7 @@
     "shelfLifeDays": 730,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/running-shoes.png"
+    "image": "assets/sprites/v14/catalog/running-shoes.webp"
   },
   {
     "id": "backpack",
@@ -3437,7 +3437,7 @@
     "shelfLifeDays": 730,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/backpack.png"
+    "image": "assets/sprites/v14/catalog/backpack.webp"
   },
   {
     "id": "kulacs",
@@ -3454,7 +3454,7 @@
     "shelfLifeDays": 730,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/kulacs.png"
+    "image": "assets/sprites/v14/catalog/kulacs.webp"
   },
   {
     "id": "lunch-box",
@@ -3471,7 +3471,7 @@
     "shelfLifeDays": 730,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/lunch-box.png"
+    "image": "assets/sprites/v14/catalog/lunch-box.webp"
   },
   {
     "id": "frying-pan",
@@ -3488,7 +3488,7 @@
     "shelfLifeDays": 730,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frying-pan.png"
+    "image": "assets/sprites/v14/catalog/frying-pan.webp"
   },
   {
     "id": "pot",
@@ -3505,7 +3505,7 @@
     "shelfLifeDays": 730,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/pot.png"
+    "image": "assets/sprites/v14/catalog/pot.webp"
   },
   {
     "id": "knife-set",
@@ -3522,7 +3522,7 @@
     "shelfLifeDays": 730,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/knife-set.png"
+    "image": "assets/sprites/v14/catalog/knife-set.webp"
   },
   {
     "id": "cutting-board",
@@ -3539,7 +3539,7 @@
     "shelfLifeDays": 730,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/cutting-board.png"
+    "image": "assets/sprites/v14/catalog/cutting-board.webp"
   },
   {
     "id": "towels",
@@ -3556,7 +3556,7 @@
     "shelfLifeDays": 730,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/towels.png"
+    "image": "assets/sprites/v14/catalog/towels.webp"
   },
   {
     "id": "bedding",
@@ -3573,7 +3573,7 @@
     "shelfLifeDays": 730,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/bedding.png"
+    "image": "assets/sprites/v14/catalog/bedding.webp"
   },
   {
     "id": "pillow",
@@ -3590,7 +3590,7 @@
     "shelfLifeDays": 730,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/pillow.png"
+    "image": "assets/sprites/v14/catalog/pillow.webp"
   },
   {
     "id": "candle",
@@ -3607,7 +3607,7 @@
     "shelfLifeDays": 730,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/candle.png"
+    "image": "assets/sprites/v14/catalog/candle.webp"
   },
   {
     "id": "led-bulb",
@@ -3624,7 +3624,7 @@
     "shelfLifeDays": 730,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/led-bulb.png"
+    "image": "assets/sprites/v14/catalog/led-bulb.webp"
   },
   {
     "id": "batteries-aa",
@@ -3641,7 +3641,7 @@
     "shelfLifeDays": 730,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/batteries-aa.png"
+    "image": "assets/sprites/v14/catalog/batteries-aa.webp"
   },
   {
     "id": "notebook",
@@ -3658,7 +3658,7 @@
     "shelfLifeDays": 730,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/notebook.png"
+    "image": "assets/sprites/v14/catalog/notebook.webp"
   },
   {
     "id": "plush",
@@ -3675,7 +3675,7 @@
     "shelfLifeDays": 730,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/plush.png"
+    "image": "assets/sprites/v14/catalog/plush.webp"
   },
   {
     "id": "parkside-pabs-20li",
@@ -3692,7 +3692,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-pabs-20li.png"
+    "image": "assets/sprites/v14/catalog/parkside-pabs-20li.webp"
   },
   {
     "id": "parkside-psbsa-20li",
@@ -3709,7 +3709,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-psbsa-20li.png"
+    "image": "assets/sprites/v14/catalog/parkside-psbsa-20li.webp"
   },
   {
     "id": "parkside-passk-20li",
@@ -3726,7 +3726,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-passk-20li.png"
+    "image": "assets/sprites/v14/catalog/parkside-passk-20li.webp"
   },
   {
     "id": "parkside-pdssa-20li",
@@ -3743,7 +3743,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-pdssa-20li.png"
+    "image": "assets/sprites/v14/catalog/parkside-pdssa-20li.webp"
   },
   {
     "id": "parkside-pabsp-20li",
@@ -3760,7 +3760,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-pabsp-20li.png"
+    "image": "assets/sprites/v14/catalog/parkside-pabsp-20li.webp"
   },
   {
     "id": "parkside-psbsap-20li",
@@ -3777,7 +3777,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-psbsap-20li.png"
+    "image": "assets/sprites/v14/catalog/parkside-psbsap-20li.webp"
   },
   {
     "id": "parkside-pas-4",
@@ -3794,7 +3794,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-pas-4.png"
+    "image": "assets/sprites/v14/catalog/parkside-pas-4.webp"
   },
   {
     "id": "parkside-pbsa-12",
@@ -3811,7 +3811,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-pbsa-12.png"
+    "image": "assets/sprites/v14/catalog/parkside-pbsa-12.webp"
   },
   {
     "id": "parkside-pwsa-20li",
@@ -3828,7 +3828,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-pwsa-20li.png"
+    "image": "assets/sprites/v14/catalog/parkside-pwsa-20li.webp"
   },
   {
     "id": "parkside-pws-125",
@@ -3845,7 +3845,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-pws-125.png"
+    "image": "assets/sprites/v14/catalog/parkside-pws-125.webp"
   },
   {
     "id": "parkside-phksa-20li",
@@ -3862,7 +3862,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-phksa-20li.png"
+    "image": "assets/sprites/v14/catalog/parkside-phksa-20li.webp"
   },
   {
     "id": "parkside-pstk-800",
@@ -3879,7 +3879,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-pstk-800.png"
+    "image": "assets/sprites/v14/catalog/parkside-pstk-800.webp"
   },
   {
     "id": "parkside-pssa-20li",
@@ -3896,7 +3896,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-pssa-20li.png"
+    "image": "assets/sprites/v14/catalog/parkside-pssa-20li.webp"
   },
   {
     "id": "parkside-multitool",
@@ -3913,7 +3913,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-multitool.png"
+    "image": "assets/sprites/v14/catalog/parkside-multitool.webp"
   },
   {
     "id": "parkside-compressor",
@@ -3930,7 +3930,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-compressor.png"
+    "image": "assets/sprites/v14/catalog/parkside-compressor.webp"
   },
   {
     "id": "parkside-pressure-washer",
@@ -3947,7 +3947,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-pressure-washer.png"
+    "image": "assets/sprites/v14/catalog/parkside-pressure-washer.webp"
   },
   {
     "id": "parkside-chainsaw",
@@ -3964,7 +3964,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-chainsaw.png"
+    "image": "assets/sprites/v14/catalog/parkside-chainsaw.webp"
   },
   {
     "id": "parkside-hedge-trimmer",
@@ -3981,7 +3981,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-hedge-trimmer.png"
+    "image": "assets/sprites/v14/catalog/parkside-hedge-trimmer.webp"
   },
   {
     "id": "parkside-lawn-mower",
@@ -3998,7 +3998,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-lawn-mower.png"
+    "image": "assets/sprites/v14/catalog/parkside-lawn-mower.webp"
   },
   {
     "id": "parkside-grass-trimmer",
@@ -4015,7 +4015,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-grass-trimmer.png"
+    "image": "assets/sprites/v14/catalog/parkside-grass-trimmer.webp"
   },
   {
     "id": "parkside-socket-set",
@@ -4032,7 +4032,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-socket-set.png"
+    "image": "assets/sprites/v14/catalog/parkside-socket-set.webp"
   },
   {
     "id": "parkside-bit-set",
@@ -4049,7 +4049,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-bit-set.png"
+    "image": "assets/sprites/v14/catalog/parkside-bit-set.webp"
   },
   {
     "id": "parkside-screwdriver-set",
@@ -4066,7 +4066,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-screwdriver-set.png"
+    "image": "assets/sprites/v14/catalog/parkside-screwdriver-set.webp"
   },
   {
     "id": "parkside-laser-level",
@@ -4083,7 +4083,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-laser-level.png"
+    "image": "assets/sprites/v14/catalog/parkside-laser-level.webp"
   },
   {
     "id": "parkside-laser-measure",
@@ -4100,7 +4100,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-laser-measure.png"
+    "image": "assets/sprites/v14/catalog/parkside-laser-measure.webp"
   },
   {
     "id": "parkside-work-trousers",
@@ -4117,7 +4117,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-work-trousers.png"
+    "image": "assets/sprites/v14/catalog/parkside-work-trousers.webp"
   },
   {
     "id": "parkside-work-jacket",
@@ -4134,7 +4134,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-work-jacket.png"
+    "image": "assets/sprites/v14/catalog/parkside-work-jacket.webp"
   },
   {
     "id": "parkside-gloves",
@@ -4151,7 +4151,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-gloves.png"
+    "image": "assets/sprites/v14/catalog/parkside-gloves.webp"
   },
   {
     "id": "parkside-safety-shoes",
@@ -4168,7 +4168,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-safety-shoes.png"
+    "image": "assets/sprites/v14/catalog/parkside-safety-shoes.webp"
   },
   {
     "id": "parkside-battery-4ah",
@@ -4185,7 +4185,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-battery-4ah.png"
+    "image": "assets/sprites/v14/catalog/parkside-battery-4ah.webp"
   },
   {
     "id": "parkside-battery-2ah",
@@ -4202,7 +4202,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-battery-2ah.png"
+    "image": "assets/sprites/v14/catalog/parkside-battery-2ah.webp"
   },
   {
     "id": "parkside-charger",
@@ -4219,7 +4219,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-charger.png"
+    "image": "assets/sprites/v14/catalog/parkside-charger.webp"
   },
   {
     "id": "parkside-orbital-sander",
@@ -4236,7 +4236,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-orbital-sander.png"
+    "image": "assets/sprites/v14/catalog/parkside-orbital-sander.webp"
   },
   {
     "id": "parkside-belt-sander",
@@ -4253,7 +4253,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-belt-sander.png"
+    "image": "assets/sprites/v14/catalog/parkside-belt-sander.webp"
   },
   {
     "id": "parkside-heat-gun",
@@ -4270,7 +4270,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-heat-gun.png"
+    "image": "assets/sprites/v14/catalog/parkside-heat-gun.webp"
   },
   {
     "id": "parkside-welder",
@@ -4287,7 +4287,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-welder.png"
+    "image": "assets/sprites/v14/catalog/parkside-welder.webp"
   },
   {
     "id": "parkside-wet-dry-vac",
@@ -4304,7 +4304,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-wet-dry-vac.png"
+    "image": "assets/sprites/v14/catalog/parkside-wet-dry-vac.webp"
   },
   {
     "id": "parkside-mitre-saw",
@@ -4321,7 +4321,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-mitre-saw.png"
+    "image": "assets/sprites/v14/catalog/parkside-mitre-saw.webp"
   },
   {
     "id": "parkside-work-light",
@@ -4338,7 +4338,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-work-light.png"
+    "image": "assets/sprites/v14/catalog/parkside-work-light.webp"
   },
   {
     "id": "parkside-tool-case",
@@ -4355,7 +4355,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-tool-case.png"
+    "image": "assets/sprites/v14/catalog/parkside-tool-case.webp"
   },
   {
     "id": "parkside-hammer-drill",
@@ -4372,7 +4372,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-hammer-drill.png"
+    "image": "assets/sprites/v14/catalog/parkside-hammer-drill.webp"
   },
   {
     "id": "parkside-paint-sprayer",
@@ -4389,7 +4389,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-paint-sprayer.png"
+    "image": "assets/sprites/v14/catalog/parkside-paint-sprayer.webp"
   },
   {
     "id": "parkside-leaf-blower",
@@ -4406,7 +4406,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-leaf-blower.png"
+    "image": "assets/sprites/v14/catalog/parkside-leaf-blower.webp"
   },
   {
     "id": "parkside-pruning-saw",
@@ -4423,7 +4423,7 @@
     "shelfLifeDays": 1095,
     "hero": false,
     "parkside": true,
-    "image": "assets/sprites/v14/catalog/parkside-pruning-saw.png"
+    "image": "assets/sprites/v14/catalog/parkside-pruning-saw.webp"
   },
   {
     "id": "meat-pork-neck",
@@ -4440,7 +4440,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-pork-neck.png"
+    "image": "assets/sprites/v14/catalog/meat-pork-neck.webp"
   },
   {
     "id": "meat-pork-belly",
@@ -4457,7 +4457,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-pork-belly.png"
+    "image": "assets/sprites/v14/catalog/meat-pork-belly.webp"
   },
   {
     "id": "meat-pork-shoulder",
@@ -4474,7 +4474,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-pork-shoulder.png"
+    "image": "assets/sprites/v14/catalog/meat-pork-shoulder.webp"
   },
   {
     "id": "meat-beef-chuck",
@@ -4491,7 +4491,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-beef-chuck.png"
+    "image": "assets/sprites/v14/catalog/meat-beef-chuck.webp"
   },
   {
     "id": "meat-beef-brisket",
@@ -4508,7 +4508,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-beef-brisket.png"
+    "image": "assets/sprites/v14/catalog/meat-beef-brisket.webp"
   },
   {
     "id": "meat-ground-mixed",
@@ -4525,7 +4525,7 @@
     "shelfLifeDays": 3,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-ground-mixed.png"
+    "image": "assets/sprites/v14/catalog/meat-ground-mixed.webp"
   },
   {
     "id": "meat-chicken-thighs",
@@ -4542,7 +4542,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-chicken-thighs.png"
+    "image": "assets/sprites/v14/catalog/meat-chicken-thighs.webp"
   },
   {
     "id": "meat-chicken-drumsticks",
@@ -4559,7 +4559,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-chicken-drumsticks.png"
+    "image": "assets/sprites/v14/catalog/meat-chicken-drumsticks.webp"
   },
   {
     "id": "meat-turkey-thigh",
@@ -4576,7 +4576,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-turkey-thigh.png"
+    "image": "assets/sprites/v14/catalog/meat-turkey-thigh.webp"
   },
   {
     "id": "meat-duck-breast",
@@ -4593,7 +4593,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-duck-breast.png"
+    "image": "assets/sprites/v14/catalog/meat-duck-breast.webp"
   },
   {
     "id": "meat-goose-leg",
@@ -4610,7 +4610,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-goose-leg.png"
+    "image": "assets/sprites/v14/catalog/meat-goose-leg.webp"
   },
   {
     "id": "meat-lamb-chops",
@@ -4627,7 +4627,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-lamb-chops.png"
+    "image": "assets/sprites/v14/catalog/meat-lamb-chops.webp"
   },
   {
     "id": "meat-lamb-leg",
@@ -4644,7 +4644,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-lamb-leg.png"
+    "image": "assets/sprites/v14/catalog/meat-lamb-leg.webp"
   },
   {
     "id": "meat-rabbit",
@@ -4661,7 +4661,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-rabbit.png"
+    "image": "assets/sprites/v14/catalog/meat-rabbit.webp"
   },
   {
     "id": "meat-venison",
@@ -4678,7 +4678,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-venison.png"
+    "image": "assets/sprites/v14/catalog/meat-venison.webp"
   },
   {
     "id": "meat-gyulai",
@@ -4695,7 +4695,7 @@
     "shelfLifeDays": 30,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-gyulai.png"
+    "image": "assets/sprites/v14/catalog/meat-gyulai.webp"
   },
   {
     "id": "meat-csabai",
@@ -4712,7 +4712,7 @@
     "shelfLifeDays": 30,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-csabai.png"
+    "image": "assets/sprites/v14/catalog/meat-csabai.webp"
   },
   {
     "id": "meat-debreceni",
@@ -4729,7 +4729,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-debreceni.png"
+    "image": "assets/sprites/v14/catalog/meat-debreceni.webp"
   },
   {
     "id": "meat-kabanos",
@@ -4746,7 +4746,7 @@
     "shelfLifeDays": 21,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-kabanos.png"
+    "image": "assets/sprites/v14/catalog/meat-kabanos.webp"
   },
   {
     "id": "meat-chorizo",
@@ -4763,7 +4763,7 @@
     "shelfLifeDays": 30,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-chorizo.png"
+    "image": "assets/sprites/v14/catalog/meat-chorizo.webp"
   },
   {
     "id": "meat-pepperoni",
@@ -4780,7 +4780,7 @@
     "shelfLifeDays": 30,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-pepperoni.png"
+    "image": "assets/sprites/v14/catalog/meat-pepperoni.webp"
   },
   {
     "id": "meat-mortadella",
@@ -4797,7 +4797,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-mortadella.png"
+    "image": "assets/sprites/v14/catalog/meat-mortadella.webp"
   },
   {
     "id": "meat-cooked-ham",
@@ -4814,7 +4814,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-cooked-ham.png"
+    "image": "assets/sprites/v14/catalog/meat-cooked-ham.webp"
   },
   {
     "id": "meat-turkey-ham",
@@ -4831,7 +4831,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-turkey-ham.png"
+    "image": "assets/sprites/v14/catalog/meat-turkey-ham.webp"
   },
   {
     "id": "meat-chicken-ham",
@@ -4848,7 +4848,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-chicken-ham.png"
+    "image": "assets/sprites/v14/catalog/meat-chicken-ham.webp"
   },
   {
     "id": "meat-bacon-cubes",
@@ -4865,7 +4865,7 @@
     "shelfLifeDays": 21,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-bacon-cubes.png"
+    "image": "assets/sprites/v14/catalog/meat-bacon-cubes.webp"
   },
   {
     "id": "meat-pancetta",
@@ -4882,7 +4882,7 @@
     "shelfLifeDays": 21,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-pancetta.png"
+    "image": "assets/sprites/v14/catalog/meat-pancetta.webp"
   },
   {
     "id": "meat-lard",
@@ -4899,7 +4899,7 @@
     "shelfLifeDays": 90,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-lard.png"
+    "image": "assets/sprites/v14/catalog/meat-lard.webp"
   },
   {
     "id": "meat-cracklings",
@@ -4916,7 +4916,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-cracklings.png"
+    "image": "assets/sprites/v14/catalog/meat-cracklings.webp"
   },
   {
     "id": "meat-head-cheese",
@@ -4933,7 +4933,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-head-cheese.png"
+    "image": "assets/sprites/v14/catalog/meat-head-cheese.webp"
   },
   {
     "id": "meat-smoked-knuckle",
@@ -4950,7 +4950,7 @@
     "shelfLifeDays": 21,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-smoked-knuckle.png"
+    "image": "assets/sprites/v14/catalog/meat-smoked-knuckle.webp"
   },
   {
     "id": "meat-marinated-pork",
@@ -4967,7 +4967,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-marinated-pork.png"
+    "image": "assets/sprites/v14/catalog/meat-marinated-pork.webp"
   },
   {
     "id": "meat-grill-sausage",
@@ -4984,7 +4984,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-grill-sausage.png"
+    "image": "assets/sprites/v14/catalog/meat-grill-sausage.webp"
   },
   {
     "id": "meat-cevapcici",
@@ -5001,7 +5001,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-cevapcici.png"
+    "image": "assets/sprites/v14/catalog/meat-cevapcici.webp"
   },
   {
     "id": "meat-beef-burger",
@@ -5018,7 +5018,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-beef-burger.png"
+    "image": "assets/sprites/v14/catalog/meat-beef-burger.webp"
   },
   {
     "id": "meat-schnitzel",
@@ -5035,7 +5035,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-schnitzel.png"
+    "image": "assets/sprites/v14/catalog/meat-schnitzel.webp"
   },
   {
     "id": "meat-cordon-bleu",
@@ -5052,7 +5052,7 @@
     "shelfLifeDays": 4,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-cordon-bleu.png"
+    "image": "assets/sprites/v14/catalog/meat-cordon-bleu.webp"
   },
   {
     "id": "meat-meatloaf",
@@ -5069,7 +5069,7 @@
     "shelfLifeDays": 7,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-meatloaf.png"
+    "image": "assets/sprites/v14/catalog/meat-meatloaf.webp"
   },
   {
     "id": "meat-stuffed-cabbage",
@@ -5086,7 +5086,7 @@
     "shelfLifeDays": 7,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-stuffed-cabbage.png"
+    "image": "assets/sprites/v14/catalog/meat-stuffed-cabbage.webp"
   },
   {
     "id": "meat-chicken-liver",
@@ -5103,7 +5103,7 @@
     "shelfLifeDays": 3,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/meat-chicken-liver.png"
+    "image": "assets/sprites/v14/catalog/meat-chicken-liver.webp"
   },
   {
     "id": "dairy-uht-milk",
@@ -5120,7 +5120,7 @@
     "shelfLifeDays": 90,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-uht-milk.png"
+    "image": "assets/sprites/v14/catalog/dairy-uht-milk.webp"
   },
   {
     "id": "dairy-lactose-free-milk",
@@ -5137,7 +5137,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-lactose-free-milk.png"
+    "image": "assets/sprites/v14/catalog/dairy-lactose-free-milk.webp"
   },
   {
     "id": "dairy-goat-milk",
@@ -5154,7 +5154,7 @@
     "shelfLifeDays": 7,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-goat-milk.png"
+    "image": "assets/sprites/v14/catalog/dairy-goat-milk.webp"
   },
   {
     "id": "dairy-buttermilk",
@@ -5171,7 +5171,7 @@
     "shelfLifeDays": 10,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-buttermilk.png"
+    "image": "assets/sprites/v14/catalog/dairy-buttermilk.webp"
   },
   {
     "id": "dairy-drinking-yogurt",
@@ -5188,7 +5188,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-drinking-yogurt.png"
+    "image": "assets/sprites/v14/catalog/dairy-drinking-yogurt.webp"
   },
   {
     "id": "dairy-probiotic-yogurt",
@@ -5205,7 +5205,7 @@
     "shelfLifeDays": 21,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-probiotic-yogurt.png"
+    "image": "assets/sprites/v14/catalog/dairy-probiotic-yogurt.webp"
   },
   {
     "id": "dairy-natural-yogurt",
@@ -5222,7 +5222,7 @@
     "shelfLifeDays": 18,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-natural-yogurt.png"
+    "image": "assets/sprites/v14/catalog/dairy-natural-yogurt.webp"
   },
   {
     "id": "dairy-kefir-drink",
@@ -5239,7 +5239,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-kefir-drink.png"
+    "image": "assets/sprites/v14/catalog/dairy-kefir-drink.webp"
   },
   {
     "id": "dairy-quark",
@@ -5256,7 +5256,7 @@
     "shelfLifeDays": 18,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-quark.png"
+    "image": "assets/sprites/v14/catalog/dairy-quark.webp"
   },
   {
     "id": "dairy-turo-lowfat",
@@ -5273,7 +5273,7 @@
     "shelfLifeDays": 10,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-turo-lowfat.png"
+    "image": "assets/sprites/v14/catalog/dairy-turo-lowfat.webp"
   },
   {
     "id": "dairy-cottage-cheese-chive",
@@ -5290,7 +5290,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-cottage-cheese-chive.png"
+    "image": "assets/sprites/v14/catalog/dairy-cottage-cheese-chive.webp"
   },
   {
     "id": "dairy-mascarpone",
@@ -5307,7 +5307,7 @@
     "shelfLifeDays": 21,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-mascarpone.png"
+    "image": "assets/sprites/v14/catalog/dairy-mascarpone.webp"
   },
   {
     "id": "dairy-ricotta",
@@ -5324,7 +5324,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-ricotta.png"
+    "image": "assets/sprites/v14/catalog/dairy-ricotta.webp"
   },
   {
     "id": "dairy-halloumi",
@@ -5341,7 +5341,7 @@
     "shelfLifeDays": 45,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-halloumi.png"
+    "image": "assets/sprites/v14/catalog/dairy-halloumi.webp"
   },
   {
     "id": "dairy-camembert",
@@ -5358,7 +5358,7 @@
     "shelfLifeDays": 30,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-camembert.png"
+    "image": "assets/sprites/v14/catalog/dairy-camembert.webp"
   },
   {
     "id": "dairy-blue-cheese",
@@ -5375,7 +5375,7 @@
     "shelfLifeDays": 35,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-blue-cheese.png"
+    "image": "assets/sprites/v14/catalog/dairy-blue-cheese.webp"
   },
   {
     "id": "dairy-goat-cheese",
@@ -5392,7 +5392,7 @@
     "shelfLifeDays": 30,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-goat-cheese.png"
+    "image": "assets/sprites/v14/catalog/dairy-goat-cheese.webp"
   },
   {
     "id": "dairy-sheep-cheese",
@@ -5409,7 +5409,7 @@
     "shelfLifeDays": 40,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-sheep-cheese.png"
+    "image": "assets/sprites/v14/catalog/dairy-sheep-cheese.webp"
   },
   {
     "id": "dairy-smoked-karavan",
@@ -5426,7 +5426,7 @@
     "shelfLifeDays": 45,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-smoked-karavan.png"
+    "image": "assets/sprites/v14/catalog/dairy-smoked-karavan.webp"
   },
   {
     "id": "dairy-trappista",
@@ -5443,7 +5443,7 @@
     "shelfLifeDays": 35,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-trappista.png"
+    "image": "assets/sprites/v14/catalog/dairy-trappista.webp"
   },
   {
     "id": "dairy-emmental",
@@ -5460,7 +5460,7 @@
     "shelfLifeDays": 40,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-emmental.png"
+    "image": "assets/sprites/v14/catalog/dairy-emmental.webp"
   },
   {
     "id": "dairy-cheddar",
@@ -5477,7 +5477,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-cheddar.png"
+    "image": "assets/sprites/v14/catalog/dairy-cheddar.webp"
   },
   {
     "id": "dairy-provolone",
@@ -5494,7 +5494,7 @@
     "shelfLifeDays": 45,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-provolone.png"
+    "image": "assets/sprites/v14/catalog/dairy-provolone.webp"
   },
   {
     "id": "dairy-mozzarella-balls",
@@ -5511,7 +5511,7 @@
     "shelfLifeDays": 21,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-mozzarella-balls.png"
+    "image": "assets/sprites/v14/catalog/dairy-mozzarella-balls.webp"
   },
   {
     "id": "dairy-burrata",
@@ -5528,7 +5528,7 @@
     "shelfLifeDays": 10,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-burrata.png"
+    "image": "assets/sprites/v14/catalog/dairy-burrata.webp"
   },
   {
     "id": "dairy-cheese-triangles",
@@ -5545,7 +5545,7 @@
     "shelfLifeDays": 90,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-cheese-triangles.png"
+    "image": "assets/sprites/v14/catalog/dairy-cheese-triangles.webp"
   },
   {
     "id": "dairy-butter-spread",
@@ -5562,7 +5562,7 @@
     "shelfLifeDays": 45,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-butter-spread.png"
+    "image": "assets/sprites/v14/catalog/dairy-butter-spread.webp"
   },
   {
     "id": "dairy-garlic-butter",
@@ -5579,7 +5579,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-garlic-butter.png"
+    "image": "assets/sprites/v14/catalog/dairy-garlic-butter.webp"
   },
   {
     "id": "dairy-cooking-cream",
@@ -5596,7 +5596,7 @@
     "shelfLifeDays": 60,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-cooking-cream.png"
+    "image": "assets/sprites/v14/catalog/dairy-cooking-cream.webp"
   },
   {
     "id": "dairy-coffee-cream",
@@ -5613,7 +5613,7 @@
     "shelfLifeDays": 90,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-coffee-cream.png"
+    "image": "assets/sprites/v14/catalog/dairy-coffee-cream.webp"
   },
   {
     "id": "dairy-sour-cream-light",
@@ -5630,7 +5630,7 @@
     "shelfLifeDays": 18,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-sour-cream-light.png"
+    "image": "assets/sprites/v14/catalog/dairy-sour-cream-light.webp"
   },
   {
     "id": "dairy-whipped-yogurt",
@@ -5647,7 +5647,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-whipped-yogurt.png"
+    "image": "assets/sprites/v14/catalog/dairy-whipped-yogurt.webp"
   },
   {
     "id": "dairy-protein-pudding-chocolate",
@@ -5664,7 +5664,7 @@
     "shelfLifeDays": 21,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-protein-pudding-chocolate.png"
+    "image": "assets/sprites/v14/catalog/dairy-protein-pudding-chocolate.webp"
   },
   {
     "id": "dairy-rice-pudding",
@@ -5681,7 +5681,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-rice-pudding.png"
+    "image": "assets/sprites/v14/catalog/dairy-rice-pudding.webp"
   },
   {
     "id": "dairy-semolina-pudding",
@@ -5698,7 +5698,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-semolina-pudding.png"
+    "image": "assets/sprites/v14/catalog/dairy-semolina-pudding.webp"
   },
   {
     "id": "dairy-custard",
@@ -5715,7 +5715,7 @@
     "shelfLifeDays": 30,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-custard.png"
+    "image": "assets/sprites/v14/catalog/dairy-custard.webp"
   },
   {
     "id": "dairy-free-range-eggs",
@@ -5732,7 +5732,7 @@
     "shelfLifeDays": 21,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-free-range-eggs.png"
+    "image": "assets/sprites/v14/catalog/dairy-free-range-eggs.webp"
   },
   {
     "id": "dairy-quail-eggs",
@@ -5749,7 +5749,7 @@
     "shelfLifeDays": 21,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-quail-eggs.png"
+    "image": "assets/sprites/v14/catalog/dairy-quail-eggs.webp"
   },
   {
     "id": "dairy-almond-drink",
@@ -5766,7 +5766,7 @@
     "shelfLifeDays": 90,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-almond-drink.png"
+    "image": "assets/sprites/v14/catalog/dairy-almond-drink.webp"
   },
   {
     "id": "dairy-soy-drink",
@@ -5783,7 +5783,7 @@
     "shelfLifeDays": 90,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/dairy-soy-drink.png"
+    "image": "assets/sprites/v14/catalog/dairy-soy-drink.webp"
   },
   {
     "id": "frozen-cauliflower",
@@ -5800,7 +5800,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-cauliflower.png"
+    "image": "assets/sprites/v14/catalog/frozen-cauliflower.webp"
   },
   {
     "id": "frozen-green-beans",
@@ -5817,7 +5817,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-green-beans.png"
+    "image": "assets/sprites/v14/catalog/frozen-green-beans.webp"
   },
   {
     "id": "frozen-carrots",
@@ -5834,7 +5834,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-carrots.png"
+    "image": "assets/sprites/v14/catalog/frozen-carrots.webp"
   },
   {
     "id": "frozen-ratatouille-mix",
@@ -5851,7 +5851,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-ratatouille-mix.png"
+    "image": "assets/sprites/v14/catalog/frozen-ratatouille-mix.webp"
   },
   {
     "id": "frozen-wok-mix",
@@ -5868,7 +5868,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-wok-mix.png"
+    "image": "assets/sprites/v14/catalog/frozen-wok-mix.webp"
   },
   {
     "id": "frozen-stir-fry-veg",
@@ -5885,7 +5885,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-stir-fry-veg.png"
+    "image": "assets/sprites/v14/catalog/frozen-stir-fry-veg.webp"
   },
   {
     "id": "frozen-strawberries",
@@ -5902,7 +5902,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-strawberries.png"
+    "image": "assets/sprites/v14/catalog/frozen-strawberries.webp"
   },
   {
     "id": "frozen-raspberries",
@@ -5919,7 +5919,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-raspberries.png"
+    "image": "assets/sprites/v14/catalog/frozen-raspberries.webp"
   },
   {
     "id": "frozen-blueberries",
@@ -5936,7 +5936,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-blueberries.png"
+    "image": "assets/sprites/v14/catalog/frozen-blueberries.webp"
   },
   {
     "id": "frozen-mango-chunks",
@@ -5953,7 +5953,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-mango-chunks.png"
+    "image": "assets/sprites/v14/catalog/frozen-mango-chunks.webp"
   },
   {
     "id": "frozen-pineapple",
@@ -5970,7 +5970,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-pineapple.png"
+    "image": "assets/sprites/v14/catalog/frozen-pineapple.webp"
   },
   {
     "id": "frozen-sour-cherries",
@@ -5987,7 +5987,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-sour-cherries.png"
+    "image": "assets/sprites/v14/catalog/frozen-sour-cherries.webp"
   },
   {
     "id": "frozen-potato-wedges",
@@ -6004,7 +6004,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-potato-wedges.png"
+    "image": "assets/sprites/v14/catalog/frozen-potato-wedges.webp"
   },
   {
     "id": "frozen-hash-browns",
@@ -6021,7 +6021,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-hash-browns.png"
+    "image": "assets/sprites/v14/catalog/frozen-hash-browns.webp"
   },
   {
     "id": "frozen-croquettes",
@@ -6038,7 +6038,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-croquettes.png"
+    "image": "assets/sprites/v14/catalog/frozen-croquettes.webp"
   },
   {
     "id": "frozen-rosti",
@@ -6055,7 +6055,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-rosti.png"
+    "image": "assets/sprites/v14/catalog/frozen-rosti.webp"
   },
   {
     "id": "frozen-onion-rings",
@@ -6072,7 +6072,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-onion-rings.png"
+    "image": "assets/sprites/v14/catalog/frozen-onion-rings.webp"
   },
   {
     "id": "frozen-pizza-margherita",
@@ -6089,7 +6089,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-pizza-margherita.png"
+    "image": "assets/sprites/v14/catalog/frozen-pizza-margherita.webp"
   },
   {
     "id": "frozen-pizza-salami",
@@ -6106,7 +6106,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-pizza-salami.png"
+    "image": "assets/sprites/v14/catalog/frozen-pizza-salami.webp"
   },
   {
     "id": "frozen-pizza-hawaii",
@@ -6123,7 +6123,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-pizza-hawaii.png"
+    "image": "assets/sprites/v14/catalog/frozen-pizza-hawaii.webp"
   },
   {
     "id": "frozen-garlic-baguette",
@@ -6140,7 +6140,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-garlic-baguette.png"
+    "image": "assets/sprites/v14/catalog/frozen-garlic-baguette.webp"
   },
   {
     "id": "frozen-croissants",
@@ -6157,7 +6157,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-croissants.png"
+    "image": "assets/sprites/v14/catalog/frozen-croissants.webp"
   },
   {
     "id": "frozen-cinnamon-rolls",
@@ -6174,7 +6174,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-cinnamon-rolls.png"
+    "image": "assets/sprites/v14/catalog/frozen-cinnamon-rolls.webp"
   },
   {
     "id": "frozen-goulash-ready-meal",
@@ -6191,7 +6191,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-goulash-ready-meal.png"
+    "image": "assets/sprites/v14/catalog/frozen-goulash-ready-meal.webp"
   },
   {
     "id": "frozen-chicken-curry",
@@ -6208,7 +6208,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-chicken-curry.png"
+    "image": "assets/sprites/v14/catalog/frozen-chicken-curry.webp"
   },
   {
     "id": "frozen-pasta-bake",
@@ -6225,7 +6225,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-pasta-bake.png"
+    "image": "assets/sprites/v14/catalog/frozen-pasta-bake.webp"
   },
   {
     "id": "frozen-moussaka",
@@ -6242,7 +6242,7 @@
     "shelfLifeDays": 180,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-moussaka.png"
+    "image": "assets/sprites/v14/catalog/frozen-moussaka.webp"
   },
   {
     "id": "frozen-hake-fillet",
@@ -6259,7 +6259,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-hake-fillet.png"
+    "image": "assets/sprites/v14/catalog/frozen-hake-fillet.webp"
   },
   {
     "id": "frozen-cod-fillet",
@@ -6276,7 +6276,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-cod-fillet.png"
+    "image": "assets/sprites/v14/catalog/frozen-cod-fillet.webp"
   },
   {
     "id": "frozen-salmon-portions",
@@ -6293,7 +6293,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-salmon-portions.png"
+    "image": "assets/sprites/v14/catalog/frozen-salmon-portions.webp"
   },
   {
     "id": "frozen-seafood-mix",
@@ -6310,7 +6310,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-seafood-mix.png"
+    "image": "assets/sprites/v14/catalog/frozen-seafood-mix.webp"
   },
   {
     "id": "frozen-calamari-rings",
@@ -6327,7 +6327,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-calamari-rings.png"
+    "image": "assets/sprites/v14/catalog/frozen-calamari-rings.webp"
   },
   {
     "id": "frozen-chicken-schnitzel",
@@ -6344,7 +6344,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-chicken-schnitzel.png"
+    "image": "assets/sprites/v14/catalog/frozen-chicken-schnitzel.webp"
   },
   {
     "id": "frozen-chicken-strips",
@@ -6361,7 +6361,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-chicken-strips.png"
+    "image": "assets/sprites/v14/catalog/frozen-chicken-strips.webp"
   },
   {
     "id": "frozen-meatballs",
@@ -6378,7 +6378,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-meatballs.png"
+    "image": "assets/sprites/v14/catalog/frozen-meatballs.webp"
   },
   {
     "id": "frozen-gyoza",
@@ -6395,7 +6395,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-gyoza.png"
+    "image": "assets/sprites/v14/catalog/frozen-gyoza.webp"
   },
   {
     "id": "frozen-pierogi",
@@ -6412,7 +6412,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-pierogi.png"
+    "image": "assets/sprites/v14/catalog/frozen-pierogi.webp"
   },
   {
     "id": "frozen-chocolate-ice-cream",
@@ -6429,7 +6429,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-chocolate-ice-cream.png"
+    "image": "assets/sprites/v14/catalog/frozen-chocolate-ice-cream.webp"
   },
   {
     "id": "frozen-strawberry-ice-cream",
@@ -6446,7 +6446,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-strawberry-ice-cream.png"
+    "image": "assets/sprites/v14/catalog/frozen-strawberry-ice-cream.webp"
   },
   {
     "id": "frozen-pistachio-ice-cream",
@@ -6463,7 +6463,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-pistachio-ice-cream.png"
+    "image": "assets/sprites/v14/catalog/frozen-pistachio-ice-cream.webp"
   },
   {
     "id": "frozen-ice-cream-sandwiches",
@@ -6480,7 +6480,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-ice-cream-sandwiches.png"
+    "image": "assets/sprites/v14/catalog/frozen-ice-cream-sandwiches.webp"
   },
   {
     "id": "frozen-yogurt",
@@ -6497,7 +6497,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/frozen-yogurt.png"
+    "image": "assets/sprites/v14/catalog/frozen-yogurt.webp"
   },
   {
     "id": "proc-canned-sardines",
@@ -6514,7 +6514,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-canned-sardines.png"
+    "image": "assets/sprites/v14/catalog/proc-canned-sardines.webp"
   },
   {
     "id": "proc-canned-mackerel",
@@ -6531,7 +6531,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-canned-mackerel.png"
+    "image": "assets/sprites/v14/catalog/proc-canned-mackerel.webp"
   },
   {
     "id": "proc-canned-salmon",
@@ -6548,7 +6548,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-canned-salmon.png"
+    "image": "assets/sprites/v14/catalog/proc-canned-salmon.webp"
   },
   {
     "id": "proc-corned-beef",
@@ -6565,7 +6565,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-corned-beef.png"
+    "image": "assets/sprites/v14/catalog/proc-corned-beef.webp"
   },
   {
     "id": "proc-canned-peas",
@@ -6582,7 +6582,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-canned-peas.png"
+    "image": "assets/sprites/v14/catalog/proc-canned-peas.webp"
   },
   {
     "id": "proc-chickpeas",
@@ -6599,7 +6599,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-chickpeas.png"
+    "image": "assets/sprites/v14/catalog/proc-chickpeas.webp"
   },
   {
     "id": "proc-baked-beans",
@@ -6616,7 +6616,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-baked-beans.png"
+    "image": "assets/sprites/v14/catalog/proc-baked-beans.webp"
   },
   {
     "id": "proc-kidney-beans",
@@ -6633,7 +6633,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-kidney-beans.png"
+    "image": "assets/sprites/v14/catalog/proc-kidney-beans.webp"
   },
   {
     "id": "proc-tomato-soup",
@@ -6650,7 +6650,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-tomato-soup.png"
+    "image": "assets/sprites/v14/catalog/proc-tomato-soup.webp"
   },
   {
     "id": "proc-goulash-canned",
@@ -6667,7 +6667,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-goulash-canned.png"
+    "image": "assets/sprites/v14/catalog/proc-goulash-canned.webp"
   },
   {
     "id": "proc-pickled-cucumbers",
@@ -6684,7 +6684,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-pickled-cucumbers.png"
+    "image": "assets/sprites/v14/catalog/proc-pickled-cucumbers.webp"
   },
   {
     "id": "proc-pickled-peppers",
@@ -6701,7 +6701,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-pickled-peppers.png"
+    "image": "assets/sprites/v14/catalog/proc-pickled-peppers.webp"
   },
   {
     "id": "proc-sauerkraut",
@@ -6718,7 +6718,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-sauerkraut.png"
+    "image": "assets/sprites/v14/catalog/proc-sauerkraut.webp"
   },
   {
     "id": "proc-pickled-beetroot",
@@ -6735,7 +6735,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-pickled-beetroot.png"
+    "image": "assets/sprites/v14/catalog/proc-pickled-beetroot.webp"
   },
   {
     "id": "proc-green-olives",
@@ -6752,7 +6752,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-green-olives.png"
+    "image": "assets/sprites/v14/catalog/proc-green-olives.webp"
   },
   {
     "id": "proc-black-olives",
@@ -6769,7 +6769,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-black-olives.png"
+    "image": "assets/sprites/v14/catalog/proc-black-olives.webp"
   },
   {
     "id": "proc-capers",
@@ -6786,7 +6786,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-capers.png"
+    "image": "assets/sprites/v14/catalog/proc-capers.webp"
   },
   {
     "id": "proc-sun-dried-tomatoes",
@@ -6803,7 +6803,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-sun-dried-tomatoes.png"
+    "image": "assets/sprites/v14/catalog/proc-sun-dried-tomatoes.webp"
   },
   {
     "id": "proc-pesto",
@@ -6820,7 +6820,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-pesto.png"
+    "image": "assets/sprites/v14/catalog/proc-pesto.webp"
   },
   {
     "id": "proc-arrabbiata-sauce",
@@ -6837,7 +6837,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-arrabbiata-sauce.png"
+    "image": "assets/sprites/v14/catalog/proc-arrabbiata-sauce.webp"
   },
   {
     "id": "proc-bolognese-sauce",
@@ -6854,7 +6854,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-bolognese-sauce.png"
+    "image": "assets/sprites/v14/catalog/proc-bolognese-sauce.webp"
   },
   {
     "id": "proc-curry-sauce",
@@ -6871,7 +6871,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-curry-sauce.png"
+    "image": "assets/sprites/v14/catalog/proc-curry-sauce.webp"
   },
   {
     "id": "proc-bbq-sauce",
@@ -6888,7 +6888,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-bbq-sauce.png"
+    "image": "assets/sprites/v14/catalog/proc-bbq-sauce.webp"
   },
   {
     "id": "proc-sweet-chili-sauce",
@@ -6905,7 +6905,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-sweet-chili-sauce.png"
+    "image": "assets/sprites/v14/catalog/proc-sweet-chili-sauce.webp"
   },
   {
     "id": "proc-soy-sauce",
@@ -6922,7 +6922,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-soy-sauce.png"
+    "image": "assets/sprites/v14/catalog/proc-soy-sauce.webp"
   },
   {
     "id": "proc-worcestershire-sauce",
@@ -6939,7 +6939,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-worcestershire-sauce.png"
+    "image": "assets/sprites/v14/catalog/proc-worcestershire-sauce.webp"
   },
   {
     "id": "proc-hot-sauce",
@@ -6956,7 +6956,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-hot-sauce.png"
+    "image": "assets/sprites/v14/catalog/proc-hot-sauce.webp"
   },
   {
     "id": "proc-salad-dressing",
@@ -6973,7 +6973,7 @@
     "shelfLifeDays": 270,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-salad-dressing.png"
+    "image": "assets/sprites/v14/catalog/proc-salad-dressing.webp"
   },
   {
     "id": "proc-instant-noodles",
@@ -6990,7 +6990,7 @@
     "shelfLifeDays": 270,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-instant-noodles.png"
+    "image": "assets/sprites/v14/catalog/proc-instant-noodles.webp"
   },
   {
     "id": "proc-cup-soup",
@@ -7007,7 +7007,7 @@
     "shelfLifeDays": 270,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-cup-soup.png"
+    "image": "assets/sprites/v14/catalog/proc-cup-soup.webp"
   },
   {
     "id": "proc-stock-cubes",
@@ -7024,7 +7024,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-stock-cubes.png"
+    "image": "assets/sprites/v14/catalog/proc-stock-cubes.webp"
   },
   {
     "id": "proc-goulash-spice-mix",
@@ -7041,7 +7041,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-goulash-spice-mix.png"
+    "image": "assets/sprites/v14/catalog/proc-goulash-spice-mix.webp"
   },
   {
     "id": "proc-paprika-powder",
@@ -7058,7 +7058,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-paprika-powder.png"
+    "image": "assets/sprites/v14/catalog/proc-paprika-powder.webp"
   },
   {
     "id": "proc-black-pepper",
@@ -7075,7 +7075,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-black-pepper.png"
+    "image": "assets/sprites/v14/catalog/proc-black-pepper.webp"
   },
   {
     "id": "proc-cinnamon",
@@ -7092,7 +7092,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-cinnamon.png"
+    "image": "assets/sprites/v14/catalog/proc-cinnamon.webp"
   },
   {
     "id": "proc-breadcrumbs",
@@ -7109,7 +7109,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-breadcrumbs.png"
+    "image": "assets/sprites/v14/catalog/proc-breadcrumbs.webp"
   },
   {
     "id": "proc-cornmeal",
@@ -7126,7 +7126,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-cornmeal.png"
+    "image": "assets/sprites/v14/catalog/proc-cornmeal.webp"
   },
   {
     "id": "proc-semolina",
@@ -7143,7 +7143,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-semolina.png"
+    "image": "assets/sprites/v14/catalog/proc-semolina.webp"
   },
   {
     "id": "proc-couscous",
@@ -7160,7 +7160,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-couscous.png"
+    "image": "assets/sprites/v14/catalog/proc-couscous.webp"
   },
   {
     "id": "proc-bulgur",
@@ -7177,7 +7177,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-bulgur.png"
+    "image": "assets/sprites/v14/catalog/proc-bulgur.webp"
   },
   {
     "id": "proc-quinoa",
@@ -7194,7 +7194,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-quinoa.png"
+    "image": "assets/sprites/v14/catalog/proc-quinoa.webp"
   },
   {
     "id": "proc-basmati-rice",
@@ -7211,7 +7211,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-basmati-rice.png"
+    "image": "assets/sprites/v14/catalog/proc-basmati-rice.webp"
   },
   {
     "id": "proc-jasmine-rice",
@@ -7228,7 +7228,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-jasmine-rice.png"
+    "image": "assets/sprites/v14/catalog/proc-jasmine-rice.webp"
   },
   {
     "id": "proc-brown-rice",
@@ -7245,7 +7245,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-brown-rice.png"
+    "image": "assets/sprites/v14/catalog/proc-brown-rice.webp"
   },
   {
     "id": "proc-fusilli",
@@ -7262,7 +7262,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-fusilli.png"
+    "image": "assets/sprites/v14/catalog/proc-fusilli.webp"
   },
   {
     "id": "proc-farfalle",
@@ -7279,7 +7279,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-farfalle.png"
+    "image": "assets/sprites/v14/catalog/proc-farfalle.webp"
   },
   {
     "id": "proc-tagliatelle",
@@ -7296,7 +7296,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-tagliatelle.png"
+    "image": "assets/sprites/v14/catalog/proc-tagliatelle.webp"
   },
   {
     "id": "proc-instant-mash",
@@ -7313,7 +7313,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-instant-mash.png"
+    "image": "assets/sprites/v14/catalog/proc-instant-mash.webp"
   },
   {
     "id": "proc-pancake-mix",
@@ -7330,7 +7330,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-pancake-mix.png"
+    "image": "assets/sprites/v14/catalog/proc-pancake-mix.webp"
   },
   {
     "id": "proc-cake-mix",
@@ -7347,7 +7347,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-cake-mix.png"
+    "image": "assets/sprites/v14/catalog/proc-cake-mix.webp"
   },
   {
     "id": "proc-cocoa-drink-mix",
@@ -7364,7 +7364,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-cocoa-drink-mix.png"
+    "image": "assets/sprites/v14/catalog/proc-cocoa-drink-mix.webp"
   },
   {
     "id": "proc-hazelnut-spread",
@@ -7381,7 +7381,7 @@
     "shelfLifeDays": 365,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-hazelnut-spread.png"
+    "image": "assets/sprites/v14/catalog/proc-hazelnut-spread.webp"
   },
   {
     "id": "proc-marmalade",
@@ -7398,7 +7398,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-marmalade.png"
+    "image": "assets/sprites/v14/catalog/proc-marmalade.webp"
   },
   {
     "id": "proc-maple-syrup",
@@ -7415,7 +7415,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-maple-syrup.png"
+    "image": "assets/sprites/v14/catalog/proc-maple-syrup.webp"
   },
   {
     "id": "proc-granola",
@@ -7432,7 +7432,7 @@
     "shelfLifeDays": 270,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-granola.png"
+    "image": "assets/sprites/v14/catalog/proc-granola.webp"
   },
   {
     "id": "proc-protein-muesli",
@@ -7449,7 +7449,7 @@
     "shelfLifeDays": 270,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-protein-muesli.png"
+    "image": "assets/sprites/v14/catalog/proc-protein-muesli.webp"
   },
   {
     "id": "proc-rice-pudding",
@@ -7466,7 +7466,7 @@
     "shelfLifeDays": 540,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-rice-pudding.png"
+    "image": "assets/sprites/v14/catalog/proc-rice-pudding.webp"
   },
   {
     "id": "proc-canned-peaches",
@@ -7483,7 +7483,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-canned-peaches.png"
+    "image": "assets/sprites/v14/catalog/proc-canned-peaches.webp"
   },
   {
     "id": "proc-canned-pineapple",
@@ -7500,7 +7500,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-canned-pineapple.png"
+    "image": "assets/sprites/v14/catalog/proc-canned-pineapple.webp"
   },
   {
     "id": "proc-fruit-cocktail",
@@ -7517,7 +7517,7 @@
     "shelfLifeDays": 720,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-fruit-cocktail.png"
+    "image": "assets/sprites/v14/catalog/proc-fruit-cocktail.webp"
   },
   {
     "id": "proc-crackers",
@@ -7534,7 +7534,7 @@
     "shelfLifeDays": 270,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-crackers.png"
+    "image": "assets/sprites/v14/catalog/proc-crackers.webp"
   },
   {
     "id": "proc-breadsticks",
@@ -7551,7 +7551,7 @@
     "shelfLifeDays": 270,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/proc-breadsticks.png"
+    "image": "assets/sprites/v14/catalog/proc-breadsticks.webp"
   },
   {
     "id": "chill-tagliatelle",
@@ -7568,7 +7568,7 @@
     "shelfLifeDays": 7,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-tagliatelle.png"
+    "image": "assets/sprites/v14/catalog/chill-tagliatelle.webp"
   },
   {
     "id": "chill-fresh-spaghetti",
@@ -7585,7 +7585,7 @@
     "shelfLifeDays": 7,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-fresh-spaghetti.png"
+    "image": "assets/sprites/v14/catalog/chill-fresh-spaghetti.webp"
   },
   {
     "id": "chill-gnocchi",
@@ -7602,7 +7602,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-gnocchi.png"
+    "image": "assets/sprites/v14/catalog/chill-gnocchi.webp"
   },
   {
     "id": "chill-ravioli-cheese",
@@ -7619,7 +7619,7 @@
     "shelfLifeDays": 10,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-ravioli-cheese.png"
+    "image": "assets/sprites/v14/catalog/chill-ravioli-cheese.webp"
   },
   {
     "id": "chill-tortellini-ham",
@@ -7636,7 +7636,7 @@
     "shelfLifeDays": 10,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-tortellini-ham.png"
+    "image": "assets/sprites/v14/catalog/chill-tortellini-ham.webp"
   },
   {
     "id": "chill-spinach-pasta",
@@ -7653,7 +7653,7 @@
     "shelfLifeDays": 10,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-spinach-pasta.png"
+    "image": "assets/sprites/v14/catalog/chill-spinach-pasta.webp"
   },
   {
     "id": "chill-pizza-dough",
@@ -7670,7 +7670,7 @@
     "shelfLifeDays": 7,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-pizza-dough.png"
+    "image": "assets/sprites/v14/catalog/chill-pizza-dough.webp"
   },
   {
     "id": "chill-puff-pastry",
@@ -7687,7 +7687,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-puff-pastry.png"
+    "image": "assets/sprites/v14/catalog/chill-puff-pastry.webp"
   },
   {
     "id": "chill-filo-pastry",
@@ -7704,7 +7704,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-filo-pastry.png"
+    "image": "assets/sprites/v14/catalog/chill-filo-pastry.webp"
   },
   {
     "id": "chill-fresh-yeast",
@@ -7721,7 +7721,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-fresh-yeast.png"
+    "image": "assets/sprites/v14/catalog/chill-fresh-yeast.webp"
   },
   {
     "id": "chill-hummus",
@@ -7738,7 +7738,7 @@
     "shelfLifeDays": 10,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-hummus.png"
+    "image": "assets/sprites/v14/catalog/chill-hummus.webp"
   },
   {
     "id": "chill-tzatziki",
@@ -7755,7 +7755,7 @@
     "shelfLifeDays": 10,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-tzatziki.png"
+    "image": "assets/sprites/v14/catalog/chill-tzatziki.webp"
   },
   {
     "id": "chill-guacamole",
@@ -7772,7 +7772,7 @@
     "shelfLifeDays": 7,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-guacamole.png"
+    "image": "assets/sprites/v14/catalog/chill-guacamole.webp"
   },
   {
     "id": "chill-coleslaw",
@@ -7789,7 +7789,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-coleslaw.png"
+    "image": "assets/sprites/v14/catalog/chill-coleslaw.webp"
   },
   {
     "id": "chill-potato-salad",
@@ -7806,7 +7806,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-potato-salad.png"
+    "image": "assets/sprites/v14/catalog/chill-potato-salad.webp"
   },
   {
     "id": "chill-egg-salad",
@@ -7823,7 +7823,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-egg-salad.png"
+    "image": "assets/sprites/v14/catalog/chill-egg-salad.webp"
   },
   {
     "id": "chill-tuna-salad",
@@ -7840,7 +7840,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-tuna-salad.png"
+    "image": "assets/sprites/v14/catalog/chill-tuna-salad.webp"
   },
   {
     "id": "chill-chicken-salad",
@@ -7857,7 +7857,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-chicken-salad.png"
+    "image": "assets/sprites/v14/catalog/chill-chicken-salad.webp"
   },
   {
     "id": "chill-pasta-salad",
@@ -7874,7 +7874,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-pasta-salad.png"
+    "image": "assets/sprites/v14/catalog/chill-pasta-salad.webp"
   },
   {
     "id": "chill-surimi",
@@ -7891,7 +7891,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-surimi.png"
+    "image": "assets/sprites/v14/catalog/chill-surimi.webp"
   },
   {
     "id": "chill-smoked-salmon",
@@ -7908,7 +7908,7 @@
     "shelfLifeDays": 10,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-smoked-salmon.png"
+    "image": "assets/sprites/v14/catalog/chill-smoked-salmon.webp"
   },
   {
     "id": "chill-marinated-herring",
@@ -7925,7 +7925,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-marinated-herring.png"
+    "image": "assets/sprites/v14/catalog/chill-marinated-herring.webp"
   },
   {
     "id": "chill-smoked-trout",
@@ -7942,7 +7942,7 @@
     "shelfLifeDays": 10,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-smoked-trout.png"
+    "image": "assets/sprites/v14/catalog/chill-smoked-trout.webp"
   },
   {
     "id": "chill-tomato-soup",
@@ -7959,7 +7959,7 @@
     "shelfLifeDays": 7,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-tomato-soup.png"
+    "image": "assets/sprites/v14/catalog/chill-tomato-soup.webp"
   },
   {
     "id": "chill-chicken-soup",
@@ -7976,7 +7976,7 @@
     "shelfLifeDays": 7,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-chicken-soup.png"
+    "image": "assets/sprites/v14/catalog/chill-chicken-soup.webp"
   },
   {
     "id": "chill-goulash-soup",
@@ -7993,7 +7993,7 @@
     "shelfLifeDays": 7,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-goulash-soup.png"
+    "image": "assets/sprites/v14/catalog/chill-goulash-soup.webp"
   },
   {
     "id": "chill-chicken-rice-meal",
@@ -8010,7 +8010,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-chicken-rice-meal.png"
+    "image": "assets/sprites/v14/catalog/chill-chicken-rice-meal.webp"
   },
   {
     "id": "chill-beef-stew-meal",
@@ -8027,7 +8027,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-beef-stew-meal.png"
+    "image": "assets/sprites/v14/catalog/chill-beef-stew-meal.webp"
   },
   {
     "id": "chill-veg-curry-meal",
@@ -8044,7 +8044,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-veg-curry-meal.png"
+    "image": "assets/sprites/v14/catalog/chill-veg-curry-meal.webp"
   },
   {
     "id": "chill-sushi-set",
@@ -8061,7 +8061,7 @@
     "shelfLifeDays": 3,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-sushi-set.png"
+    "image": "assets/sprites/v14/catalog/chill-sushi-set.webp"
   },
   {
     "id": "chill-maki-rolls",
@@ -8078,7 +8078,7 @@
     "shelfLifeDays": 3,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-maki-rolls.png"
+    "image": "assets/sprites/v14/catalog/chill-maki-rolls.webp"
   },
   {
     "id": "chill-chicken-wrap",
@@ -8095,7 +8095,7 @@
     "shelfLifeDays": 3,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-chicken-wrap.png"
+    "image": "assets/sprites/v14/catalog/chill-chicken-wrap.webp"
   },
   {
     "id": "chill-ham-cheese-sandwich",
@@ -8112,7 +8112,7 @@
     "shelfLifeDays": 3,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-ham-cheese-sandwich.png"
+    "image": "assets/sprites/v14/catalog/chill-ham-cheese-sandwich.webp"
   },
   {
     "id": "chill-baguette-sandwich",
@@ -8129,7 +8129,7 @@
     "shelfLifeDays": 3,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-baguette-sandwich.png"
+    "image": "assets/sprites/v14/catalog/chill-baguette-sandwich.webp"
   },
   {
     "id": "chill-panini",
@@ -8146,7 +8146,7 @@
     "shelfLifeDays": 3,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-panini.png"
+    "image": "assets/sprites/v14/catalog/chill-panini.webp"
   },
   {
     "id": "chill-quiche-lorraine",
@@ -8163,7 +8163,7 @@
     "shelfLifeDays": 7,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-quiche-lorraine.png"
+    "image": "assets/sprites/v14/catalog/chill-quiche-lorraine.webp"
   },
   {
     "id": "chill-spinach-quiche",
@@ -8180,7 +8180,7 @@
     "shelfLifeDays": 7,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-spinach-quiche.png"
+    "image": "assets/sprites/v14/catalog/chill-spinach-quiche.webp"
   },
   {
     "id": "chill-falafel",
@@ -8197,7 +8197,7 @@
     "shelfLifeDays": 10,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-falafel.png"
+    "image": "assets/sprites/v14/catalog/chill-falafel.webp"
   },
   {
     "id": "chill-tofu",
@@ -8214,7 +8214,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-tofu.png"
+    "image": "assets/sprites/v14/catalog/chill-tofu.webp"
   },
   {
     "id": "chill-smoked-tofu",
@@ -8231,7 +8231,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-smoked-tofu.png"
+    "image": "assets/sprites/v14/catalog/chill-smoked-tofu.webp"
   },
   {
     "id": "chill-tempeh",
@@ -8248,7 +8248,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-tempeh.png"
+    "image": "assets/sprites/v14/catalog/chill-tempeh.webp"
   },
   {
     "id": "chill-vegan-slices",
@@ -8265,7 +8265,7 @@
     "shelfLifeDays": 10,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-vegan-slices.png"
+    "image": "assets/sprites/v14/catalog/chill-vegan-slices.webp"
   },
   {
     "id": "chill-vegan-cheese",
@@ -8282,7 +8282,7 @@
     "shelfLifeDays": 21,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-vegan-cheese.png"
+    "image": "assets/sprites/v14/catalog/chill-vegan-cheese.webp"
   },
   {
     "id": "chill-plant-yogurt",
@@ -8299,7 +8299,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-plant-yogurt.png"
+    "image": "assets/sprites/v14/catalog/chill-plant-yogurt.webp"
   },
   {
     "id": "chill-tiramisu",
@@ -8316,7 +8316,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-tiramisu.png"
+    "image": "assets/sprites/v14/catalog/chill-tiramisu.webp"
   },
   {
     "id": "chill-panna-cotta",
@@ -8333,7 +8333,7 @@
     "shelfLifeDays": 7,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-panna-cotta.png"
+    "image": "assets/sprites/v14/catalog/chill-panna-cotta.webp"
   },
   {
     "id": "chill-chocolate-mousse",
@@ -8350,7 +8350,7 @@
     "shelfLifeDays": 7,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-chocolate-mousse.png"
+    "image": "assets/sprites/v14/catalog/chill-chocolate-mousse.webp"
   },
   {
     "id": "chill-cheesecake-slice",
@@ -8367,7 +8367,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-cheesecake-slice.png"
+    "image": "assets/sprites/v14/catalog/chill-cheesecake-slice.webp"
   },
   {
     "id": "chill-quark-dessert",
@@ -8384,7 +8384,7 @@
     "shelfLifeDays": 10,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-quark-dessert.png"
+    "image": "assets/sprites/v14/catalog/chill-quark-dessert.webp"
   },
   {
     "id": "chill-kefir-strawberry",
@@ -8401,7 +8401,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-kefir-strawberry.png"
+    "image": "assets/sprites/v14/catalog/chill-kefir-strawberry.webp"
   },
   {
     "id": "chill-ayran",
@@ -8418,7 +8418,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-ayran.png"
+    "image": "assets/sprites/v14/catalog/chill-ayran.webp"
   },
   {
     "id": "chill-fresh-orange-juice",
@@ -8435,7 +8435,7 @@
     "shelfLifeDays": 7,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-fresh-orange-juice.png"
+    "image": "assets/sprites/v14/catalog/chill-fresh-orange-juice.webp"
   },
   {
     "id": "chill-green-smoothie",
@@ -8452,7 +8452,7 @@
     "shelfLifeDays": 7,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-green-smoothie.png"
+    "image": "assets/sprites/v14/catalog/chill-green-smoothie.webp"
   },
   {
     "id": "chill-cold-brew",
@@ -8469,7 +8469,7 @@
     "shelfLifeDays": 14,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-cold-brew.png"
+    "image": "assets/sprites/v14/catalog/chill-cold-brew.webp"
   },
   {
     "id": "chill-iced-latte",
@@ -8486,7 +8486,7 @@
     "shelfLifeDays": 10,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-iced-latte.png"
+    "image": "assets/sprites/v14/catalog/chill-iced-latte.webp"
   },
   {
     "id": "chill-marinated-wings",
@@ -8503,7 +8503,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-marinated-wings.png"
+    "image": "assets/sprites/v14/catalog/chill-marinated-wings.webp"
   },
   {
     "id": "chill-gyros-strips",
@@ -8520,7 +8520,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-gyros-strips.png"
+    "image": "assets/sprites/v14/catalog/chill-gyros-strips.webp"
   },
   {
     "id": "chill-cevapcici",
@@ -8537,7 +8537,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-cevapcici.png"
+    "image": "assets/sprites/v14/catalog/chill-cevapcici.webp"
   },
   {
     "id": "chill-burger-patties",
@@ -8554,7 +8554,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-burger-patties.png"
+    "image": "assets/sprites/v14/catalog/chill-burger-patties.webp"
   },
   {
     "id": "chill-meatballs",
@@ -8571,7 +8571,7 @@
     "shelfLifeDays": 5,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-meatballs.png"
+    "image": "assets/sprites/v14/catalog/chill-meatballs.webp"
   },
   {
     "id": "chill-spring-rolls",
@@ -8588,7 +8588,7 @@
     "shelfLifeDays": 7,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-spring-rolls.png"
+    "image": "assets/sprites/v14/catalog/chill-spring-rolls.webp"
   },
   {
     "id": "chill-dumplings",
@@ -8605,7 +8605,7 @@
     "shelfLifeDays": 7,
     "hero": false,
     "parkside": false,
-    "image": "assets/sprites/v14/catalog/chill-dumplings.png"
+    "image": "assets/sprites/v14/catalog/chill-dumplings.webp"
   }
 ];
   global.FF_CATEGORIES = FF_CATEGORIES;
