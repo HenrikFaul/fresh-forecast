@@ -1460,3 +1460,30 @@ table.data,.log-table{display:table;width:max-content;min-width:100%}
 .ls-controls{background:linear-gradient(135deg,#ffffff,#eef6ff)}
 @media (max-width:560px){.ls-controls{grid-template-columns:1fr 1fr;gap:10px;padding:12px}.ls-ctl small{display:none}.ls-stage{min-height:400px}}
 .ls-stage{min-height:min(64dvh,600px)}
+
+/* ---- Photoreal plate Live Store (2026-12-20) ---- */
+.ls-layout{grid-template-columns:minmax(0,1fr) 320px}
+.ls-stage{aspect-ratio:16/9;min-height:0!important;height:auto;background:#1a140e}
+.ls-stage canvas{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.ls-stage.zoomed{cursor:grab;touch-action:none}
+.ls-stage.zoomed canvas{transform:scale(1.9)}
+.ls-stage-tools{position:absolute;top:14px;right:14px;z-index:4;display:flex;gap:8px}
+.ls-stage-tools button{border:1px solid rgba(6,38,92,.18);background:rgba(255,255,255,.94);
+  color:#16335e;font-weight:850;font-size:13px;border-radius:999px;padding:8px 14px;cursor:pointer;
+  box-shadow:0 6px 18px rgba(4,26,61,.18)}
+.ls-stage-tools button.off{opacity:.55}
+.ls-stage .store-clock{background:rgba(255,255,255,.92);backdrop-filter:blur(6px)}
+.store-stage{aspect-ratio:16/9}
+@media (max-width:980px){.ls-layout{grid-template-columns:1fr}}
+@media (max-width:560px){
+  .ls-stage{min-height:0!important}
+  .ls-stage .store-clock{top:8px;left:8px;padding:6px 10px;font-size:12px;max-width:62%}
+  .ls-stage .store-clock .bar{display:none}
+  .ls-stage-tools{top:8px;right:8px}
+  .ls-stage-tools button{padding:6px 10px;font-size:12px}
+}
+main:has(.ls-layout){max-width:min(1780px,98vw)}
+@media (min-width:981px){.ls-layout{grid-template-columns:minmax(0,1fr) 300px}}
+.ls-layout>*{min-width:0}
+.ls-stage{width:100%}
+.ls-stage::before,.ls-stage::after{display:none!important}

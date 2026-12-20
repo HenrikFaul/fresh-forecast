@@ -5,8 +5,8 @@
   var I = window.FreshForecastIntelligence;
   var app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
-  var ASSET_V = '?v=20261220h';
-  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220h'; }
+  var ASSET_V = '?v=20261220i';
+  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220i'; }
 
   /* ---------------- helpers ---------------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -457,7 +457,7 @@
         'Every model in this game really runs in your browser.</p>' +
       '</div>' +
       '<div class="hero-art">' +
-        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261220h" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
+        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261220i" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
         '<div class="float-card fc-weather"><small>☀ Budapest now · Open-Meteo live</small><b id="liveWeather">21°C</b> <span class="up" id="liveWeatherSub">seeded · updating live</span></div>' +
         '<div class="float-card fc-stock"><small>▥ Stock availability</small><b id="liveStock">92%</b> <span class="up" id="liveDemand">+18% demand signal</span><div class="mini-bar"><i id="liveStockBar" style="width:92%"></i></div></div>' +
         '<div class="float-card fc-today"><small>🧾 Today\'s sales · live</small><b id="liveSales">€12,480</b> <span class="up">counting…</span></div>' +
@@ -472,7 +472,7 @@
       '<div class="hero-ctas"><button class="btn btn-primary" id="showcaseLive">🏪 Open Live Store</button>' +
       '<button class="btn btn-blue" id="showcasePlay">▶ Play Recruiter Mode · 3 min</button>' +
       '<button class="btn btn-ghost" id="showcaseFull">Full pilot · 3 days</button></div></div>' +
-      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220h" alt="Fresh Forecast isometric store game">' +
+      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220i" alt="Fresh Forecast isometric store game">' +
       '<span class="fx-burst b3" aria-hidden="true">AKCIÓ<br>-30%</span><span class="game-play-badge">▶ PLAY</span></button></section>' +
     parksideStripHtml() +
     '<section class="mode-strip">' +
@@ -1189,7 +1189,9 @@
       '<div class="store-stage ls-stage" id="stage"><canvas id="storeCanvas" aria-label="Live store simulation with walking customers, scanning checkouts and restockers"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">Live Store · open</span>' +
         '<div class="bar"><i id="clockBar" style="width:100%"></i></div>' +
-        '<span id="fpsChip" class="muted" style="font-size:12px">FPS — · quality high</span></div></div>' +
+        '<span id="fpsChip" class="muted" style="font-size:12px">FPS — · quality high</span></div>' +
+        '<div class="ls-stage-tools"><button id="lsLabels" type="button">🏷 Labels</button>' +
+        '<button id="lsZoom" type="button">🔍 Zoom</button></div></div>' +
       '<aside class="card events-panel"><h3>Live metrics <span class="live-dot">● LIVE</span></h3>' +
         '<div class="ls-metrics" id="lsMetrics"></div>' +
         '<canvas id="lsSpark" width="260" height="64" aria-label="Sales and footfall sparkline"></canvas>' +
@@ -1198,12 +1200,38 @@
         '<div class="event-feed" id="eventFeed" aria-live="polite"></div></aside>' +
     '</div>' +
     '<section class="card panel" style="margin-top:14px"><h3>What you are watching</h3>' +
-      '<p>Walk-cycle sprites from rigged Meshy models, collision/separation physics (zero-overlap soak-tested), ' +
+      '<p>Full HD photoreal store plate, walk-cycle sprites from rigged Meshy models on a mapped aisle graph with separation, ' +
       'price-elastic footfall, promo-driven stock depletion, Erlang-style queueing at 1–4 tills, item-by-item ' +
       'scanning with bag packing, and restockers who fetch the emptiest department first. ' +
-      'Honest label: a browser simulation with sprite animation — not a AAA 3D engine, and every number is synthetic.</p></section>',
+      'Honest label: a photoreal generated store plate with live sprite-animated agents — not real-time 3D, and every number is synthetic.</p></section>',
     'livestore');
     startStoreSim(Infinity, { sandbox: true });
+    document.getElementById('lsLabels').onclick = function () {
+      if (sim) sim.labels = !sim.labels;
+      this.classList.toggle('off', sim && !sim.labels);
+    };
+    document.getElementById('lsZoom').onclick = function () {
+      var st = document.getElementById('stage');
+      st.classList.toggle('zoomed');
+      this.textContent = st.classList.contains('zoomed') ? '🔍 Reset' : '🔍 Zoom';
+    };
+    (function () {
+      var st = document.getElementById('stage'), cv = document.getElementById('storeCanvas');
+      var drag = null;
+      st.addEventListener('pointerdown', function (e) {
+        if (!st.classList.contains('zoomed')) return;
+        drag = { x: e.clientX, y: e.clientY,
+          ox: Number(cv.dataset.ox || 0), oy: Number(cv.dataset.oy || 0) };
+        st.setPointerCapture(e.pointerId);
+      });
+      st.addEventListener('pointermove', function (e) {
+        if (!drag) return;
+        var ox = drag.ox + (e.clientX - drag.x), oy = drag.oy + (e.clientY - drag.y);
+        cv.dataset.ox = ox; cv.dataset.oy = oy;
+        cv.style.transform = 'scale(1.9) translate(' + (ox / 1.9) + 'px,' + (oy / 1.9) + 'px)';
+      });
+      st.addEventListener('pointerup', function () { drag = null; });
+    })();
     document.getElementById('lsPlay').onclick = function () { LS.sandbox = false; startGame('recruiter'); };
     var price = document.getElementById('lsPrice');
     price.oninput = function () {
@@ -1303,7 +1331,7 @@
       hudCard('#d97706', '≡', 'Queue', 'hudQueue', '0', 'at ' + G.checkouts + ' checkouts') +
       hudCard('#b4232a', '!', 'Waste risk', 'hudWaste', 'Low', 'near-expiry lines') +
     '</div>' +
-    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220h" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
+    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220i" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
     '<div class="store-layout">' +
       '<div class="store-stage" id="stage"><canvas id="storeCanvas" aria-label="Isometric live store simulation"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">Day ' + (G.dayIndex + 1) + ' · 08:00</span>' +
@@ -1385,6 +1413,7 @@
 
   function startStoreSim(duration, opts) {
     opts = opts || {};
+    return startPlateSim(duration, opts);
     var canvas = document.getElementById('storeCanvas');
     var stage = document.getElementById('stage');
     var ctx = canvas.getContext('2d');
@@ -1584,6 +1613,7 @@
   }
 
   function lsSpawnCustomer(rng) {
+    if (sim.plate) { plateSpawn(rng, false); return true; }
     var sp = FFPhysics.spawnPoint(sim.nextId);
     var clear = sim.agents.every(function (o) { return Math.hypot(o.x - sp.x, o.y - sp.y) > 0.68; });
     if (!clear) return false;
@@ -1983,6 +2013,578 @@
      so nobody is ever drawn on top of furniture that stands in front
      of them. Agents also collide with fixture footprints in
      stepAgents(), so feet always stay on open floor. */
+  /* ================================================================
+   * PHOTOREAL PLATE LIVE STORE (2026-12-20 rebuild)
+   * Background: generated 1920x1080 photoreal supermarket plate
+   * (assets/store-plate.webp, no people / no logos / no readable
+   * text). Agents live in plate-normalized coordinates and walk a
+   * hand-mapped aisle graph over the photograph: entrance (right),
+   * front aisle, vertical gondola corridors, back fridge aisle,
+   * produce (right), bakery (back right), freezer islands (left),
+   * four blue checkouts (foreground left). Perspective scale +
+   * contact shadows + Meshy walk-cycle sprites. The isometric
+   * renderer below remains only as a fallback if the plate fails.
+   * ================================================================ */
+  var PLATE_IMG = new Image();
+  PLATE_IMG.src = 'assets/store-plate.webp' + ASSET_V;
+  var PLATE = {
+    frontY: 0.685, backY: 0.240,
+    lanes: [0.105, 0.255, 0.362, 0.500, 0.715],
+    entrance: { x: 0.905, y: 0.865 }, doorIn: { x: 0.848, y: 0.725 },
+    backroom: { x: 0.035, y: 0.615 },
+    tills: [0.075, 0.185, 0.295, 0.405],
+    depts: {
+      produce: { x: 0.722, y: 0.455, lx: 0.820, ly: 0.335, zone: [0.720, 0.300, 0.270, 0.210] },
+      bakery:  { x: 0.722, y: 0.285, lx: 0.725, ly: 0.140, zone: [0.700, 0.095, 0.290, 0.150] },
+      dairy:   { x: 0.270, y: 0.238, lx: 0.270, ly: 0.165, zone: [0.150, 0.105, 0.240, 0.125] },
+      meat:    { x: 0.460, y: 0.238, lx: 0.460, ly: 0.165, zone: [0.395, 0.105, 0.190, 0.125] },
+      frozen:  { x: 0.198, y: 0.455, lx: 0.072, ly: 0.305, zone: [0.000, 0.250, 0.170, 0.300] },
+      drinks:  { x: 0.578, y: 0.632, lx: 0.635, ly: 0.505, zone: [0.545, 0.430, 0.150, 0.200] },
+      promo:   { x: 0.520, y: 0.652, lx: 0.520, ly: 0.600, zone: [0.475, 0.615, 0.095, 0.075] }
+    }
+  };
+  function plateQueueSlot(till, slot) {
+    var x = PLATE.tills[till];
+    var ys = [0.712, 0.672, 0.638, 0.606, 0.576, 0.548];
+    return { x: x + slot * 0.012, y: ys[Math.min(slot, ys.length - 1)] };
+  }
+  function plateRoute(a, to) {
+    var pts = [];
+    var dx = Math.abs(to.x - a.px), dy = Math.abs(to.y - a.py);
+    if (dx < 0.03 && dy < 0.09) return [to];
+    // Entrance / exit leg
+    if (a.px > 0.80 && a.py > 0.70) pts.push(PLATE.doorIn);
+    if (to.x > 0.80 && to.y > 0.70) {
+      pts.push({ x: 0.715, y: PLATE.frontY }, PLATE.doorIn, to);
+      return pts;
+    }
+    var viaY = (to.y > 0.58 || a.py > 0.58) ? PLATE.frontY : PLATE.backY;
+    // Same vertical corridor: walk straight along it.
+    var sameLane = PLATE.lanes.some(function (lx) {
+      return Math.abs(a.px - lx) < 0.045 && Math.abs(to.x - lx) < 0.075;
+    });
+    if (sameLane && a.py < 0.70 && to.y < 0.70) return [to];
+    if (Math.abs(a.py - viaY) > 0.02) pts.push({ x: a.px, y: viaY });
+    if (Math.abs(to.x - a.px) > 0.015) pts.push({ x: to.x, y: viaY });
+    pts.push(to);
+    return pts;
+  }
+  function plateGo(a, to) { a.path = plateRoute(a, to); a.tx = to.x; a.ty = to.y; }
+  function plateDeptSpot(a, dept) {
+    var d = PLATE.depts[dept];
+    var slot = ((a.id + a.visits) % 3) - 1;
+    return { x: d.x + slot * 0.020, y: d.y + ((a.id + a.visits) % 2) * 0.022 };
+  }
+  function plateShopTarget(a, rng) {
+    var depts = ['produce', 'bakery', 'dairy', 'meat', 'frozen', 'drinks'];
+    a.visits++;
+    if (sim.sandbox && LS.promo && rng() < 0.34) a.currentDept = 'promo';
+    else a.currentDept = depts[Math.floor(rng() * depts.length)];
+    a.pickedVisit = false;
+    a.state = 'shop'; a.pose = 'pick';
+    plateGo(a, plateDeptSpot(a, a.currentDept));
+  }
+  function plateJoinQueue(a) {
+    var counts = [0, 0, 0, 0];
+    sim.agents.forEach(function (o) {
+      if (o !== a && o.state === 'queue' && o.till >= 0) counts[o.till]++;
+    });
+    var till = 0;
+    for (var t = 1; t < openTills(); t++) if (counts[t] < counts[till]) till = t;
+    a.till = till; a.slot = counts[till];
+    a.state = 'queue'; a.pose = 'pay'; a.paid = false;
+    a.items = Math.max(2, (a.pickedItems || 0) + 2); a.scanned = 0; a.scanT = 0;
+    a.basketEur = a.items * (2.2 + (a.seed || 0.5) * 3.4) *
+      (1 + (sim.sandbox ? LS.price : 0) / 100);
+    plateGo(a, plateQueueSlot(till, a.slot));
+  }
+  function plateAdvanceQueues() {
+    for (var t = 0; t < 4; t++) {
+      var line = sim.agents.filter(function (o) {
+        return o.state === 'queue' && o.till === t;
+      }).sort(function (a, b) { return a.slot - b.slot; });
+      line.forEach(function (o, idx) {
+        if (o.slot !== idx) { o.slot = idx; plateGo(o, plateQueueSlot(t, idx)); }
+      });
+    }
+  }
+  function plateSpawn(rng, initial) {
+    var id = sim.nextId++;
+    var a = { id: id, staff: false, role: 'customer', state: 'enter', wait: 0,
+      px: PLATE.entrance.x, py: PLATE.entrance.y, path: [], vx: 0, vy: 0,
+      till: -1, slot: -1, visits: 0, pickedItems: 0, seed: rng(),
+      speed: 0.084 + rng() * 0.030, cart: rng() > 0.58, basket: rng() > 0.45,
+      meshy: MESHY_CUSTOMERS[id % 4], archetype: id % 8, dir: 1, pose: 'walk',
+      moving: false, frameDist: rng() * 4, color: '#33465f' };
+    if (initial) {
+      var depts = ['produce', 'bakery', 'dairy', 'meat', 'frozen', 'drinks', 'promo'];
+      var spots = [
+        { x: 0.255, y: 0.45 }, { x: 0.362, y: 0.52 }, { x: 0.715, y: 0.55 },
+        { x: 0.105, y: 0.55 }, { x: 0.500, y: 0.685 }, { x: 0.362, y: 0.34 },
+        { x: 0.255, y: 0.60 }, { x: 0.715, y: 0.40 }, { x: 0.105, y: 0.34 },
+        { x: 0.640, y: 0.685 }, { x: 0.450, y: 0.240 }, { x: 0.180, y: 0.685 }
+      ];
+      var s = spots[id % spots.length];
+      a.px = s.x + (rng() - 0.5) * 0.02; a.py = s.y + (rng() - 0.5) * 0.03;
+      a.currentDept = depts[id % depts.length];
+      if (id % 5 === 4) { plateJoinQueue(a); }
+      else { a.state = 'shop'; a.pose = 'pick'; a.wait = 0; a.pickedVisit = false;
+        plateGo(a, plateDeptSpot(a, a.currentDept)); }
+    } else {
+      sim.entered++; sim.doorGlowAt = performance.now();
+      plateShopTarget(a, rng); a.state = 'enter';
+    }
+    sim.agents.push(a);
+    return a;
+  }
+  function startPlateSim(duration, opts) {
+    opts = opts || {};
+    var canvas = document.getElementById('storeCanvas');
+    var stage = document.getElementById('stage');
+    var ctx = canvas.getContext('2d');
+    var rng = E.createRng ? E.createRng(G.seed + G.dayIndex * 977 + 4242) : Math.random;
+    if (!opts.sandbox) {
+      LS.cashiers = clamp(G.checkouts || 2, 1, 4);
+      LS.restockers = 2; LS.price = 0;
+      LS.promo = E.PRODUCTS.some(function (p) {
+        return G.decisions[p.id] && G.decisions[p.id].discountPct > 0;
+      });
+    }
+    sim = { t: 0, duration: duration, speed: 1, last: performance.now(), raf: null,
+      projection: projectDay(), agents: [], eventsFired: {}, finished: false,
+      metrics: null, worstOverlaps: 0, minAgentDist: Infinity,
+      sandbox: !!opts.sandbox, rng: rng, nextId: 100, plate: true,
+      stock: { produce: 84, bakery: 78, dairy: 88, meat: 72, frozen: 90, drinks: 82, promo: 68 },
+      salesEur: 0, lostSales: 0, served: 0, entered: 0, picked: 0,
+      scanFx: {}, history: [], _spawnAt: 0, _histAt: 0, _eventAt: {},
+      labels: true, doorGlowAt: 0 };
+    window.__ffSim = sim;
+    // Staff: 4 cashiers, 3 restockers, 1 manager.
+    var staffDefs = [];
+    for (var ci = 0; ci < 4; ci++) staffDefs.push({ role: 'cashier', tillIdx: ci,
+      x: PLATE.tills[ci] + 0.040, y: 0.845 });
+    for (var ri = 0; ri < 3; ri++) staffDefs.push({ role: 'restocker', restIdx: ri,
+      x: PLATE.backroom.x + ri * 0.035, y: PLATE.backroom.y + ri * 0.03 });
+    staffDefs.push({ role: 'manager', x: 0.575, y: PLATE.frontY });
+    staffDefs.forEach(function (s, i) {
+      sim.agents.push({ id: 50 + i, staff: true, role: s.role,
+        tillIdx: s.tillIdx, restIdx: s.restIdx, state: 'staff', wait: 0,
+        px: s.x, py: s.y, path: [], vx: 0, vy: 0, till: -1, slot: -1,
+        visits: 0, seed: rng(), speed: 0.096, cart: false, basket: false,
+        meshy: 'char_store_worker', archetype: 8, dir: 1,
+        pose: s.role === 'cashier' ? 'pay' : 'idle', moving: false,
+        frameDist: rng() * 4, color: '#0b4ea2' });
+    });
+    var initial = window.innerWidth < 640 ? 12 : 16;
+    for (var n = 0; n < initial; n++) plateSpawn(rng, true);
+    sim.entered = initial;
+    pushEvent('Store opened', 'Photoreal pilot store live — customers, queues and shelves are simulated in real time.', '#0b7a55', '✓');
+    pushEvent('Delivery arrived', 'Morning replenishment checked in; restockers work from the back room.', '#0b4ea2', '▣');
+    if (!sim.sandbox && G.extraIncident) pushEvent('Mini-incident',
+      'One checkout is degraded — queues will build faster. Extra checkout recommended.', '#b4232a', '!');
+
+    function resize() {
+      var r = stage.getBoundingClientRect();
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      var w = Math.max(320, Math.min(1920, r.width * dpr));
+      canvas.width = Math.round(w);
+      canvas.height = Math.round(w * 9 / 16);
+      sim.W = canvas.width; sim.H = canvas.height;
+    }
+    resize();
+    sim._resize = resize;
+    window.addEventListener('resize', resize);
+    sim.quality = I ? I.createQualityController({ targetFps: 50 }) : null;
+    sim.accumulator = 0;
+    function frame(now) {
+      if (!sim) return;
+      var rawDt = now - sim.last;
+      var dt = Math.min(80, rawDt); sim.last = now;
+      if (sim.quality) {
+        var q = sim.quality.frame(Math.max(1, rawDt), now);
+        sim.qualityState = q;
+        if (!sim._fpsAt || now - sim._fpsAt > 500) {
+          sim._fpsAt = now;
+          setText('fpsChip', 'FPS ' + q.fps + ' · Full HD plate · quality ' + q.label);
+        }
+      }
+      if (sim.speed > 0 && !sim.finished) {
+        sim.t += dt * sim.speed;
+        sim.accumulator += dt * sim.speed;
+        var stepMs = 1000 / 60, guard = 0;
+        while (sim.accumulator >= stepMs && guard++ < 8) {
+          plateStep(stepMs / 1000, rng);
+          sim.accumulator -= stepMs;
+        }
+        if (guard >= 8) sim.accumulator = 0;
+        if (!sim._hudAt || now - sim._hudAt > 120) { sim._hudAt = now; updateHud(); }
+        if (!sim.sandbox) fireTimedEvents();
+      }
+      drawPlateStore(ctx);
+      if (!sim.sandbox && sim.t >= sim.duration && !sim.finished) { finishStoreDay(); return; }
+      sim.raf = requestAnimationFrame(frame);
+    }
+    sim.raf = requestAnimationFrame(frame);
+  }
+
+  function plateStep(dt, rng) {
+    plateAdvanceQueues();
+    lsSandboxTick(dt, rng);
+    // Footfall control also in pilot mode (fixed target).
+    if (!sim.sandbox && sim.t - sim._spawnAt > 1200) {
+      sim._spawnAt = sim.t;
+      var cust = sim.agents.filter(function (a) { return !a.staff; }).length;
+      if (cust < 16) plateSpawn(rng, false);
+    }
+    sim.agents.forEach(function (a) {
+      // --- decisions when idle / arrived ---
+      var arrived = !a.path || a.path.length === 0;
+      if (a.staff && a.role === 'cashier') {
+        var active = a.tillIdx < openTills();
+        var home = active ? { x: PLATE.tills[a.tillIdx] + 0.040, y: 0.845 }
+                          : { x: 0.545 + a.tillIdx * 0.035, y: 0.800 };
+        if (Math.hypot(home.x - a.px, home.y - a.py) > 0.012 && arrived) plateGo(a, home);
+        a.pose = arrived && Math.hypot(home.x - a.px, home.y - a.py) <= 0.012 ? 'pay' : 'walk';
+      } else if (a.wait > 0) {
+        a.wait -= dt;
+        if (!a.staff && a.state === 'shop' && !a.pickedVisit && arrived) {
+          a.pickedVisit = true; lsPick(a, rng);
+        }
+        if (a.state === 'queue' && a.slot === 0 && a.paid && a.scanned < (a.items || 0)) {
+          a.scanT = (a.scanT || 0) + dt;
+          if (a.scanT >= 0.42) {
+            a.scanT = 0; a.scanned++;
+            sim.scanFx[a.till] = { at: performance.now(),
+              price: a.basketEur / a.items, scanned: a.scanned, items: a.items };
+          }
+        }
+        a.pose = a.state === 'shop' || (a.staff && a.role === 'restocker') ? 'pick'
+          : a.state === 'queue' ? 'pay' : 'idle';
+      } else if (arrived) {
+        if (a.staff && a.role === 'manager') {
+          var spots = [{ x: 0.575, y: PLATE.frontY }, { x: 0.362, y: PLATE.frontY },
+            { x: 0.715, y: 0.52 }, { x: 0.255, y: PLATE.backY }];
+          plateGo(a, spots[(a.visits++) % spots.length]);
+          a.wait = 2 + rng() * 3;
+        } else if (a.staff && a.role === 'restocker') {
+          if (a.restIdx >= LS.restockers) {
+            plateGo(a, { x: PLATE.backroom.x + a.restIdx * 0.035,
+              y: PLATE.backroom.y + a.restIdx * 0.03 });
+            a.wait = 1.5; a.pose = 'idle';
+          } else if (a.restockDept && sim.stock[a.restockDept] < 96) {
+            sim.stock[a.restockDept] = Math.min(100, sim.stock[a.restockDept] + 26);
+            if (sim.t - (sim._eventAt['refill' + a.restockDept] || -99999) > 25000) {
+              sim._eventAt['refill' + a.restockDept] = sim.t;
+              lsEvent('Restocked ' + (a.restockDept === 'promo' ? 'promo island'
+                : dName(deptById(a.restockDept))),
+                'Shelf back to ' + Math.round(sim.stock[a.restockDept]) + '%.', '#0b7a55', '▣');
+            }
+            a.restockDept = null; a.wait = 0.9; a.pose = 'pick';
+            plateGo(a, PLATE.backroom);
+          } else {
+            var worst = null, worstVal = 101;
+            Object.keys(sim.stock).forEach(function (k) {
+              if (k === 'promo' && !LS.promo) return;
+              if (sim.stock[k] < worstVal) { worstVal = sim.stock[k]; worst = k; }
+            });
+            a.restockDept = worst;
+            plateGo(a, plateDeptSpot(a, worst));
+            a.wait = 0.3;
+          }
+        } else if (!a.staff && (a.state === 'enter' || a.state === 'shop')) {
+          if (a.state === 'shop' && !a.pickedVisit) {
+            lsPick(a, rng); a.pickedVisit = true;
+            a.wait = 0.7 + rng() * 1.3; a.pose = 'pick';
+          } else if (rng() < (sim.sandbox && (a.pickedItems || 0) >= 3 ? 0.30 : 0.62)) {
+            plateShopTarget(a, rng);
+          } else plateJoinQueue(a);
+        } else if (!a.staff && a.state === 'queue') {
+          if (a.slot > 0) { a.wait = 0.8 + rng() * 1.4; a.pose = 'pay'; }
+          else if (!a.paid) {
+            a.paid = true; a.scanned = 0; a.scanT = 0;
+            if (!a.items) { a.items = 3 + Math.floor(rng() * 4); a.basketEur = a.items * 3.4; }
+            a.wait = 0.42 * (a.items || 4) + 0.7; a.pose = 'pay';
+          } else {
+            sim.salesEur += a.basketEur || 0; sim.served++;
+            a.pickedItems = 0; a.till = -1; a.slot = -1;
+            a.state = 'exit'; a.pose = 'walk';
+            plateGo(a, PLATE.entrance);
+          }
+        } else if (!a.staff && a.state === 'exit') {
+          var customersNow = sim.agents.filter(function (o) { return !o.staff; }).length;
+          var target = sim.sandbox ? lsTargetCustomers() : 16;
+          if (customersNow > target) { a.dead = true; return; }
+          a.px = PLATE.entrance.x; a.py = PLATE.entrance.y;
+          sim.entered++; sim.doorGlowAt = performance.now();
+          a.wait = rng() * 1.2;
+          plateShopTarget(a, rng); a.state = 'enter';
+        }
+      }
+      // --- movement along path (perspective: vertical slower) ---
+      a.moving = false;
+      if (a.wait <= 0 && a.path && a.path.length) {
+        var tgt = a.path[0];
+        var dx = tgt.x - a.px, dy = tgt.y - a.py;
+        var dist = Math.hypot(dx, dy * 1.55);
+        if (dist < 0.006) { a.path.shift(); }
+        else {
+          var sp = a.speed * (0.72 + a.py * 0.55);
+          var vx = dx / dist * sp, vy = dy / dist * sp / 1.55;
+          // gentle separation
+          sim.agents.forEach(function (o) {
+            if (o === a) return;
+            var sx = a.px - o.px, sy = (a.py - o.py) * 1.55;
+            var sd = Math.hypot(sx, sy);
+            if (sd > 1e-5 && sd < 0.020) {
+              vx += sx / sd * (0.020 - sd) * 1.6;
+              vy += sy / sd * (0.020 - sd) * 1.0;
+            }
+          });
+          a.px += vx * dt; a.py += vy * dt;
+          a.vx = vx; a.vy = vy; a.moving = true;
+          a.frameDist += Math.hypot(vx, vy * 1.55) * dt * 14;
+          a.dir = vy >= 0 ? (vx >= 0 ? 0 : 1) : (vx >= 0 ? 2 : 3);
+          a.pose = 'walk';
+        }
+      }
+    });
+    if (sim.agents.some(function (a) { return a.dead; })) {
+      sim.agents = sim.agents.filter(function (a) { return !a.dead; });
+    }
+    var overlaps = 0, minD = Infinity;
+    for (var i = 0; i < sim.agents.length; i++) {
+      for (var k = i + 1; k < sim.agents.length; k++) {
+        var A = sim.agents[i], B = sim.agents[k];
+        var d = Math.hypot(A.px - B.px, (A.py - B.py) * 1.55);
+        if (d < minD) minD = d;
+        if (d < 0.013) overlaps++;
+      }
+    }
+    if (overlaps > sim.worstOverlaps) sim.worstOverlaps = overlaps;
+    if (minD < sim.minAgentDist) sim.minAgentDist = minD;
+  }
+
+  function drawPlateStore(ctx) {
+    if (!sim) return;
+    var W = sim.W, H = sim.H, now = performance.now();
+    function X(u) { return u * W; }
+    function Y(v) { return v * H; }
+    if (meshyReady(PLATE_IMG)) ctx.drawImage(PLATE_IMG, 0, 0, W, H);
+    else {
+      var g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#dfeaf6'); g.addColorStop(1, '#f6ead2');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#16335e'; ctx.font = '700 ' + Math.max(14, W * 0.016) + 'px system-ui';
+      ctx.textAlign = 'center'; ctx.fillText('Loading photoreal store…', W / 2, H / 2);
+    }
+    // Warm grade + vignette (keeps plate photographic, adds depth)
+    var warm = ctx.createRadialGradient(W * 0.72, H * 0.1, 10, W * 0.72, H * 0.1, W * 0.85);
+    warm.addColorStop(0, 'rgba(255,205,110,.13)'); warm.addColorStop(1, 'rgba(255,205,110,0)');
+    ctx.fillStyle = warm; ctx.fillRect(0, 0, W, H);
+    var vig = ctx.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, W * 0.72);
+    vig.addColorStop(0, 'rgba(4,20,45,0)'); vig.addColorStop(1, 'rgba(4,20,45,.20)');
+    ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
+
+    function rr(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+    // Shelf depletion: dim + empty-strip patches grow as stock falls.
+    Object.keys(PLATE.depts).forEach(function (dept) {
+      if (dept === 'promo') return;
+      var stock = sim.stock[dept], z = PLATE.depts[dept].zone;
+      var empty = clamp((72 - stock) / 72, 0, 1);
+      if (empty > 0.03) {
+        ctx.fillStyle = 'rgba(38,34,30,' + (empty * 0.34).toFixed(3) + ')';
+        rr(X(z[0]), Y(z[1]), X(z[2]), Y(z[3]) * empty, 8); ctx.fill();
+        ctx.fillStyle = 'rgba(240,238,232,' + (empty * 0.20).toFixed(3) + ')';
+        for (var s = 0; s < 3; s++) {
+          ctx.fillRect(X(z[0]) + 6, Y(z[1]) + Y(z[3]) * empty * (0.25 + s * 0.28),
+            X(z[2]) - 12, Math.max(2, H * 0.004));
+        }
+      }
+    });
+    // Promo pallet on the front aisle + AKCIÓ starburst.
+    (function () {
+      var cx = X(0.520), baseY = Y(0.706), w = W * 0.064;
+      var level = clamp(sim.stock.promo / 100, 0, 1);
+      ctx.fillStyle = 'rgba(4,26,61,.25)';
+      ctx.beginPath(); ctx.ellipse(cx, baseY, w * 0.58, w * 0.13, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#8a6b45';
+      ctx.fillRect(cx - w / 2, baseY - H * 0.012, w, H * 0.012);
+      var rows = Math.max(0, Math.round(level * 3));
+      var cols = ['#c8433c', '#e8c832', '#31597f', '#3d7a5c'];
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < 4; c++) {
+          ctx.fillStyle = cols[(r + c) % 4];
+          var bw = w / 4.4, bh = H * 0.026;
+          rr(cx - w / 2 + c * (w / 4) + 2, baseY - H * 0.012 - (r + 1) * bh, bw, bh - 2, 3);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.75)';
+          ctx.fillRect(cx - w / 2 + c * (w / 4) + 5, baseY - H * 0.012 - (r + 1) * bh + 3, bw - 6, 3);
+        }
+      }
+      if (LS.promo) {
+        var pulse = 1 + Math.sin(now / 320) * 0.06;
+        var sb = FX['fx/starburst_akcio'];
+        var sw = W * 0.052 * pulse;
+        if (meshyReady(sb)) ctx.drawImage(sb, cx - sw / 2, baseY - H * 0.118 - sw / 2, sw, sw);
+        ctx.font = '900 ' + Math.max(10, W * 0.0115) + 'px Archivo, system-ui, sans-serif';
+        var atw = ctx.measureText('AKCIÓ −30%').width + 20;
+        ctx.fillStyle = 'rgba(255,255,255,.95)';
+        rr(cx - atw / 2, baseY - H * 0.118 - Math.max(11, H * 0.016),
+          atw, Math.max(22, H * 0.032), Math.max(11, H * 0.016)); ctx.fill();
+        ctx.fillStyle = '#e30613';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('AKCIÓ −30%', cx, baseY - H * 0.118);
+      }
+    })();
+    // Entrance glow on spawn.
+    if (now - sim.doorGlowAt < 900) {
+      var ga = 0.30 * (1 - (now - sim.doorGlowAt) / 900);
+      var gg = ctx.createRadialGradient(X(0.905), Y(0.82), 4, X(0.905), Y(0.82), W * 0.09);
+      gg.addColorStop(0, 'rgba(255,225,130,' + ga + ')'); gg.addColorStop(1, 'rgba(255,225,130,0)');
+      ctx.fillStyle = gg; ctx.fillRect(X(0.80), Y(0.62), W * 0.20, H * 0.38);
+    }
+    // Checkout scan FX: items on belt, scanner flash, price pop, bag.
+    sim.agents.forEach(function (a) {
+      if (a.staff || a.state !== 'queue' || a.slot !== 0 || !a.paid) return;
+      var tx = X(PLATE.tills[a.till]);
+      var beltTop = Y(0.760), beltBot = Y(0.905);
+      var itemCols = ['#e30613', '#fce300', '#0b7a55', '#0b4ea2', '#f59e0b'];
+      var remaining = Math.max(0, (a.items || 0) - (a.scanned || 0));
+      for (var i = 0; i < Math.min(remaining, 5); i++) {
+        ctx.fillStyle = itemCols[(i + a.till) % itemCols.length];
+        var iw = W * 0.016, ih = H * 0.024;
+        rr(tx - iw / 2, beltTop + i * ih * 1.25, iw, ih, 3); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.8)';
+        ctx.fillRect(tx - iw / 2 + 3, beltTop + i * ih * 1.25 + 3, iw - 6, 3);
+      }
+      var fx = sim.scanFx[a.till];
+      if (fx && now - fx.at < 420) {
+        var fa = 1 - (now - fx.at) / 420;
+        ctx.fillStyle = 'rgba(227,6,19,' + (0.55 * fa) + ')';
+        ctx.fillRect(tx - W * 0.020, Y(0.838), W * 0.040, Math.max(2, H * 0.005));
+        ctx.fillStyle = 'rgba(255,255,255,.95)';
+        var label = '€' + fx.price.toFixed(2) + ' · ' + fx.scanned + '/' + fx.items;
+        ctx.font = '800 ' + Math.max(11, W * 0.012) + 'px Archivo, system-ui, sans-serif';
+        var lw = ctx.measureText(label).width + 18, lh = Math.max(20, H * 0.032);
+        var ly = Y(0.800) - (1 - fa) * H * 0.02;
+        rr(tx - lw / 2, ly - lh / 2, lw, lh, lh / 2); ctx.fill();
+        ctx.fillStyle = '#06265c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(label, tx, ly + 1);
+      }
+      // Bag filling at packing end.
+      var bagX = tx + W * 0.038, bagY = Y(0.925);
+      var fill = (a.items ? (a.scanned || 0) / a.items : 0);
+      ctx.fillStyle = '#fce300';
+      ctx.beginPath();
+      ctx.moveTo(bagX - W * 0.014, bagY - H * 0.045);
+      ctx.lineTo(bagX + W * 0.014, bagY - H * 0.045);
+      ctx.lineTo(bagX + W * 0.011, bagY);
+      ctx.lineTo(bagX - W * 0.011, bagY);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#0b4ea2';
+      ctx.fillRect(bagX - W * 0.014, bagY - H * 0.045, W * 0.028, H * 0.008);
+      if (fill > 0) {
+        ctx.fillStyle = itemCols[a.till % itemCols.length];
+        ctx.fillRect(bagX - W * 0.009, bagY - H * (0.012 + fill * 0.030), W * 0.018, H * 0.010);
+      }
+    });
+    // Agents sorted by depth.
+    var sorted = sim.agents.slice().sort(function (a, b) { return a.py - b.py; });
+    sorted.forEach(function (a) { drawPlatePerson(ctx, a, now); });
+    // Department labels + stock bars (toggleable).
+    if (sim.labels) {
+      Object.keys(PLATE.depts).forEach(function (dept) {
+        if (dept === 'promo') return;
+        var d = PLATE.depts[dept], stock = sim.stock[dept];
+        var name = dName(deptById(dept)).split(' ')[0];
+        var fs = clamp(W * 0.011, 10, 21);
+        ctx.font = '800 ' + fs + 'px Archivo, system-ui, sans-serif';
+        var twd = ctx.measureText(name).width + fs * 1.7;
+        var px = clamp(X(d.lx) - twd / 2, 4, W - twd - 4), py = Y(d.ly);
+        var ph = fs + 9;
+        ctx.fillStyle = 'rgba(4,26,61,.28)';
+        rr(px + 2, py + 3, twd, ph, ph / 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.94)';
+        rr(px, py, twd, ph, ph / 2); ctx.fill();
+        ctx.fillStyle = stock >= 55 ? '#0b7a55' : stock >= 28 ? '#d97706' : '#e30613';
+        ctx.beginPath(); ctx.arc(px + fs * 0.72, py + ph / 2, fs * 0.30, 0, 7); ctx.fill();
+        ctx.fillStyle = '#16335e'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(name, px + fs * 1.25, py + ph / 2 + 1);
+        // stock bar under pill
+        ctx.fillStyle = 'rgba(255,255,255,.85)';
+        rr(px, py + ph + 3, twd, 5, 3); ctx.fill();
+        ctx.fillStyle = stock >= 55 ? '#0b7a55' : stock >= 28 ? '#d97706' : '#e30613';
+        rr(px, py + ph + 3, twd * clamp(stock / 100, 0, 1), 5, 3); ctx.fill();
+      });
+    }
+  }
+  function drawPlatePerson(ctx, a, now) {
+    var W = sim.W, H = sim.H;
+    var cx = a.px * W, groundY = a.py * H;
+    var h = H * (0.063 + 0.148 * a.py);
+    if (a.archetype === 6) h *= 0.86;
+    var w = h * 0.75;
+    // contact shadow
+    ctx.fillStyle = 'rgba(30,25,18,.16)';
+    ctx.beginPath(); ctx.ellipse(cx + w * 0.06, groundY + 2, w * 0.42, h * 0.045, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(30,25,18,.26)';
+    ctx.beginPath(); ctx.ellipse(cx, groundY + 1, w * 0.28, h * 0.030, 0, 0, 7); ctx.fill();
+    var frontX = (a.dir === 0 || a.dir === 2) ? 1 : -1;
+    var frontY = (a.dir === 0 || a.dir === 1) ? 1 : -1;
+    if (!a.staff && a.cart) {
+      var cartImg = MESHY['prop_shopping_cart_' + (frontY > 0 ? 45 : 135)];
+      drawMeshy(ctx, cartImg, cx + frontX * w * 0.58, groundY + 2, h * 0.60, frontX < 0, 0);
+    }
+    var ok = false;
+    var walkImg = MESHY_WALK[a.meshy || 'char_young_woman'];
+    if (a.moving && meshyReady(walkImg)) {
+      var rowByDir = [0, 3, 1, 2];
+      var frame = Math.floor(a.frameDist * 2.2 + (a.seed || 0) * 8) % 8;
+      var fw = walkImg.naturalWidth / 8, fh = walkImg.naturalHeight / 4;
+      ctx.drawImage(walkImg, frame * fw, rowByDir[a.dir] * fh, fw, fh,
+        cx - w / 2, groundY - h, w, h);
+      ok = true;
+    }
+    if (!ok) {
+      var azByDir = [45, 315, 135, 225];
+      var bob = a.moving ? 0 : Math.sin(now / 900 + (a.seed || 0) * 9) * h * 0.006;
+      var lean = a.pose === 'pick' && !a.moving
+        ? 0.05 + Math.sin(now / 380 + (a.seed || 0) * 7) * 0.025 : 0;
+      ok = drawMeshy(ctx, MESHY[(a.meshy || 'char_young_woman') + '_' + azByDir[a.dir]],
+        cx, groundY - bob, h, false, lean);
+    }
+    if (!ok) {
+      ctx.fillStyle = a.color || '#33465f';
+      ctx.beginPath(); ctx.arc(cx, groundY - h * 0.82, w * 0.16, 0, 7); ctx.fill();
+      ctx.fillRect(cx - w * 0.14, groundY - h * 0.68, w * 0.28, h * 0.62);
+    }
+    if (!a.staff && !a.cart && a.basket) {
+      var basketImg = MESHY['prop_shopping_basket_' + (frontY > 0 ? 45 : 135)];
+      ctx.save(); ctx.globalAlpha = 0.92;
+      drawMeshy(ctx, basketImg, cx + frontX * w * 0.42, groundY + 1, h * 0.25, frontX < 0, 0);
+      ctx.restore();
+    }
+    if (a.staff && a.role === 'restocker' && a.restockDept) {
+      // crate in hands
+      ctx.fillStyle = '#b07a3f';
+      var cw = w * 0.52, ch = h * 0.20;
+      ctx.fillRect(cx + frontX * w * 0.30 - cw / 2, groundY - h * 0.52, cw, ch);
+      ctx.fillStyle = '#8a5a28';
+      ctx.fillRect(cx + frontX * w * 0.30 - cw / 2, groundY - h * 0.52, cw, ch * 0.22);
+      ctx.fillStyle = 'rgba(255,255,255,.65)';
+      ctx.fillRect(cx + frontX * w * 0.30 - cw / 2 + 3, groundY - h * 0.52 + ch * 0.4, cw - 6, 3);
+    }
+    if (a.staff && a.role === 'cashier' && a.tillIdx < openTills()) {
+      ctx.fillStyle = '#0b7a55';
+      ctx.beginPath(); ctx.arc(cx, groundY - h - 6, Math.max(3, h * 0.035), 0, 7); ctx.fill();
+    }
+  }
+
   function drawStore(ctx) {
     if (!sim) return;
     var W = sim.W, H = sim.H;
@@ -2892,7 +3494,7 @@
         '<button class="btn btn-primary" id="boardNext" disabled>' +
         (G.dayIndex < 2 ? 'Start Day ' + (G.dayIndex + 2) + ' →' : 'See final evaluation →') + '</button></div>' +
       '</section>' +
-      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220h" alt="Leadership review meeting with an analyst presenting results"></div>' +
+      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220i" alt="Leadership review meeting with an analyst presenting results"></div>' +
         '<div class="card panel" style="margin-top:14px"><h3>What leadership is testing</h3>' +
         '<p>Can you translate MAPE, PSI and p-values into decisions about money, availability and waste — ' +
         'without hiding uncertainty? That translation is the Data &amp; AI Specialist job.</p></div></div>' +
