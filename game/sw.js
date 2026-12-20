@@ -3,11 +3,11 @@
    visited before the asset fix kept broken catalogue images. v10 deletes
    old caches, never caches non-OK responses, and is network-first for
    documents/scripts/styles so fixes reach returning visitors. */
-const CACHE = 'fresh-forecast-v10-assetfix';
-const CORE = ['./', './index.html?v=20261220c', './styles.css?v=20261220c', './engine.js?v=20261220c',
-  './intelligence.js?v=20261220c', './catalog-data.js?v=20261220c', './catalog-ui.js?v=20261220c',
-  './physics.js?v=20261220c', './app.js?v=20261220c',
-  './assets/key-art-store.webp?v=20261220c', './assets/boardroom.webp?v=20261220c', './assets/favicon.svg'];
+const CACHE = 'fresh-forecast-v11-packshots';
+const CORE = ['./', './index.html?v=20261220d', './styles.css?v=20261220d', './engine.js?v=20261220d',
+  './intelligence.js?v=20261220d', './catalog-data.js?v=20261220d', './catalog-ui.js?v=20261220d',
+  './physics.js?v=20261220d', './app.js?v=20261220d',
+  './assets/key-art-store.webp?v=20261220d', './assets/boardroom.webp?v=20261220d', './assets/favicon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(CORE.map(u => c.add(u)))).then(() => self.skipWaiting()));
 });
@@ -23,7 +23,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(e.request).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
       return res;
-    }).catch(() => caches.match(e.request).then(hit => hit || caches.match('./index.html?v=20261220c'))));
+    }).catch(() => caches.match(e.request).then(hit => hit || caches.match('./index.html?v=20261220d'))));
     return;
   }
   e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {

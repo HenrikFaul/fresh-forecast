@@ -5,8 +5,8 @@
   var I = window.FreshForecastIntelligence;
   var app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
-  var ASSET_V = '?v=20261220c';
-  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220c'; }
+  var ASSET_V = '?v=20261220d';
+  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220d'; }
 
   /* ---------------- helpers ---------------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -378,7 +378,7 @@
         'Every model in this game really runs in your browser.</p>' +
       '</div>' +
       '<div class="hero-art">' +
-        '<div class="frame"><img src="assets/key-art-store.webp?v=20261220c" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck"></div>' +
+        '<div class="frame"><img src="assets/key-art-store.webp?v=20261220d" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck"></div>' +
         '<div class="float-card fc-weather"><small>☀ Budapest now · Open-Meteo live</small><b id="liveWeather">21°C</b> <span class="up" id="liveWeatherSub">seeded · updating live</span></div>' +
         '<div class="float-card fc-stock"><small>▥ Stock availability</small><b>92%</b><div class="mini-bar"><i style="width:92%"></i></div></div>' +
         '<div class="float-card fc-sales"><small>💱 EUR/HUF · Frankfurter live</small><b id="liveFx">Ft 366</b> <span class="up">no API key</span></div>' +
@@ -391,7 +391,7 @@
       'Customers queue, shelves empty, security incidents fire — your forecast decides what happens.</p>' +
       '<div class="hero-ctas"><button class="btn btn-primary" id="showcasePlay">▶ Play Recruiter Mode · 3 min</button>' +
       '<button class="btn btn-ghost" id="showcaseFull">Full pilot · 3 days</button></div></div>' +
-      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220c" alt="Fresh Forecast isometric store game">' +
+      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220d" alt="Fresh Forecast isometric store game">' +
       '<span class="game-play-badge">▶ PLAY</span></button></section>' +
     '<section class="mode-strip">' +
       '<button class="card mode-card featured" id="modeRecruiter"><div class="mode-ico">⏱</div>' +
@@ -1071,7 +1071,7 @@
       hudCard('#d97706', '≡', 'Queue', 'hudQueue', '0', 'at ' + G.checkouts + ' checkouts') +
       hudCard('#b4232a', '!', 'Waste risk', 'hudWaste', 'Low', 'near-expiry lines') +
     '</div>' +
-    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220c" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
+    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220d" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
     '<div class="store-layout">' +
       '<div class="store-stage" id="stage"><canvas id="storeCanvas" aria-label="Isometric live store simulation"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">Day ' + (G.dayIndex + 1) + ' · 08:00</span>' +
@@ -2349,7 +2349,7 @@
         '<button class="btn btn-primary" id="boardNext" disabled>' +
         (G.dayIndex < 2 ? 'Start Day ' + (G.dayIndex + 2) + ' →' : 'See final evaluation →') + '</button></div>' +
       '</section>' +
-      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220c" alt="Leadership review meeting with an analyst presenting results"></div>' +
+      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220d" alt="Leadership review meeting with an analyst presenting results"></div>' +
         '<div class="card panel" style="margin-top:14px"><h3>What leadership is testing</h3>' +
         '<p>Can you translate MAPE, PSI and p-values into decisions about money, availability and waste — ' +
         'without hiding uncertainty? That translation is the Data &amp; AI Specialist job.</p></div></div>' +
@@ -5006,7 +5006,7 @@
         sessionStorage.setItem('ff-sw-reloaded', '1'); location.reload();
       }
     });
-    navigator.serviceWorker.register('sw.js?v=20261220c').then(function (reg) { return reg.update(); }).catch(function () {});
+    navigator.serviceWorker.register('sw.js?v=20261220d').then(function (reg) { return reg.update(); }).catch(function () {});
   }
   initHelpFab();
   initCopilot();
