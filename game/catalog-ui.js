@@ -134,7 +134,7 @@
       var low = p.stock < p.baseDemand * 2;
       return '<button type="button" class="ffc-card' + (state.selectedId === p.id ? ' selected' : '') +
         '" data-id="' + esc(p.id) + '" aria-label="' + esc(p.name) + '">' +
-        '<img loading="lazy" src="' + esc(p.image) + '" alt="' + esc(p.name) + '">' +
+        '<img loading="lazy" decoding="async" src="' + esc(p.image) + '?v=20261220c" alt="' + esc(p.name) + '">' +
         '<span class="ffc-body" style="display:block">' +
         '<span class="ffc-name" style="display:block">' + esc(lang === 'en' ? p.nameEn : p.name) + '</span>' +
         '<span class="ffc-cat" style="display:block">' + esc(catName[p.category] || p.category) + '</span>' +
@@ -173,6 +173,12 @@
           ? '<button type="button" class="ffc-more">' + esc(L.more) +
             ' (' + (list.length - state.shown) + ')</button>' : '') +
         '</div>';
+      container.querySelectorAll('.ffc-card img').forEach(function (img) {
+        img.addEventListener('error', function () {
+          if (img.dataset.retried) return; img.dataset.retried = '1';
+          img.src = img.src.split('?')[0] + '?retry=' + Date.now();
+        });
+      });
       bind();
     }
     function bind() {

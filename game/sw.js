@@ -1,8 +1,13 @@
-/* Fresh Forecast service worker: cache-first for static assets, network-first for APIs. */
-const CACHE = 'fresh-forecast-v9-assets-fix';
-const CORE = ['./', './index.html', './styles.css', './engine.js', './intelligence.js', './catalog-data.js', './catalog-ui.js', './physics.js', './app.js',
-  './assets/key-art-store.webp', './assets/boardroom.webp', './assets/favicon.svg',
-  './assets/sprites/v13/characters.png', './assets/sprites/v13/products_hd.png', './assets/sprites/v13/props.png', './assets/sprites/v13/fx/starburst_akcio.png', './assets/sprites/v13/decor/garland.png'];
+/* Fresh Forecast service worker v10.
+   v9 bug: cache-first stored 404 asset responses forever, so phones that
+   visited before the asset fix kept broken catalogue images. v10 deletes
+   old caches, never caches non-OK responses, and is network-first for
+   documents/scripts/styles so fixes reach returning visitors. */
+const CACHE = 'fresh-forecast-v10-assetfix';
+const CORE = ['./', './index.html?v=20261220c', './styles.css?v=20261220c', './engine.js?v=20261220c',
+  './intelligence.js?v=20261220c', './catalog-data.js?v=20261220c', './catalog-ui.js?v=20261220c',
+  './physics.js?v=20261220c', './app.js?v=20261220c',
+  './assets/key-art-store.webp?v=20261220c', './assets/boardroom.webp?v=20261220c', './assets/favicon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(CORE.map(u => c.add(u)))).then(() => self.skipWaiting()));
 });
@@ -12,10 +17,17 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== self.location.origin) return; // APIs: network only, app-level cache
+  if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  const isCode = e.request.mode === 'navigate' || /\.(?:html|js|css|webmanifest)$/.test(url.pathname);
+  if (isCode) {
+    e.respondWith(fetch(e.request).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+      return res;
+    }).catch(() => caches.match(e.request).then(hit => hit || caches.match('./index.html?v=20261220c'))));
+    return;
+  }
   e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
-    const copy = res.clone();
-    caches.open(CACHE).then(c => c.put(e.request, copy));
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return res;
-  }).catch(() => caches.match('./index.html'))));
+  })));
 });

@@ -5,6 +5,8 @@
   var I = window.FreshForecastIntelligence;
   var app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
+  var ASSET_V = '?v=20261220c';
+  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220c'; }
 
   /* ---------------- helpers ---------------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -18,7 +20,7 @@
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function productById(id) { return E.PRODUCTS.find(function (p) { return p.id === id; }); }
   function deptById(id) { return E.DEPARTMENTS.find(function (d) { return d.id === id; }); }
-  function productImg(p) { return 'assets/product-' + p.id + '.svg'; }
+  function productImg(p) { return assetUrl('assets/product-' + p.id + '.svg'); }
   function pName(p) { return p.nameEn || p.name; }
   function dName(d) { return d.nameEn || d.name; }
   var WEEKDAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
@@ -376,12 +378,21 @@
         'Every model in this game really runs in your browser.</p>' +
       '</div>' +
       '<div class="hero-art">' +
-        '<div class="frame"><img src="assets/key-art-store.webp" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck"></div>' +
+        '<div class="frame"><img src="assets/key-art-store.webp?v=20261220c" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck"></div>' +
         '<div class="float-card fc-weather"><small>☀ Budapest now · Open-Meteo live</small><b id="liveWeather">21°C</b> <span class="up" id="liveWeatherSub">seeded · updating live</span></div>' +
         '<div class="float-card fc-stock"><small>▥ Stock availability</small><b>92%</b><div class="mini-bar"><i style="width:92%"></i></div></div>' +
         '<div class="float-card fc-sales"><small>💱 EUR/HUF · Frankfurter live</small><b id="liveFx">Ft 366</b> <span class="up">no API key</span></div>' +
       '</div>' +
     '</section>' +
+    '<section class="game-showcase" aria-label="Play the Fresh Forecast game">' +
+      '<div class="game-showcase-copy"><span class="eyebrow">🎮 The game · Live Store</span>' +
+      '<h2>Run the Budapest store yourself</h2>' +
+      '<p>Briefing → Forecast Lab → Decisions → <b>Live Store</b> → Dashboard → Boardroom. ' +
+      'Customers queue, shelves empty, security incidents fire — your forecast decides what happens.</p>' +
+      '<div class="hero-ctas"><button class="btn btn-primary" id="showcasePlay">▶ Play Recruiter Mode · 3 min</button>' +
+      '<button class="btn btn-ghost" id="showcaseFull">Full pilot · 3 days</button></div></div>' +
+      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220c" alt="Fresh Forecast isometric store game">' +
+      '<span class="game-play-badge">▶ PLAY</span></button></section>' +
     '<section class="mode-strip">' +
       '<button class="card mode-card featured" id="modeRecruiter"><div class="mode-ico">⏱</div>' +
         '<h3>Recruiter Mode — 3 minutes</h3><p>Guided, fast-forwarded pilot: one forecast decision, live store, A/B test, ' +
@@ -409,6 +420,9 @@
     '</section>', 'landing');
     loadLiveSignals();
     document.getElementById('playRecruiter').onclick = function () { startGame('recruiter'); };
+    document.getElementById('showcasePlay').onclick = function () { startGame('recruiter'); };
+    document.getElementById('showcaseArt').onclick = function () { startGame('recruiter'); };
+    document.getElementById('showcaseFull').onclick = function () { startGame('full'); };
     document.getElementById('modeRecruiter').onclick = function () { startGame('recruiter'); };
     document.getElementById('playFull').onclick = function () { startGame('full'); };
     document.getElementById('modeFull').onclick = function () { startGame('full'); };
@@ -1057,7 +1071,7 @@
       hudCard('#d97706', '≡', 'Queue', 'hudQueue', '0', 'at ' + G.checkouts + ' checkouts') +
       hudCard('#b4232a', '!', 'Waste risk', 'hudWaste', 'Low', 'near-expiry lines') +
     '</div>' +
-    '<figure class="store-keyart"><img src="assets/key-art-store.webp" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
+    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220c" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
     '<div class="store-layout">' +
       '<div class="store-stage" id="stage"><canvas id="storeCanvas" aria-label="Isometric live store simulation"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">Day ' + (G.dayIndex + 1) + ' · 08:00</span>' +
@@ -1432,7 +1446,7 @@
   var SPRITES = {};
   ['characters', 'products', 'props'].forEach(function (name) {
     var img = new Image();
-    img.src = 'assets/sprites/v13/' + (name === 'products' ? 'products_hd' : name) + '.png';
+    img.src = 'assets/sprites/v13/' + (name === 'products' ? 'products_hd' : name) + '.png' + ASSET_V;
     SPRITES[name] = img;
   });
   // Meshy GLB assets rendered to isometric sprites (assets/sprites/meshy/).
@@ -1442,7 +1456,7 @@
    'char_young_man_backpack', 'char_store_worker'].forEach(function (name) {
     [45, 135, 225, 315].forEach(function (az) {
       var img = new Image();
-      img.src = 'assets/sprites/v13/meshy/' + name + '_' + az + '.webp';
+      img.src = 'assets/sprites/v13/meshy/' + name + '_' + az + '.webp' + ASSET_V;
       MESHY[name + '_' + az] = img;
     });
   });
@@ -1452,7 +1466,7 @@
    'prop_checkout_counter_45', 'prop_delivery_truck_45', 'prop_delivery_truck_135']
   .forEach(function (name) {
     var img = new Image();
-    img.src = 'assets/sprites/v13/meshy/' + name + '.webp';
+    img.src = 'assets/sprites/v13/meshy/' + name + '.webp' + ASSET_V;
     MESHY[name] = img;
   });
   // Rigged walk-cycle atlases: 8 frames x 4 azimuth rows (45/135/225/315),
@@ -1471,7 +1485,7 @@
   var FX = {};
   ['fx/starburst_akcio', 'fx/coupon_icon', 'decor/garland'].forEach(function (name) {
     var img = new Image();
-    img.src = 'assets/sprites/v13/' + name + '.png';
+    img.src = 'assets/sprites/v13/' + name + '.png' + ASSET_V;
     FX[name] = img;
   });
   function meshyReady(img) { return img && img.complete && img.naturalWidth; }
@@ -1496,9 +1510,9 @@
     var img = new Image();
     img.onerror = function () {
       img.onerror = null;
-      img.src = 'assets/sprites/v13/products/' + pid + '.png';
+      img.src = 'assets/sprites/v13/products/' + pid + '.png' + ASSET_V;
     };
-    img.src = 'assets/sprites/v14/products/' + pid + '.png';
+    img.src = 'assets/sprites/v14/products/' + pid + '.png' + ASSET_V;
     PRODUCT_IMG[pid] = img;
   });
 
@@ -1509,7 +1523,7 @@
    'parkside-phksa-20li', 'apple', 'orange-juice', 'milk-chocolate',
    'baguette', 'cheese-slices', 'salami', 'fries'].forEach(function (cid) {
     var img = new Image();
-    img.src = 'assets/sprites/v14/catalog/' + cid + '.png';
+    img.src = 'assets/sprites/v14/catalog/' + cid + '.png' + ASSET_V;
     CATALOG_IMG[cid] = img;
   });
 
@@ -2335,7 +2349,7 @@
         '<button class="btn btn-primary" id="boardNext" disabled>' +
         (G.dayIndex < 2 ? 'Start Day ' + (G.dayIndex + 2) + ' →' : 'See final evaluation →') + '</button></div>' +
       '</section>' +
-      '<div><div class="board-img"><img src="assets/boardroom.webp" alt="Leadership review meeting with an analyst presenting results"></div>' +
+      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220c" alt="Leadership review meeting with an analyst presenting results"></div>' +
         '<div class="card panel" style="margin-top:14px"><h3>What leadership is testing</h3>' +
         '<p>Can you translate MAPE, PSI and p-values into decisions about money, availability and waste — ' +
         'without hiding uncertainty? That translation is the Data &amp; AI Specialist job.</p></div></div>' +
@@ -4801,7 +4815,7 @@
     }).join('');
     var risk = f.cover < 2 ? ['High', 'risk-hi'] : f.cover < 5 ? ['Medium', 'risk-mid'] : ['Low', 'risk-lo'];
     return '<div class="card cat-analysis" id="catAnalysis">' +
-      '<div class="cat-an-head"><img src="' + esc(p.image) + '" alt="' + esc(p.nameEn) + '">' +
+      '<div class="cat-an-head"><img src="' + esc(assetUrl(p.image)) + '" alt="' + esc(p.nameEn) + '">' +
       '<div><h3>' + esc(p.nameEn) + '</h3><p class="muted" style="margin:2px 0">' + esc(p.name) + '</p>' +
       '<span class="meta-pill">' + esc(cat ? cat.nameEn : p.category) + '</span> ' +
       (p.hero ? '<span class="meta-pill cat-hero">HERO SKU · deep simulation</span> ' : '') +
@@ -4986,7 +5000,13 @@
     }
   });
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-    navigator.serviceWorker.register('sw.js').catch(function () { /* PWA is progressive enhancement */ });
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (hadController && !sessionStorage.getItem('ff-sw-reloaded')) {
+        sessionStorage.setItem('ff-sw-reloaded', '1'); location.reload();
+      }
+    });
+    navigator.serviceWorker.register('sw.js?v=20261220c').then(function (reg) { return reg.update(); }).catch(function () {});
   }
   initHelpFab();
   initCopilot();
