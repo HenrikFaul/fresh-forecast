@@ -5,8 +5,19 @@
   var I = window.FreshForecastIntelligence;
   var app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
-  var ASSET_V = '?v=20261220l';
-  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220l'; }
+  var ASSET_V = '?v=20261220m';
+  var FF_VERSION = '20261220m';
+  /* Version check: if server has newer build than this cached app.js,
+     reload once (guards against stale Samsung Internet cache). */
+  try {
+    fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
+      if (v && v.version && v.version !== FF_VERSION && !sessionStorage.getItem('ff-reloaded-' + v.version)) {
+        sessionStorage.setItem('ff-reloaded-' + v.version, '1');
+        location.replace(location.pathname + '?v=' + v.version + location.hash);
+      }
+    }).catch(function () {});
+  } catch (e) {}
+  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220m'; }
 
   /* ---------------- helpers ---------------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -457,7 +468,7 @@
         'Every model in this game really runs in your browser.</p>' +
       '</div>' +
       '<div class="hero-art">' +
-        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261220l" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
+        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261220m" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
         '<div class="float-card fc-weather"><small>☀ Budapest now · Open-Meteo live</small><b id="liveWeather">21°C</b> <span class="up" id="liveWeatherSub">seeded · updating live</span></div>' +
         '<div class="float-card fc-stock"><small>▥ Stock availability</small><b id="liveStock">92%</b> <span class="up" id="liveDemand">+18% demand signal</span><div class="mini-bar"><i id="liveStockBar" style="width:92%"></i></div></div>' +
         '<div class="float-card fc-today"><small>🧾 Today\'s sales · live</small><b id="liveSales">€12,480</b> <span class="up">counting…</span></div>' +
@@ -472,7 +483,7 @@
       '<div class="hero-ctas"><button class="btn btn-primary" id="showcaseLive">🏪 Open LÉDA Live Store</button>' +
       '<button class="btn btn-blue" id="showcasePlay">▶ Play Recruiter Mode · 3 min</button>' +
       '<button class="btn btn-ghost" id="showcaseFull">Full pilot · 3 days</button></div></div>' +
-      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220l" alt="Fresh Forecast isometric store game">' +
+      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220m" alt="Fresh Forecast isometric store game">' +
       '<span class="fx-burst b3" aria-hidden="true">AKCIÓ<br>-30%</span><span class="game-play-badge">▶ PLAY</span></button></section>' +
     parksideStripHtml() +
     '<section class="mode-strip">' +
@@ -1336,7 +1347,7 @@
       hudCard('#d97706', '≡', 'Queue', 'hudQueue', '0', 'at ' + G.checkouts + ' checkouts') +
       hudCard('#b4232a', '!', 'Waste risk', 'hudWaste', 'Low', 'near-expiry lines') +
     '</div>' +
-    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220l" alt="LÉDA store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>LÉDA Budapest pilot store — visualization</figcaption></figure>' +
+    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220m" alt="LÉDA store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>LÉDA Budapest pilot store — visualization</figcaption></figure>' +
     '<div class="store-layout">' +
       '<div class="store-stage" id="stage"><canvas id="storeCanvas" aria-label="Isometric live store simulation"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">Day ' + (G.dayIndex + 1) + ' · 08:00</span>' +
@@ -1431,6 +1442,23 @@
 
   /* True 3D Live Store (store3d.js, Three.js + OrbitControls).
      Falls back to the photoreal plate sim if WebGL/module load fails. */
+  function show3DError(err, duration, opts) {
+    console.warn('3D store failed, plate fallback', err);
+    var stage = document.getElementById('stage');
+    if (stage && !document.getElementById('ff3dError')) {
+      var b = document.createElement('div');
+      b.id = 'ff3dError';
+      b.setAttribute('role', 'alert');
+      b.style.cssText = 'position:absolute;top:8px;left:8px;right:8px;z-index:50;background:#b4232a;color:#fff;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.35)';
+      b.innerHTML = '⚠ 3D failed: ' + esc(String(err && err.message || err)) + ' — showing 2D plate fallback. ' +
+        '<button id="ff3dRetry" style="margin-left:8px;background:#fff;color:#b4232a;border:0;border-radius:6px;padding:4px 10px;font-weight:800;cursor:pointer">Retry 3D</button>';
+      stage.style.position = stage.style.position || 'relative';
+      stage.appendChild(b);
+      var rb = document.getElementById('ff3dRetry');
+      if (rb) rb.onclick = function () { location.replace(location.pathname + '?v=' + FF_VERSION + '&r=' + Date.now() + location.hash); };
+    }
+    startPlateSim(duration, opts);
+  }
   function start3DSim(duration, opts) {
     var canvas = document.getElementById('storeCanvas');
     if (!opts.sandbox) {
@@ -1453,7 +1481,15 @@
     pushEvent('Delivery arrived', 'Morning replenishment checked in; restockers work from the back room.', '#0b4ea2', '▣');
     if (!sim.sandbox && G.extraIncident) pushEvent('Mini-incident',
       'One checkout is degraded — queues will build faster. Extra checkout recommended.', '#b4232a', '!');
-    import('./store3d.js?v=20261220l').then(function () {
+    /* Classic script load (no ES modules / importmap / dynamic import:
+       older Samsung Internet lacks importmap and silently fell back). */
+    (window.FF3D ? Promise.resolve() : new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = 'store3d.bundle.js?v=20261220m';
+      sc.onload = resolve;
+      sc.onerror = function () { reject(new Error('store3d.bundle.js failed to load')); };
+      document.head.appendChild(sc);
+    })).then(function () {
       if (sim !== mySim || !document.getElementById('storeCanvas')) return;
       try {
         window.FF3D.start(canvas, sim, {
@@ -1473,13 +1509,11 @@
           }
         });
       } catch (err) {
-        console.warn('3D store failed, plate fallback', err);
         var fresh = canvas.cloneNode(false); canvas.replaceWith(fresh);
-        startPlateSim(duration, opts);
+        show3DError(err, duration, opts);
       }
     }).catch(function (err) {
-      console.warn('3D module failed, plate fallback', err);
-      if (sim === mySim) startPlateSim(duration, opts);
+      if (sim === mySim) show3DError(err, duration, opts);
     });
   }
 
@@ -3766,7 +3800,7 @@
         '<button class="btn btn-primary" id="boardNext" disabled>' +
         (G.dayIndex < 2 ? 'Start Day ' + (G.dayIndex + 2) + ' →' : 'See final evaluation →') + '</button></div>' +
       '</section>' +
-      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220l" alt="Leadership review meeting with an analyst presenting results"></div>' +
+      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220m" alt="Leadership review meeting with an analyst presenting results"></div>' +
         '<div class="card panel" style="margin-top:14px"><h3>What leadership is testing</h3>' +
         '<p>Can you translate MAPE, PSI and p-values into decisions about money, availability and waste — ' +
         'without hiding uncertainty? That translation is the Data &amp; AI Specialist job.</p></div></div>' +

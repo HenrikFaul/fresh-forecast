@@ -5,8 +5,8 @@
  * toggleLabels(), metrics() }. Sim object fields (agents/stock/salesEur/
  * served/entered/lostSales/picked/history/worstOverlaps/t) are maintained
  * for the existing HUD in app.js. */
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/OrbitControls.js';
+import * as THREE from './vendor/three.module.js';
+import { OrbitControls } from './vendor/OrbitControls.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
