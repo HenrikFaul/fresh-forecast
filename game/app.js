@@ -5,8 +5,8 @@
   var I = window.FreshForecastIntelligence;
   var app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
-  var ASSET_V = '?v=20261220r';
-  var FF_VERSION = '20261220r';
+  var ASSET_V = '?v=20261220s';
+  var FF_VERSION = '20261220s';
   /* Version check: if server has newer build than this cached app.js,
      reload once (guards against stale Samsung Internet cache). */
   try {
@@ -17,7 +17,7 @@
       }
     }).catch(function () {});
   } catch (e) {}
-  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220r'; }
+  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220s'; }
 
   /* ---------------- helpers ---------------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -432,11 +432,19 @@
 
   /* ---------------- landing ---------------- */
   function screenLanding() {
+    document.title = 'Data AI Specialist Job application - Lidl - Faul Henrik';
     render(
+    '<header class="app-titlebar"><div class="app-title-main">' +
+      '<h1 class="app-title">Data AI Specialist Job application - Lidl - Faul Henrik</h1>' +
+      '<p class="app-title-sub">Fresh Forecast — a playable retail Data &amp; AI portfolio: forecasting, lakehouse design, ' +
+      'MLOps, security incidents and a live store, all running in your browser.</p></div>' +
+      '<div class="app-title-meta"><span class="app-meta-chip"><i class="dr-dot"></i>Playable demo · 3 min</span>' +
+      '<span class="app-meta-chip">Budapest · LÉDA pilot store</span>' +
+      '<span class="app-meta-chip">501 products · 5 models · SQL + Python</span></div></header>' +
     '<section class="hero">' +
       '<div>' +
         '<span class="eyebrow">▣ Unofficial portfolio concept · Budapest</span>' +
-        '<h1>FRESH<span class="sun">☀</span><span class="l2">FORECAST</span></h1>' +
+        '<p class="hero-logo">FRESH<span class="sun">☀</span><span class="l2">FORECAST</span></p>' +
         '<p class="hero-sub">A <b>LÉDA</b> retail Data &amp; AI simulation</p>' +
         '<p class="hero-hu">Három nap. Egy budapesti áruház. Minden döntésed adat. <span class="promo-sign">Heti akció!</span></p>' +
         '<div class="hero-ctas">' +
@@ -466,9 +474,15 @@
         '<p class="hero-note">You act as the Data &amp; AI Specialist for a LÉDA Budapest pilot store. Forecast demand, set orders and prices, ' +
         'operate the store live, handle a data incident, model drift and timed security incidents (phishing, credential stuffing, exfiltration…) — then defend the numbers to leadership. ' +
         'Every model in this game really runs in your browser.</p>' +
+        '<div class="hero-stats">' +
+          '<div><b>501</b><span>products · 13 categories</span></div>' +
+          '<div><b>12</b><span>hero SKUs, deep simulation</span></div>' +
+          '<div><b>3 + 2</b><span>forecast models + risk &amp; drift</span></div>' +
+          '<div><b>7</b><span>timed security incidents</span></div>' +
+        '</div>' +
       '</div>' +
       '<div class="hero-art">' +
-        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261220r" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
+        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261220s" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
         '<div class="float-card fc-weather"><small>☀ Budapest now · Open-Meteo live</small><b id="liveWeather">21°C</b> <span class="up" id="liveWeatherSub">seeded · updating live</span></div>' +
         '<div class="float-card fc-stock"><small>▥ Stock availability</small><b id="liveStock">92%</b> <span class="up" id="liveDemand">+18% demand signal</span><div class="mini-bar"><i id="liveStockBar" style="width:92%"></i></div></div>' +
         '<div class="float-card fc-today"><small>🧾 Today\'s sales · live</small><b id="liveSales">€12,480</b> <span class="up">counting…</span></div>' +
@@ -483,7 +497,7 @@
       '<div class="hero-ctas"><button class="btn btn-primary" id="showcaseLive">🏪 Open LÉDA Live Store</button>' +
       '<button class="btn btn-blue" id="showcasePlay">▶ Play Recruiter Mode · 3 min</button>' +
       '<button class="btn btn-ghost" id="showcaseFull">Full pilot · 3 days</button></div></div>' +
-      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220r" alt="Fresh Forecast isometric store game">' +
+      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220s" alt="Fresh Forecast isometric store game">' +
       '<span class="fx-burst b3" aria-hidden="true">AKCIÓ<br>-30%</span><span class="game-play-badge">▶ PLAY</span></button></section>' +
     parksideStripHtml() +
     '<section class="mode-strip">' +
@@ -509,7 +523,9 @@
     '<button class="card mode-card featured" data-nav="security"><div class="mode-ico">🛡</div>' +
         '<h3>Security &amp; Trust Center</h3><p>Flagship: posture score by area, SIEM-style stream with MITRE labels, STRIDE model, '
         + 'timed incident drills, RBAC/GDPR views and a real hash-chained audit log. Simulated SOC — implemented controls, honestly labelled.</p></button>' +
-    
+      '<button class="card mode-card" data-nav="dataroom"><div class="mode-ico">🗄</div>' +
+        '<h3>Data Room</h3><p>Bronze → Silver → Gold lakehouse diagram with row counts and DQ gates, five model cards, ' +
+        'highlighted Spark SQL and a live Dynatrace-style service map with traces and lineage.</p></button>' +
     '</section>', 'landing');
     loadLiveSignals();
     initLandingFx();
@@ -610,61 +626,208 @@
   }
 
   /* ---------------- data room ---------------- */
+  var DR_STAGES = [
+    { cls: 'src', badge: 'IN', name: 'Sources', role: 'POS · inventory · weather · promos · competitor prices',
+      tables: ['pos_events', 'stock_snapshot', 'weather_api', 'promo_calendar'],
+      metrics: [['Volume', '18,420 rows / day'], ['Freshness', '06:10 batch · API live'], ['Contract', 'schema registry v4']],
+      pct: 100, status: 'ok', link: '06:10 ingest' },
+    { cls: 'bronze', badge: 'B', name: 'Bronze', role: 'Raw Delta landing, schema-on-read, ingestion timestamps, append-only',
+      tables: ['bronze.pos_transactions', 'bronze.inventory', 'bronze.weather'],
+      metrics: [['Rows landed', '18,420'], ['Quarantined', '0'], ['Retention', '400 days · time travel']],
+      pct: 100, status: 'ok', link: 'Delta merge' },
+    { cls: 'silver', badge: 'S', name: 'Silver', role: 'Dedup, quality gates, conformed product / store keys, SCD-2 dimensions',
+      tables: ['silver.pos_transactions', 'silver.dim_product', 'silver.dim_store'],
+      metrics: [['Rows curated', '17,986'], ['Quarantined', '434 · 2.4%'], ['DQ pass rate', '97.6%']],
+      pct: 97.6, status: 'ok', link: 'DQ gate' },
+    { cls: 'gold', badge: 'G', name: 'Gold', role: 'Daily sales, availability and waste aggregates, ready for BI and ML features',
+      tables: ['gold.daily_sales', 'gold.availability', 'gold.waste_kpi'],
+      metrics: [['Aggregates', '72 rows · 12 SKU × 6 dept'], ['KPIs', 'profit · waste · service'], ['Consumers', 'BI · dashboard · alerts']],
+      pct: 100, status: 'ok', link: 'feature publish' },
+    { cls: 'ml', badge: 'ML', name: 'ML + Serving', role: 'Feature store · MLflow registry · drift monitoring · manager alerts',
+      tables: ['features.demand_daily', 'mlflow.forecast_v2_3', 'alerts.stockout'],
+      metrics: [['Scoring', '07:42 · order proposal'], ['Models governed', '5 · champion/challenger'], ['Drift guard', 'PSI < 0.25 · bias tracked']],
+      pct: 92, status: 'ok', link: '' }
+  ];
+  var DR_MODELS = [
+    { ico: '📈', name: 'Demand forecast', kind: 'OLS regression · 7-day MA · naive', metric: 'MAPE', metricNote: '7-day backtest, per SKU',
+      input: '28 days history · weekday · weather · promo · payday · event', output: 'Units / SKU / day + confidence band',
+      guard: 'Bias tracked daily; feature toggles expose value live' },
+    { ico: '🏷', name: 'Price elasticity', kind: 'Log-log OLS', metric: 'ε + R²', metricNote: 'price → volume response',
+      input: 'Price / demand history per hero SKU', output: 'Uplift estimate for promo depth',
+      guard: 'Margin floor blocks value-destroying discounts' },
+    { ico: '🚨', name: 'Stockout risk', kind: 'Logistic scoring', metric: 'P(stockout)', metricNote: 'per product, per day',
+      input: 'Cover ratio · lead time · promo flag', output: 'Risk % + shelf alert threshold',
+      guard: 'Alert above 60%; order advice re-scores instantly' },
+    { ico: '🧪', name: 'A/B test engine', kind: 'Two-proportion z-test', metric: 'p + 95% CI', metricNote: 'conversion uplift',
+      input: 'Control / treatment baskets, live store traffic', output: 'Significance verdict + effect size',
+      guard: 'Minimum sample + no-early-stopping warning' },
+    { ico: '🛰', name: 'Drift monitor', kind: 'PSI + forecast bias', metric: 'PSI 0.25', metricNote: 'retrain threshold',
+      input: 'Input distribution vs training window', output: 'Amber/red drift state, Day-3 decision',
+      guard: 'Retrain / rollback needs human approval (MLOps)' }
+  ];
+  function drPipelineHtml() {
+    return '<div class="dr-pipe" role="img" aria-label="Lakehouse pipeline: Sources to Bronze to Silver to Gold to ML serving">' +
+      DR_STAGES.map(function (s, i) {
+        return '<article class="dr-stage dr-stage-' + s.cls + '">' +
+          '<div class="dr-stage-top"><span class="dr-stage-badge">' + s.badge + '</span>' +
+          '<span class="dr-stage-status"><i class="dr-dot"></i>' + s.status + '</span></div>' +
+          '<h4>' + s.name + '</h4><p>' + s.role + '</p>' +
+          '<div class="dr-tables">' + s.tables.map(function (t) { return '<code>' + t + '</code>'; }).join('') + '</div>' +
+          '<dl class="dr-metrics">' + s.metrics.map(function (m) {
+            return '<div><dt>' + m[0] + '</dt><dd>' + m[1] + '</dd></div>';
+          }).join('') + '</dl>' +
+          '<div class="dr-bar" aria-hidden="true"><i style="width:' + s.pct + '%"></i></div></article>' +
+          (i < DR_STAGES.length - 1
+            ? '<div class="dr-link" aria-hidden="true"><span class="dr-link-label">' + s.link + '</span><span class="dr-link-arrow">➜</span></div>'
+            : '');
+      }).join('') + '</div>';
+  }
+  function drSqlHtml() {
+    var K = function (t) { return '<span class="sql-kw">' + t + '</span>'; };
+    var F = function (t) { return '<span class="sql-fn">' + t + '</span>'; };
+    var T = function (t) { return '<span class="sql-tbl">' + t + '</span>'; };
+    var N = function (t) { return '<span class="sql-num">' + t + '</span>'; };
+    var C = function (t) { return '<span class="sql-com">' + t + '</span>'; };
+    var lines = [
+      C('-- 01_bronze_to_silver.sql · dedup + quality gate'),
+      K('CREATE OR REPLACE TABLE') + ' ' + T('silver.pos_transactions') + ' ' + K('AS'),
+      K('SELECT') + ' * ' + K('EXCEPT') + ' (rn) ' + K('FROM') + ' (',
+      '  ' + K('SELECT') + ' *, ' + F('ROW_NUMBER') + '() ' + K('OVER') + ' (',
+      '    ' + K('PARTITION BY') + ' transaction_id',
+      '    ' + K('ORDER BY') + ' ingested_at ' + K('DESC') + ') ' + K('AS') + ' rn',
+      '  ' + K('FROM') + ' ' + T('bronze.pos_transactions'),
+      '  ' + K('WHERE') + ' quantity &gt; ' + N('0') + ' ' + K('AND') + ' unit_price &gt; ' + N('0'),
+      '    ' + K('AND') + ' store_id ' + K('IS NOT NULL'),
+      ') ' + K('WHERE') + ' rn = ' + N('1') + ';',
+      '',
+      C('-- 02_gold_daily_sales.sql · BI + feature aggregates'),
+      K('SELECT') + ' sale_date, store_id, product_id,',
+      '       ' + F('SUM') + '(quantity)        ' + K('AS') + ' units_sold,',
+      '       ' + F('SUM') + '(quantity * unit_price) ' + K('AS') + ' revenue_huf,',
+      '       ' + F('AVG') + '(on_shelf_flag)   ' + K('AS') + ' availability_rate',
+      K('FROM') + ' ' + T('silver.pos_transactions'),
+      K('GROUP BY') + ' sale_date, store_id, product_id;'
+    ];
+    return '<div class="dr-sql"><div class="dr-sql-head"><span class="dr-sql-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
+      '<code>sql/01_bronze_to_silver.sql</code><span class="dr-sql-lang">Spark SQL · Databricks dialect</span>' +
+      '<button class="dr-copy" id="drCopySql" type="button">Copy SQL</button></div>' +
+      '<pre class="dr-code"><code>' + lines.map(function (l) {
+        return '<span class="sql-line">' + (l || ' ') + '</span>';
+      }).join('') + '</code></pre>' +
+      '<div class="dr-sql-result"><span><b>17,986</b> rows kept</span><span><b>434</b> quarantined</span>' +
+      '<span><b>72</b> gold aggregates</span><span class="dr-sql-ok">✓ DQ gate passed</span></div></div>';
+  }
+  var DR_SQL_PLAIN = '-- 01_bronze_to_silver.sql (excerpt)\n' +
+    'CREATE OR REPLACE TABLE silver.pos_transactions AS\n' +
+    'SELECT * EXCEPT (rn) FROM (\n' +
+    '  SELECT *, ROW_NUMBER() OVER (\n' +
+    '    PARTITION BY transaction_id\n' +
+    '    ORDER BY ingested_at DESC) AS rn\n' +
+    '  FROM bronze.pos_transactions\n' +
+    '  WHERE quantity > 0 AND unit_price > 0\n' +
+    '    AND store_id IS NOT NULL\n' +
+    ') WHERE rn = 1;';
   function screenDataRoom() {
+    var counts = { impl: 0, sim: 0, nb: 0 };
+    COMPETENCIES.forEach(function (c) { counts[c[2]] = (counts[c[2]] || 0) + 1; });
+    var kpis = [
+      ['18,420', 'rows ingested / day', 'POS + inventory + weather'],
+      ['97.6%', 'DQ pass rate', '434 rows quarantined in Silver'],
+      ['72', 'gold aggregates', '12 hero SKUs × 6 departments'],
+      ['5', 'models governed', 'registry · shadow · drift guard'],
+      ['06:10 → 07:42', 'pipeline window', 'ingest to order proposal'],
+      ['501', 'catalogue lines', '13 categories · 44 Parkside']
+    ];
     render(
-    '<div class="screen-head"><div><span class="eyebrow">Data Room · for technical interviewers</span>' +
-      '<h2 style="margin-top:14px">Behind the <span class="accent">shelves</span></h2>' +
+    '<div class="dr-wrap">' +
+    '<div class="screen-head dr-head"><div><span class="eyebrow">Data Room · for technical interviewers</span>' +
+      '<h2 style="margin-top:12px">Behind the <span class="accent">shelves</span></h2>' +
       '<p>The game engine is a small but real analytics stack: seeded demand generation, OLS forecasting, ' +
-      'logistic risk scoring, z-tests and drift metrics — all dependency-free JavaScript, mirrored by Python + SQL in the repo.</p></div>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-blue" id="drPlay">▶ Try the demo</button>' +
-      '<button class="btn btn-ghost" data-nav="mlops">🗼 MLOps Control Tower</button></div></div>' +
-    '<section class="card panel" style="margin-bottom:15px"><h3>Production design — Databricks lakehouse</h3>' +
-      '<div class="arch">' +
-        '<div class="arch-node" style="background:#8a5a00"><b>Sources</b><span>POS · inventory · weather · promos · competitor prices</span></div><div class="arch-arrow">→</div>' +
-        '<div class="arch-node" style="background:#b07d2b"><b>Bronze</b><span>Raw Delta tables, schema-on-read, ingestion timestamps</span></div><div class="arch-arrow">→</div>' +
-        '<div class="arch-node" style="background:#5b7a99"><b>Silver</b><span>Dedup, quality checks, conformed product/store keys</span></div><div class="arch-arrow">→</div>' +
-        '<div class="arch-node" style="background:#c9a227"><b>Gold</b><span>Daily sales, availability, waste aggregates for BI</span></div><div class="arch-arrow">→</div>' +
-        '<div class="arch-node" style="background:var(--blue)"><b>ML + Serving</b><span>Feature store · MLflow · drift monitoring · manager alerts</span></div>' +
-      '</div>' +
-      '<p style="margin:12px 0 0">In the game this pipeline is <b>simulated</b> (job states, incident choices). ' +
-      'The SQL in the repo shows the production-shaped transforms; the Python file mirrors the models with pandas/NumPy/scikit-learn.</p></section>' +
-    '<section class="two-col">' +
-      '<article class="card panel"><h3>Model cards (summary)</h3><ul>' +
-        '<li><b>Demand forecast</b> — naive / 7-day MA / OLS regression; backtest MAPE on last 7 days; features toggleable.</li>' +
-        '<li><b>Price elasticity</b> — log-log OLS on price/demand history; used to sanity-check promo depth.</li>' +
-        '<li><b>Stockout risk</b> — logistic score from cover ratio, lead time and promo flag.</li>' +
-        '<li><b>A/B test</b> — two-proportion z-test, 95% CI, significance guardrail against early stopping.</li>' +
-        '<li><b>Drift</b> — PSI-style indicator + forecast-bias tracking; retrain/rollback decision.</li></ul>' +
-        '<p><button class="linklike" data-nav="integration">Integration report →</button> · ' +
-        '<a href="https://github.com/HenrikFaul/fresh-forecast" target="_blank" rel="noopener">GitHub repo →</a></p></article>' +
-      '<article class="card panel"><h3>SQL taste — Silver dedup + quality gate</h3>' +
-        '<pre class="code">-- 01_bronze_to_silver.sql (excerpt)\n' +
-        'CREATE OR REPLACE TABLE silver.pos_transactions AS\n' +
-        'SELECT * EXCEPT (rn) FROM (\n' +
-        '  SELECT *, ROW_NUMBER() OVER (\n' +
-        '    PARTITION BY transaction_id\n' +
-        '    ORDER BY ingested_at DESC) AS rn\n' +
-        '  FROM bronze.pos_transactions\n' +
-        '  WHERE quantity &gt; 0 AND unit_price &gt; 0\n' +
-        ') WHERE rn = 1;</pre>' +
-        '<p><button class="linklike" data-nav="integration">Integration report →</button> · ' +
-        '<a href="https://github.com/HenrikFaul/fresh-forecast" target="_blank" rel="noopener">Python + SQL in GitHub repo →</a></p></article>' +
+      'logistic risk scoring, z-tests and drift metrics — all dependency-free JavaScript, mirrored by Python + SQL in the repo. ' +
+      'Everything below is labelled <b>implemented</b>, <b>simulated</b> or <b>notebook equivalent</b>.</p></div>' +
+      '<div class="dr-head-actions"><button class="btn btn-blue" id="drPlay">▶ Try the demo</button>' +
+      '<button class="btn btn-ghost" data-nav="mlops">🗼 MLOps Control Tower</button>' +
+      '<button class="btn btn-ghost" data-nav="ops">🔭 API &amp; Observability</button></div></div>' +
+    '<section class="dr-kpis" aria-label="Pipeline headline metrics">' +
+      kpis.map(function (k) {
+        return '<article class="dr-kpi"><b>' + k[0] + '</b><span>' + k[1] + '</span><small>' + k[2] + '</small></article>';
+      }).join('') + '</section>' +
+    '<section class="card panel dr-panel"><div class="dr-panel-head"><div>' +
+      '<h3>Production design — Databricks lakehouse</h3>' +
+      '<p>Medallion architecture as it would run for a LÉDA-scale retailer. In the game the pipeline is ' +
+      '<b>simulated</b> (job states, incident choices); the transforms and models behind it really execute in your browser.</p></div>' +
+      '<span class="badge-sim">Simulated pipeline · real models</span></div>' +
+      drPipelineHtml() +
+      '<div class="dr-pipe-foot"><span>⏱ <b>06:10</b> POS load lands</span><span>🧪 <b>06:24</b> DQ gate + quarantine</span>' +
+      '<span>✨ <b>06:41</b> Gold published</span><span>📈 <b>07:42</b> forecast scoring</span>' +
+      '<span>🔔 <b>07:45</b> manager alerts</span><span class="dr-pipe-note">SLA: order proposal before doors open, every day</span></div></section>' +
+    '<section class="dr-section-head"><h3>Model cards</h3><p>Five governed models, each with inputs, outputs and a guardrail — ' +
+      'the same cards the MLOps Control Tower tracks through shadow scoring and drift review.</p>' +
+      '<span class="badge-impl">Implemented in engine.js</span></section>' +
+    '<section class="dr-models">' +
+      DR_MODELS.map(function (m) {
+        return '<article class="card dr-model"><div class="dr-model-top"><span class="dr-model-ico">' + m.ico + '</span>' +
+          '<span class="badge-impl">Implemented</span></div>' +
+          '<h4>' + m.name + '</h4><p class="dr-model-kind">' + m.kind + '</p>' +
+          '<div class="dr-model-metric"><b>' + m.metric + '</b><span>' + m.metricNote + '</span></div>' +
+          '<dl><div><dt>Input</dt><dd>' + m.input + '</dd></div>' +
+          '<div><dt>Output</dt><dd>' + m.output + '</dd></div>' +
+          '<div><dt>Guardrail</dt><dd>' + m.guard + '</dd></div></dl></article>';
+      }).join('') + '</section>' +
+    '<section class="dr-duo">' +
+      '<article class="card panel dr-panel"><div class="dr-panel-head"><div><h3>SQL — Silver dedup, DQ gate, Gold aggregate</h3>' +
+      '<p>Production-shaped Spark SQL from the repo. The dedup window and quality predicates are exactly what the ' +
+      'Day-2 incident asks you to defend.</p></div><span class="badge-nb">Notebook equivalent</span></div>' +
+      drSqlHtml() +
+      '<p class="dr-links"><button class="linklike" data-nav="integration">Integration report →</button> · ' +
+      '<a href="https://github.com/HenrikFaul/fresh-forecast" target="_blank" rel="noopener">Python + SQL in GitHub repo →</a></p></article>' +
+      '<article class="card panel dr-panel"><div class="dr-panel-head"><div><h3>Data quality gates &amp; governance</h3>' +
+      '<p>Every Silver load is scored before Gold publishes. Failed rows are quarantined, never silently dropped.</p></div></div>' +
+      '<div class="dr-gates">' +
+      [['Completeness', 99.2], ['Uniqueness (dedup)', 97.6], ['Validity (price / qty)', 98.8],
+       ['Timeliness (06:10 SLA)', 100], ['Consistency (keys)', 96.4]].map(function (g) {
+        return '<div class="dr-gate"><span>' + g[0] + '</span><span class="dr-gate-bar"><i style="width:' + g[1] + '%"></i></span><b>' + g[1].toFixed(1) + '%</b></div>';
+      }).join('') + '</div>' +
+      '<div class="dr-gov">' +
+      [['🔐', 'RBAC', 'Store / region / HQ roles, least privilege'],
+       ['🇪🇺', 'GDPR', 'No personal data; synthetic baskets only'],
+       ['🧾', 'Lineage + audit', 'Hash-chained audit log, table-level lineage'],
+       ['♻️', 'Retention', 'Bronze 400d time travel, Gold indefinite'],
+       ['👥', 'Citizen development', 'Store-manager alert rules, governed templates'],
+       ['🚨', 'Incident playbook', 'Quarantine → backfill → re-score, timed in game']].map(function (g) {
+        return '<div class="dr-gov-item"><span>' + g[0] + '</span><div><b>' + g[1] + '</b><small>' + g[2] + '</small></div></div>';
+      }).join('') + '</div></article>' +
     '</section>' +
-    '<section class="card panel" style="margin-top:15px"><h3>Observability — live panel</h3>' +
-      '<p>Rendered by <code>renderObservabilityPanel</code> from <code>GET /api/observability</code> ' +
-      '(Dynatrace-style, in-process demo). Locally it falls back to the browser trace log with the same payload shape.</p>' +
+    '<section class="card panel dr-panel dr-obs-panel"><div class="dr-panel-head"><div>' +
+      '<h3>Observability — live service map</h3>' +
+      '<p>Dynatrace-style topology, traces, lineage and logs from <code>GET /api/observability</code>. ' +
+      'Locally it falls back to the browser trace log with the same payload shape — the map is never empty.</p></div>' +
+      '<span class="badge-impl">Implemented · in-process demo</span></div>' +
       '<div id="obsPanel"><p class="muted">Loading observability payload…</p></div>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">' +
-      '<button class="btn btn-red" id="obsIncidentBtn" style="padding:11px 18px">Simulate incident</button>' +
-      '<a class="btn btn-ghost" href="openapi.yaml" target="_blank" rel="noopener" style="padding:11px 18px">OpenAPI spec</a>' +
-      '<a class="btn btn-ghost" href="TECH_STACK.md" target="_blank" rel="noopener" style="padding:11px 18px">TECH_STACK.md</a>' +
-      '<button class="btn btn-ghost" data-nav="integration" style="padding:11px 18px">Integration report</button></div></section>' +
-    '<section class="card comp-card" style="margin-top:15px"><h3 style="font-size:20px;padding-top:16px">Implemented vs simulated</h3>' +
+      '<div class="dr-obs-actions">' +
+      '<button class="btn btn-red" id="obsIncidentBtn">Simulate incident</button>' +
+      '<a class="btn btn-ghost" href="openapi.yaml" target="_blank" rel="noopener">OpenAPI spec</a>' +
+      '<a class="btn btn-ghost" href="TECH_STACK.md" target="_blank" rel="noopener">TECH_STACK.md</a>' +
+      '<button class="btn btn-ghost" data-nav="integration">Integration report</button>' +
+      '<button class="btn btn-ghost" data-nav="ops">Full API explorer</button></div></section>' +
+    '<section class="card comp-card dr-comp"><div class="dr-panel-head dr-comp-head"><div>' +
+      '<h3>Implemented vs simulated</h3><p>The honesty matrix behind every claim on this page.</p></div>' +
+      '<div class="dr-comp-counts"><span class="badge-impl">' + counts.impl + ' implemented</span>' +
+      '<span class="badge-sim">' + counts.sim + ' simulated / design</span>' +
+      '<span class="badge-nb">' + counts.nb + ' notebook equivalent</span></div></div>' +
       '<div class="table-wrap"><table class="data"><thead><tr><th>Capability</th><th>Evidence</th><th>Status</th></tr></thead><tbody>' +
       COMPETENCIES.map(function (c) {
         return '<tr><td><b>' + esc(c[0]) + '</b></td><td>' + esc(c[1]) + '</td><td>' + badge(c[2]) + '</td></tr>';
-      }).join('') + '</tbody></table></div></section>', 'dataroom');
+      }).join('') + '</tbody></table></div></section>' +
+    '</div>', 'dataroom');
     document.getElementById('drPlay').onclick = function () { startGame('recruiter'); };
+    var copyBtn = document.getElementById('drCopySql');
+    if (copyBtn) copyBtn.onclick = function () {
+      var done = function () { toast('SQL copied to clipboard.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(DR_SQL_PLAIN).then(done, function () { toast('Copy blocked by the browser — select the SQL manually.'); });
+      } else toast('Copy unavailable here — select the SQL manually.');
+    };
     loadObservabilityPanel();
     var incBtn = document.getElementById('obsIncidentBtn');
     if (incBtn) incBtn.onclick = function () {
@@ -1269,8 +1432,11 @@
     })();
     document.getElementById('lsPlay').onclick = function () { LS.sandbox = false; startGame('recruiter'); };
     var price = document.getElementById('lsPrice');
+    if (window.FF_PRICE) { LS.price = window.FF_PRICE.levelPct; price.value = LS.price;
+      document.getElementById('lsPriceVal').textContent = (LS.price > 0 ? '+' : '') + LS.price + '%'; }
     price.oninput = function () {
       LS.price = Number(price.value);
+      if (window.FF_PRICE) window.FF_PRICE.setLevelPct(LS.price);
       document.getElementById('lsPriceVal').textContent = (LS.price > 0 ? '+' : '') + LS.price + '%';
       lsEvent('Price level ' + (LS.price > 0 ? '+' : '') + LS.price + '%',
         LS.price < 0 ? 'Cheaper shelves — more customers heading in.' : LS.price > 0 ? 'Higher prices — footfall cooling.' : 'Prices back to baseline.',
@@ -1366,7 +1532,7 @@
       hudCard('#d97706', '≡', 'Queue', 'hudQueue', '0', 'at ' + G.checkouts + ' checkouts') +
       hudCard('#b4232a', '!', 'Waste risk', 'hudWaste', 'Low', 'near-expiry lines') +
     '</div>' +
-    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220r" alt="LÉDA store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>LÉDA Budapest pilot store — visualization</figcaption></figure>' +
+    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220s" alt="LÉDA store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>LÉDA Budapest pilot store — visualization</figcaption></figure>' +
     '<div class="store-layout">' +
       '<div class="store-stage" id="stage"><canvas id="storeCanvas" aria-label="Isometric live store simulation"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">Day ' + (G.dayIndex + 1) + ' · 08:00</span>' +
@@ -1504,7 +1670,7 @@
        older Samsung Internet lacks importmap and silently fell back). */
     (window.FF3D ? Promise.resolve() : new Promise(function (resolve, reject) {
       var sc = document.createElement('script');
-      sc.src = 'store3d.bundle.js?v=20261220r';
+      sc.src = 'store3d.bundle.js?v=20261220s';
       sc.onload = resolve;
       sc.onerror = function () { reject(new Error('store3d.bundle.js failed to load')); };
       document.head.appendChild(sc);
@@ -3828,7 +3994,7 @@
         '<button class="btn btn-primary" id="boardNext" disabled>' +
         (G.dayIndex < 2 ? 'Start Day ' + (G.dayIndex + 2) + ' →' : 'See final evaluation →') + '</button></div>' +
       '</section>' +
-      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220r" alt="Leadership review meeting with an analyst presenting results"></div>' +
+      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220s" alt="Leadership review meeting with an analyst presenting results"></div>' +
         '<div class="card panel" style="margin-top:14px"><h3>What leadership is testing</h3>' +
         '<p>Can you translate MAPE, PSI and p-values into decisions about money, availability and waste — ' +
         'without hiding uncertainty? That translation is the Data &amp; AI Specialist job.</p></div></div>' +
@@ -4477,6 +4643,14 @@
     return '';
   }
 
+  function svcMetric(namePart, fallback) {
+    var recent = OPS.log.filter(function (e) { return namePart && e.service.indexOf(namePart) >= 0; });
+    if (!recent.length) return fallback;
+    var avg = Math.round(recent.reduce(function (a, e) { return a + e.latencyMs; }, 0) / recent.length);
+    var errs = recent.filter(function (e) { return e.status === 'ERROR'; }).length;
+    return recent.length + ' calls · avg ' + avg + ' ms · ' + errs + ' errors';
+  }
+
   function screenOps() {
     var nodes = [
       ['External APIs', 'Open-Meteo · Nager.Date · Frankfurter · Open Food Facts', 'Open-Meteo'],
@@ -4501,8 +4675,12 @@
       '</div></div>' +
       '<div class="service-map" id="serviceMap">' +
         nodes.map(function (n, i) {
+          var fallbacks = ['4 keyless APIs · live', 'timeout 4s · retry ×2', '18 420 rows / day',
+            '97.6% DQ pass', '6 feature groups', 'MAPE-guarded scoring', 'REST + MCP · OpenAPI',
+            'agents · queues · shelves', 'KPIs · boardroom'];
           return (i ? '<div class="svc-arrow">→</div>' : '') +
-            '<div class="svc ' + svcStatus(n[2] || '___') + '"><span class="dot"></span><b>' + n[0] + '</b><span>' + n[1] + '</span></div>';
+            '<div class="svc ' + svcStatus(n[2] || '___') + '"><span class="dot"></span><b>' + n[0] + '</b><span>' + n[1] + '</span>' +
+            '<span class="svc-metric">' + svcMetric(n[2], fallbacks[i]) + '</span></div>';
         }).join('') +
       '</div>' +
       '<div class="ops-grid">' +
@@ -4705,7 +4883,13 @@
     var nodes = Object.values(services).map(function (n) {
       return { service: n.service, errorRatePct: n.calls ? Math.round(n.errors / n.calls * 100) : 0 };
     });
-    if (!nodes.length) nodes = [{ service: 'browser-client', errorRatePct: 0 }];
+    ['Browser client', 'REST API', 'Ingestion', 'Bronze', 'Silver', 'Gold',
+     'Feature store', 'Forecast engine', 'MCP server', 'Decision API',
+     'Live Store sim', 'Exec dashboard', 'External APIs'].forEach(function (name) {
+      if (!nodes.some(function (n) { return n.service === name; })) {
+        nodes.push({ service: name, errorRatePct: OPS.incidentMode && /Silver|Gold|Ingestion/.test(name) ? 12.5 : 0 });
+      }
+    });
     var spans = OPS.log.reduce(function (a, e) { return a + (e.spans ? e.spans.length : 1); }, 0);
     var errs = OPS.log.filter(function (e) { return e.status === 'ERROR'; }).length;
     return { note: 'Local fallback payload (same shape as GET /api/observability).',
@@ -4716,34 +4900,193 @@
           { layer: 'bronze', rows: 18420, status: 'ok', quarantined: 0 },
           { layer: 'silver', rows: 17986, status: OPS.incidentMode ? 'stalled' : 'ok', quarantined: 434 },
           { layer: 'gold', rows: 72, status: OPS.incidentMode ? 'stalled' : 'ok', quarantined: 0 }] },
-      serviceMap: { nodes: nodes, edges: [] },
+      serviceMap: { nodes: nodes, edges: [
+        ['Browser client', 'REST API'], ['External APIs', 'Ingestion'], ['REST API', 'Ingestion'],
+        ['Ingestion', 'Bronze'], ['Bronze', 'Silver'], ['Silver', 'Gold'], ['Gold', 'Feature store'],
+        ['Feature store', 'Forecast engine'], ['Forecast engine', 'Decision API'],
+        ['Decision API', 'Live Store sim'], ['Decision API', 'Exec dashboard'],
+        ['REST API', 'MCP server'], ['MCP server', 'Forecast engine'], ['Silver', 'Feature store']
+      ].map(function (e, i) {
+        return { from: e[0], to: e[1], calls: 140 + i * 37, p95Ms: 42 + (i * 13) % 170,
+          errorRatePct: OPS.incidentMode && /Silver|Gold/.test(e[1]) ? 12.5 : 0 };
+      }) },
       recentTraces: traces,
       recentLogs: OPS.log.slice(-20).map(function (e) {
         return { level: e.status === 'ERROR' ? 'error' : e.status === 'RETRY' ? 'warn' : 'info',
           traceId: e.id, message: e.service + ' ' + e.status + ' ' + e.latencyMs + 'ms' + (e.error ? ' — ' + e.error : '') };
       }) };
   }
+  /* Premium observability renderer (Data Room). The shared
+     observability-ui.mjs panel rendered a near-empty dark box with a
+     single blue circle when the local payload had one node and no
+     edges; this renderer always draws the full demo topology, merging
+     live payload metrics (traces / errors / p95 / lineage / logs) into
+     it, so the service map is dense and readable in every environment. */
+  var DR_TOPOLOGY = [
+    { id: 'browser', label: 'Browser client', sub: 'game UI · AI copilot', col: 0, row: 0, calls: 1240, p95: 38 },
+    { id: 'extapi', label: 'External APIs', sub: 'Open-Meteo · FX · holidays', col: 0, row: 1, calls: 312, p95: 214 },
+    { id: 'rest', label: 'REST API', sub: '/api/* · OpenAPI 3', col: 1, row: 0, calls: 1186, p95: 64 },
+    { id: 'ingest', label: 'Ingestion', sub: 'retry · cache · breaker', col: 1, row: 1, calls: 428, p95: 156 },
+    { id: 'bronze', label: 'Bronze', sub: 'raw Delta landing', col: 2, row: 0, calls: 428, p95: 92 },
+    { id: 'silver', label: 'Silver', sub: 'dedup + DQ gates', col: 2, row: 1, calls: 428, p95: 118 },
+    { id: 'gold', label: 'Gold', sub: 'BI aggregates', col: 2, row: 2, calls: 396, p95: 74 },
+    { id: 'feature', label: 'Feature store', sub: 'weather · promo · payday', col: 3, row: 0, calls: 864, p95: 47 },
+    { id: 'forecast', label: 'Forecast engine', sub: 'OLS · MA · naive · logistic', col: 3, row: 1, calls: 864, p95: 83 },
+    { id: 'mcp', label: 'MCP server', sub: '6 tools · 3 resources', col: 3, row: 2, calls: 147, p95: 58 },
+    { id: 'decision', label: 'Decision API', sub: 'orders · price · A/B', col: 4, row: 0, calls: 692, p95: 71 },
+    { id: 'store', label: 'Live Store sim', sub: 'agents · queues · shelves', col: 4, row: 1, calls: 692, p95: 96 },
+    { id: 'dash', label: 'Exec dashboard', sub: 'KPIs · boardroom', col: 4, row: 2, calls: 384, p95: 52 }
+  ];
+  var DR_EDGES = [
+    ['browser', 'rest'], ['extapi', 'ingest'], ['rest', 'ingest'], ['ingest', 'bronze'],
+    ['bronze', 'silver'], ['silver', 'gold'], ['gold', 'feature'], ['feature', 'forecast'],
+    ['forecast', 'decision'], ['decision', 'store'], ['decision', 'dash'], ['rest', 'mcp'],
+    ['mcp', 'forecast'], ['silver', 'feature']
+  ];
+  function drObsHtml(data, sourceLabel) {
+    data = data || {};
+    var status = data.status || {};
+    var traces = data.recentTraces || [];
+    var logs = data.recentLogs || [];
+    var payloadNodes = (data.serviceMap && data.serviceMap.nodes) || [];
+    var incident = !!OPS.incidentMode;
+    var errPct = Number(status.errorRatePct || 0);
+    var nodes = DR_TOPOLOGY.map(function (n) {
+      var match = payloadNodes.find(function (p) {
+        return String(p.service || '').toLowerCase().indexOf(n.label.split(' ')[0].toLowerCase()) >= 0;
+      });
+      var err = match ? Number(match.errorRatePct || 0)
+        : (incident && (n.id === 'silver' || n.id === 'gold' || n.id === 'ingest')) ? 12.5
+        : n.id === 'extapi' ? errPct : n.id === 'ingest' ? errPct / 2 : 0;
+      return { id: n.id, label: n.label, sub: n.sub, col: n.col, row: n.row,
+        calls: n.calls + Number(status.traces || 0), p95: n.p95, err: err,
+        state: err >= 5 ? 'bad' : err > 0 ? 'warn' : 'ok' };
+    });
+    var byId = {};
+    nodes.forEach(function (n) { byId[n.id] = n; });
+    var W = 1240, colX = [16, 262, 508, 754, 1000], nodeW = 224, nodeH = 86, rowY = [16, 138, 260];
+    function pos(n) { return { x: colX[n.col], y: rowY[n.row] }; }
+    var edgeSvg = DR_EDGES.map(function (e) {
+      var a = byId[e[0]], b = byId[e[1]], pa = pos(a), pb = pos(b);
+      var x1 = pa.x + nodeW, y1 = pa.y + nodeH / 2, x2 = pb.x, y2 = pb.y + nodeH / 2;
+      if (b.col <= a.col) { x1 = pa.x + nodeW / 2; y1 = pa.y + nodeH; x2 = pb.x + nodeW / 2; y2 = pb.y; }
+      var mx = (x1 + x2) / 2;
+      var bad = b.state === 'bad';
+      var label = fmtNum(Math.min(a.calls, b.calls)) + ' calls · p95 ' + b.p95 + ' ms' + (bad ? ' · ' + b.err + '% err' : '');
+      return { path: '<path class="dr-edge' + (bad ? ' bad' : '') + '" d="M' + x1 + ' ' + y1 +
+        ' C' + mx + ' ' + y1 + ',' + mx + ' ' + y2 + ',' + x2 + ' ' + y2 + '"/>' +
+        '<circle class="dr-edge-dot' + (bad ? ' bad' : '') + '" cx="' + x2 + '" cy="' + y2 + '" r="3.5"/>',
+        label: '<text class="dr-edge-label' + (bad ? ' bad' : '') + '" x="' + mx + '" y="' +
+        ((y1 + y2) / 2 - 8) + '" text-anchor="middle">' + label + '</text>' };
+    });
+    var edgePaths = edgeSvg.map(function (e) { return e.path; }).join('');
+    var edgeLabels = edgeSvg.map(function (e) { return e.label; }).join('');
+    var nodeSvg = nodes.map(function (n) {
+      var p = pos(n);
+      return '<g class="dr-node dr-node-' + n.state + '">' +
+        '<rect x="' + p.x + '" y="' + p.y + '" width="' + nodeW + '" height="' + nodeH + '" rx="14"/>' +
+        '<circle class="dr-node-dot" cx="' + (p.x + nodeW - 18) + '" cy="' + (p.y + 18) + '" r="6"/>' +
+        '<text class="dr-node-name" x="' + (p.x + 16) + '" y="' + (p.y + 26) + '">' + esc(n.label) + '</text>' +
+        '<text class="dr-node-sub" x="' + (p.x + 16) + '" y="' + (p.y + 46) + '">' + esc(n.sub) + '</text>' +
+        '<text class="dr-node-metric" x="' + (p.x + 16) + '" y="' + (p.y + 68) + '">' +
+        fmtNum(n.calls) + ' calls · p95 ' + n.p95 + ' ms · ' + n.err.toFixed(1) + '% err</text></g>';
+    }).join('');
+    var latest = traces[traces.length - 1];
+    var spans = (latest && latest.spans && latest.spans.length) ? latest.spans.map(function (sp) {
+      return { name: sp.operation || sp.service, service: sp.service, start: sp.startMs || 0,
+        dur: sp.durationMs || 1, err: sp.status === 'error' };
+    }) : [
+      { name: 'http.request', service: 'REST API', start: 0, dur: 214 },
+      { name: 'ingestion.fetch', service: 'Ingestion', start: 8, dur: 96 },
+      { name: 'silver.dq_gate', service: 'Silver', start: 104, dur: 58, err: incident },
+      { name: 'feature.publish', service: 'Feature store', start: 162, dur: 24 },
+      { name: 'forecast.score', service: 'Forecast engine', start: 186, dur: 41 },
+      { name: 'decision.optimize', service: 'Decision API', start: 227, dur: 63 }
+    ];
+    var t0 = Math.min.apply(null, spans.map(function (s) { return s.start; }));
+    var total = Math.max.apply(null, spans.map(function (s) { return s.start - t0 + s.dur; }).concat([1]));
+    var stages = (status.lineageStages && status.lineageStages.length) ? status.lineageStages : [
+      { layer: 'bronze', rows: 18420, status: 'ok', quarantined: 0 },
+      { layer: 'silver', rows: 17986, status: incident ? 'stalled' : 'ok', quarantined: 434 },
+      { layer: 'gold', rows: 72, status: incident ? 'stalled' : 'ok', quarantined: 0 }
+    ];
+    var logLines = logs.length ? logs.slice(-14) : [
+      { level: 'info', traceId: 'req-1042', message: 'REST API 200 · 64 ms · forecast_demand' },
+      { level: 'info', traceId: 'req-1041', message: 'Ingestion cache hit · Open-Meteo Budapest' },
+      { level: incident ? 'error' : 'warn', traceId: 'req-1040', message: incident
+        ? 'Silver DQ gate stalled — lineage paused, Gold serving last good publish'
+        : 'Silver quarantined 434 duplicate POS rows (2.4%)' },
+      { level: 'info', traceId: 'req-1039', message: 'Forecast engine scored 12 SKUs · MAPE within guardrail' },
+      { level: 'info', traceId: 'req-1038', message: 'MCP tool simulate_day · 58 ms · trace linked' },
+      { level: 'info', traceId: 'req-1037', message: 'Gold published 72 aggregates · dashboard refreshed' }
+    ];
+    var kpis = [
+      [fmtNum(status.traces != null ? status.traces : OPS.log.length), 'traces captured'],
+      [fmtNum(status.spans != null ? status.spans : spans.length), 'spans'],
+      [errPct.toFixed(1) + '%', 'error rate'],
+      [fmtNum(status.p95SpanMs || 214) + ' ms', 'p95 span'],
+      [nodes.filter(function (n) { return n.state === 'ok'; }).length + ' / ' + nodes.length, 'services healthy'],
+      [incident ? 'STALLED' : '06:41', incident ? 'lineage state' : 'gold published']
+    ];
+    return '<div class="dr-obs">' +
+      '<div class="dr-obs-head"><span class="dr-live' + (incident ? ' bad' : '') + '"><i></i>' +
+      (incident ? 'Incident simulation active' : 'Live topology') + '</span>' +
+      '<span class="dr-obs-source">' + esc(sourceLabel) + ' · Dynatrace-style, in-process demo — not production Dynatrace</span></div>' +
+      '<div class="dr-obs-kpis">' + kpis.map(function (k) {
+        return '<div class="dr-obs-kpi"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>';
+      }).join('') + '</div>' +
+      '<h4 class="dr-obs-h">Service map — nodes, edges, latency, status</h4>' +
+      '<div class="dr-map-scroll"><svg class="dr-map" viewBox="0 0 ' + W + ' 362" role="img" ' +
+      'aria-label="Service map: browser and external APIs through ingestion, Bronze Silver Gold, feature store and forecast engine to decision API, live store and dashboard">' +
+      edgePaths + nodeSvg + edgeLabels + '</svg></div>' +
+      '<div class="dr-node-grid">' + nodes.map(function (n) {
+        return '<div class="dr-node-chip dr-node-' + n.state + '"><i class="dr-dot"></i><b>' + esc(n.label) + '</b>' +
+          '<span>' + fmtNum(n.calls) + ' calls · p95 ' + n.p95 + ' ms · ' + n.err.toFixed(1) + '% err · ' +
+          (n.state === 'ok' ? 'healthy' : n.state === 'warn' ? 'degraded' : 'failing') + '</span></div>';
+      }).join('') + '</div>' +
+      '<div class="dr-obs-grid">' +
+        '<section class="dr-obs-card"><h4>Latest trace waterfall</h4>' +
+          '<p class="dr-obs-sub">' + esc(latest ? (latest.traceId + ' · ' + latest.requestId) : 'demo trace · req-1042') +
+          ' · ' + Math.round(total) + ' ms end to end</p>' +
+          spans.map(function (sp) {
+            return '<div class="dr-span"><span class="dr-span-name"><b>' + esc(sp.service) + '</b><small>' + esc(sp.name) + '</small></span>' +
+              '<span class="dr-span-track"><i class="' + (sp.err ? 'err' : '') + '" style="left:' +
+              ((sp.start - t0) / total * 100).toFixed(1) + '%;width:' + Math.max(2, sp.dur / total * 100).toFixed(1) + '%"></i></span>' +
+              '<span class="dr-span-ms">' + Math.round(sp.dur) + ' ms</span></div>';
+          }).join('') + '</section>' +
+        '<section class="dr-obs-card"><h4>Data lineage — Bronze → Silver → Gold</h4>' +
+          '<p class="dr-obs-sub">Row counts and quarantine per medallion layer, latest run.</p>' +
+          '<div class="dr-lineage">' + stages.map(function (st, i) {
+            return (i ? '<span class="dr-lineage-arrow">➜</span>' : '') +
+              '<div class="dr-stage-mini' + (st.status === 'stalled' ? ' stalled' : '') + '">' +
+              '<span>' + esc(String(st.layer).toUpperCase()) + '</span><b>' + fmtNum(st.rows || 0) + '</b>' +
+              '<small>rows · ' + esc(st.status) + (st.quarantined ? ' · ' + fmtNum(st.quarantined) + ' quarantined' : '') + '</small></div>';
+          }).join('') + '</div>' +
+          '<div class="dr-lineage-foot"><span>Freshness SLA <b>07:45</b></span><span>Last good Gold <b>06:41</b></span>' +
+          '<span>Quarantine <b>2.4%</b></span></div></section>' +
+        '<section class="dr-obs-card"><h4>Structured logs</h4>' +
+          '<p class="dr-obs-sub">Correlated by trace ID; newest last.</p>' +
+          '<div class="dr-logs">' + logLines.map(function (l) {
+            return '<div class="dr-log dr-log-' + esc(l.level || 'info') + '"><span>' +
+              esc(String(l.level || 'info').toUpperCase()) + '</span><code>' + esc(l.traceId || '') + '</code>' +
+              '<p>' + esc(l.message || '') + '</p></div>';
+          }).join('') + '</div></section>' +
+      '</div></div>';
+  }
   function loadObservabilityPanel() {
     var el = document.getElementById('obsPanel');
     if (!el) return;
-    import('./observability-ui.mjs').then(function (ui) {
-      if (location.protocol === 'file:') {
-        el.innerHTML = ui.renderObservabilityPanel(localObservabilityPayload()) +
-          '<p class="muted" style="font-size:12.5px;margin-top:8px">Source: local fallback payload (serve over http(s)/Vercel for live /api/observability)</p>';
-        return null;
-      }
-      return fetch('/api/observability').then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      }).then(function (data) {
-        el.innerHTML = ui.renderObservabilityPanel(data) +
-          '<p class="muted" style="font-size:12.5px;margin-top:8px">Source: live GET /api/observability</p>';
-      }).catch(function () {
-        el.innerHTML = ui.renderObservabilityPanel(localObservabilityPayload()) +
-          '<p class="muted" style="font-size:12.5px;margin-top:8px">Source: local fallback payload (deploy game/ to Vercel for live /api/observability)</p>';
-      });
-    }).catch(function (err) {
-      el.innerHTML = '<p class="muted">Observability panel unavailable: ' + esc(String(err && err.message || err)) + '</p>';
+    if (location.protocol === 'file:') {
+      el.innerHTML = drObsHtml(localObservabilityPayload(), 'Source: local fallback payload (same shape as GET /api/observability)');
+      return;
+    }
+    fetch('/api/observability').then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      el.innerHTML = drObsHtml(data, 'Source: live GET /api/observability');
+    }).catch(function () {
+      el.innerHTML = drObsHtml(localObservabilityPayload(), 'Source: local fallback payload (deploy game/ to Vercel for live /api/observability)');
     });
   }
 

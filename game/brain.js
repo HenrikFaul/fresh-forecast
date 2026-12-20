@@ -265,22 +265,83 @@ export function staffParams(rng, role) {
  * price -> footfall/basket/conversion; promo -> footfall + dept spike +
  * cannibalisation; stockout -> substitution/lost/satisfaction; queue wait
  * -> abandonment -> reputation -> future footfall; staff -> wait/restock
- * -> availability -> sales. */
-export function footfallTarget(base, pricePct, promo, reputation = 0.75, footfallMul = 1) {
-  const priceFactor = 1 - pricePct * 0.018;
-  const repFactor = 0.72 + reputation * 0.42;         // reputation 0..1
-  return Math.round(clamp(base * priceFactor * (promo ? 1.18 : 1) * repFactor * footfallMul, 4, 34));
+ * -> availability -> sales.
+ *
+ * Price response is literature-calibrated (elasticity.js / PRICE_ELASTICITY.md):
+ * category demand is inelastic for staples (Andreyeva et al. 2010: food
+ * |eps| 0.27-0.81; Green et al. 2013 BMJ: high-income cereals -0.43,
+ * meat -0.60, poorer households respond more), discretionary lines are
+ * elastic, the promo endcap uses the Nijs et al. (2001) median short-run
+ * promo category elasticity -1.75, and reference-price loss aversion is
+ * moderated (x1.25 increases / x0.85 decreases; Putler 1992 ratio ~2.4,
+ * Bell & Lattin weaker). If window.FF_PRICE (elasticity.js) is loaded its
+ * parameters win; otherwise these defaults — kept identical by test —
+ * apply, so the brain stays deterministic and testable in node. */
+export const DEPT_ELASTICITY = {
+  produce: -0.64, bakery: -0.50, dairy: -0.59, meat: -0.72,
+  frozen: -0.85, drinks: -0.79, promo: -1.75,
+};
+export const FOOTFALL_ELASTICITY = -0.55;   // trips vs uniform price level
+export const PROMO_FOOTFALL_LIFT = 0.12;    // +12% trips in a promoted week
+export const LOSS_AVERSION_UP = 1.25, GAIN_FACTOR_DOWN = 0.85;
+const STORABLE_DEPT = { frozen: 0.85, drinks: 0.65, dairy: 0.25, meat: 0.3, produce: 0.1, bakery: 0.08, promo: 0.5 };
+
+export function deptElasticity(dept, override) {
+  if (override && typeof override === 'object' && isFinite(override[dept]))
+    return override[dept];
+  const ff = typeof globalThis !== 'undefined' ? globalThis.FF_PRICE : null;
+  if (ff && ff.DEPT_ELASTICITY && isFinite(ff.DEPT_ELASTICITY[dept]))
+    return ff.DEPT_ELASTICITY[dept];
+  return DEPT_ELASTICITY[dept] != null ? DEPT_ELASTICITY[dept] : -0.6;
 }
-export function deptWeights(params, pricePct, promo, stock) {
+/* Constant-elasticity demand factor, asymmetric around the reference
+ * price: demandFactor(-0.59, +10) ≈ 0.932, demandFactor(-0.59, -10) ≈ 1.054. */
+export function demandFactor(eps, pct) {
+  if (!isFinite(eps) || !isFinite(pct) || pct === 0) return 1;
+  const e = eps * (pct > 0 ? LOSS_AVERSION_UP : GAIN_FACTOR_DOWN);
+  return Math.pow(Math.max(0.05, 1 + pct / 100), e);
+}
+export function expectedDemandChangePct(dept, pct, override) {
+  return (demandFactor(deptElasticity(dept, override), pct) - 1) * 100;
+}
+/* Individual sensitivity scales the category elasticity: family segment
+ * (sens 0.9) is the reference shopper, bargain (1.5) reacts ~1.67x,
+ * premium (0.35) ~0.39x — poorer/more price-focused households respond
+ * more (Green et al. 2013). */
+const sensNorm = params => clamp((params.priceSensitivity || 0.9) / 0.9, 0.3, 1.9);
+
+export function footfallTarget(base, pricePct, promo, reputation = 0.75, footfallMul = 1, elasticityOverride) {
+  const ff = typeof globalThis !== 'undefined' ? globalThis.FF_PRICE : null;
+  let priceFactor;
+  if (elasticityOverride && isFinite(elasticityOverride.footfallElasticity)) {
+    priceFactor = demandFactor(elasticityOverride.footfallElasticity, pricePct);
+  } else if (ff && typeof ff.footfallChangePct === 'function' && !elasticityOverride) {
+    priceFactor = 1 + ff.footfallChangePct(pricePct, false) / 100;
+  } else {
+    priceFactor = demandFactor(FOOTFALL_ELASTICITY, pricePct);
+  }
+  const repFactor = 0.72 + reputation * 0.42;         // reputation 0..1
+  return Math.round(clamp(base * priceFactor * (promo ? 1 + PROMO_FOOTFALL_LIFT : 1) * repFactor * footfallMul, 4, 34));
+}
+export function deptWeights(params, pricePct, promo, stock, elasticityOverride) {
   const w = {};
+  const sens = sensNorm(params);
   for (const id of DEPT_IDS) {
     let v = params.list.includes(id) ? 2.6 : 0.55;
-    v *= 1 - pricePct * 0.006 * params.priceSensitivity;
-    if (promo) v *= 0.86;                              // cannibalisation
+    /* uniform level: category elasticity, scaled by shopper sensitivity.
+     * Staples (bakery/dairy) barely move; drinks/frozen move most. */
+    v *= clamp(demandFactor(deptElasticity(id, elasticityOverride) * sens, pricePct), 0.35, 2.2);
+    if (promo) v *= 0.90;   // visit-level cannibalisation (share of wallet);
+                            // consumption cross-elasticity alone is ~0.95
     if (stock[id] < 18) v *= 0.45;                     // empty shelf repels
     w[id] = Math.max(0.02, v);
   }
-  w.promo = promo ? 0.4 + params.promoAffinity * 3.4 : 0;
+  /* Promo endcap: -30% shelf price at eps -1.75 (Nijs median) is a ~1.7x
+   * demand factor before affinity; stockpiling is in buyDecision qty. */
+  w.promo = promo
+    ? (0.4 + params.promoAffinity * 3.4) *
+      clamp(demandFactor(deptElasticity('promo', elasticityOverride) * sens, -30), 0.5, 3) / 1.7
+    : 0;
   return w;
 }
 export function pickDept(rng, weights) {
@@ -289,12 +350,29 @@ export function pickDept(rng, weights) {
   for (const k in weights) { r -= weights[k]; if (r <= 0) return k; }
   return 'produce';
 }
-/* Will this customer buy at the current price? Compare step. */
-export function buyDecision(rng, params, dept, pricePct, promo) {
-  const shelf = DEPT_PRICE[dept] * (1 + pricePct / 100) * (dept === 'promo' && promo ? 0.7 : 1);
-  const willingness = DEPT_PRICE[dept] * (1.25 - params.priceSensitivity * 0.22 + params.loyalty * 0.12);
-  const pBuy = clamp(0.5 + (willingness - shelf) / DEPT_PRICE[dept] * 1.6, 0.04, 0.97);
-  return { buy: rng() < pBuy, shelfPrice: shelf, pBuy };
+/* Will this customer buy at the current price? Compare step.
+ * pBuy is anchored at the reference (baseline) price and scaled by the
+ * constant-elasticity demand factor for this department and shopper:
+ * a +20% level cuts drinks conversion far more than bakery conversion.
+ * qtyMultiplier > 1 on cuts for storable departments = stockpiling /
+ * purchase acceleration (van Heerde et al. 2003: ~2/3 of a promo bump
+ * is primary demand, much of it borrowed from future weeks). */
+export function buyDecision(rng, params, dept, pricePct, promo, elasticityOverride) {
+  const promoCut = dept === 'promo' && promo ? -30 : 0;
+  const shelf = DEPT_PRICE[dept] * (1 + pricePct / 100) * (1 + promoCut / 100);
+  const eps = deptElasticity(dept, elasticityOverride) * sensNorm(params);
+  const effectivePct = (1 + pricePct / 100) * (1 + promoCut / 100) * 100 - 100;
+  const p0 = clamp(0.70 + (params.loyalty || 0) * 0.10 - (params.priceSensitivity || 0.9) * 0.04, 0.52, 0.90);
+  const factor = demandFactor(eps, effectivePct);
+  const pBuy = clamp(p0 * factor, 0.04, 0.97);
+  const qtyMultiplier = effectivePct < 0
+    ? 1 + 0.35 * (STORABLE_DEPT[dept] || 0.3) * Math.min(30, -effectivePct) / 100
+    : clamp(factor, 0.6, 1);
+  return {
+    buy: rng() < pBuy, shelfPrice: shelf, pBuy,
+    elasticity: eps, demandChangePct: (factor - 1) * 100,
+    referencePrice: DEPT_PRICE[dept], qtyMultiplier,
+  };
 }
 /* Queue choice: shortest expected wait, not just shortest line.
  * waits[i] = expected seconds; returns till index + expected wait. */

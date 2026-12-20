@@ -7,6 +7,10 @@
  * for the existing HUD in app.js. */
 import * as THREE from './vendor/three.module.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { MeshoptDecoder } from './vendor/meshopt_decoder.module.js';
+import * as SkeletonUtils from './vendor/SkeletonUtils.js';
+import { createShelf3D, buildCheckoutSet } from './shelf3d-spec.js';
 import { OBSTACLES, TILLS_X, inObstacle, sweptMove, separateAgents,
   resolvePolygons, maxPenetration, customerParams, staffParams, deptWeights,
   pickDept, buyDecision, chooseQueue, abandonChance, scanIntervalSec,
@@ -109,7 +113,7 @@ function starburstTexture(){return canvasTex(256,256,(g)=>{
 
 
 /* ---------- REALISM: photoreal packshot shelves + people billboards ---------- */
-const ASSET_V='?v=20261220r';
+const ASSET_V='?v=20261220s';
 const _imgCache=new Map();
 function loadImg(src){if(_imgCache.has(src))return _imgCache.get(src);
   const pr=new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src;});
@@ -237,11 +241,11 @@ function photoTex(src){const t=new THREE.TextureLoader().load(src+ASSET_V);
    cos(rel)<0 away (back row), sin(rel) = screen-right component of heading,
    so side row must mirror=-1 when sin(rel)>0 (profile faces left). */
 const PEOPLE_TEX=[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>photoTex('assets/sprites/people/photo-'+i+'.webp'));
-const STAFF_IDX=[3,11],SHOPPER_IDX=[0,1,2,4,5,6,7,8,9,10];
+const STAFF_IDX=[3,11],SHOPPER_IDX=[0,1,2,4,5,6,7,8,9];
 function peopleView(rel,prevRow){
   const cos=Math.cos(rel),sin=Math.sin(rel);
   // hysteresis: keep current row a little past the boundary to avoid flicker
-  const hi=prevRow===0?0.32:0.48, lo=prevRow===1?-0.32:-0.48;
+  const hi=prevRow===0?0.62:0.72, lo=prevRow===1?-0.62:-0.72;
   if(cos>hi)return{row:0,mirror:1};
   if(cos<lo)return{row:1,mirror:1};
   return{row:2,mirror:sin>0?-1:1};
@@ -290,6 +294,66 @@ function updatePhotoPerson(a,dt,now){
   b.plane.rotation.z=lean*Math.sin(now*1.8+a.phase);
   b.group.position.set(a.x,0,a.z);
 }
+
+/* ---------- Meshy GLB people (Sims-like) + checkout ---------- */
+const GLB_CHARS={staff:'assets/glb/char_store_worker_walk.glb',
+ shoppers:['assets/glb/char_young_woman_walk.glb','assets/glb/char_middle_aged_man_walk.glb',
+ 'assets/glb/char_elderly_woman_walk.glb','assets/glb/char_young_man_backpack_walk.glb']};
+let glbTemplates=null,glbCheckout=null,shelf3d=null,checkoutSet=null;
+function loadGLBs(){
+  if(glbTemplates)return;
+  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+  const load=u=>new Promise(res=>loader.load(u+ASSET_V,g=>res(g),undefined,()=>res(null)));
+  Promise.all([load(GLB_CHARS.staff),...GLB_CHARS.shoppers.map(load),
+    load('assets/glb/prop_checkout_counter.glb')]).then(([staff,...rest])=>{
+    const checkout=rest.pop();
+    glbTemplates={staff,shoppers:rest.filter(Boolean)};
+    if(checkout)glbCheckout=checkout;
+    agents.forEach(a=>attachGLB(a));
+    if(glbCheckout)placeCheckoutGLBs();
+  }).catch(()=>{});
+}
+function attachGLB(a){
+  if(!glbTemplates||a.body.glb)return;
+  const tpl=a.staff?glbTemplates.staff:glbTemplates.shoppers[(a.id*7)%Math.max(1,glbTemplates.shoppers.length)];
+  if(!tpl)return;
+  try{
+    const model=SkeletonUtils.clone(tpl.scene);
+    const box=new THREE.Box3().setFromObject(model);
+    const hgt=Math.max(0.01,box.max.y-box.min.y);
+    const target=a.body.hgt||1.72, sc=target/hgt;
+    model.scale.setScalar(sc);
+    model.position.y=-box.min.y*sc;
+    const tint=a.staff?0xffffff:[0xffffff,0xf3e2ff,0xffe9d2,0xdfeaff,0xe6ffe9][a.id%5];
+    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;
+      if(o.material){o.material=o.material.clone();if(o.material.color)o.material.color.multiply(new THREE.Color(tint));}}});
+    const mixer=new THREE.AnimationMixer(model);
+    let action=null;
+    if(tpl.animations&&tpl.animations.length){action=mixer.clipAction(tpl.animations[0]);action.play();}
+    if(a.body.plane)a.body.plane.visible=false;
+    a.body.group.add(model);
+    a.body.glb=model;a.body.mixer=mixer;a.body.action=action;
+  }catch(e){}
+}
+function placeCheckoutGLBs(){
+  if(!glbCheckout||!scene)return;
+  TILLS.forEach((tx,ti)=>{
+    if(scene.getObjectByName('glbTill'+ti))return;
+    try{
+      const m=glbCheckout.scene.clone(true);
+      const box=new THREE.Box3().setFromObject(m);
+      const size=new THREE.Vector3();box.getSize(size);
+      const sc=Math.min(2.6/Math.max(size.x,0.01),3.3/Math.max(size.z,0.01),1.15/Math.max(size.y,0.01));
+      m.scale.setScalar(sc);
+      const b2=new THREE.Box3().setFromObject(m);
+      m.position.set(tx-(b2.min.x+b2.max.x)/2,-b2.min.y,11-(b2.min.z+b2.max.z)/2);
+      m.name='glbTill'+ti;
+      m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+      scene.add(m);
+    }catch(e){}
+  });
+}
+
 function photoProp(src,w,h,y){
   const g=new THREE.Group();
   const tex=photoTex(src);
@@ -405,12 +469,12 @@ function buildStore(){
   const gondolaTex=[packShelfTexture('dry',11,5,4,3.2,1.95),packShelfTexture('snacks',17,5,4,3.2,1.95),packShelfTexture('household',19,5,4,3.2,1.95),packShelfTexture('drinks',23,5,4,3.2,1.95)];
   [-12,-6,0,6].forEach((gx,gi)=>{
     const g=new THREE.Group();
-    g.add(box(2.3,2.15,13,0x39434f,0,1.08,0,0.6));
+    g.add(box(1.44,2.15,12.2,0x39434f,0,1.08,0,0.6));
     const tex=gondolaTex[gi];
     [-1,1].forEach(s=>{const side=new THREE.Mesh(new THREE.PlaneGeometry(12.8,1.95),
       new THREE.MeshStandardMaterial({map:tex,roughness:0.75,emissive:0xffffff,emissiveIntensity:0.18,emissiveMap:tex}));
-      side.position.set(s*1.16,1.12,0);side.rotation.y=s>0?Math.PI/2:-Math.PI/2;side.receiveShadow=true;g.add(side);
-      addShelfGeometry(g,12.8,1.95,1.12,5,{axis:'x',at:s*1.16,dir:s});});
+      side.position.set(s*0.73,1.12,0);side.rotation.y=s>0?Math.PI/2:-Math.PI/2;side.receiveShadow=true;g.add(side);
+      addShelfGeometry(g,12.8,1.95,1.12,5,{axis:'x',at:s*0.73,dir:s});});
     [3.56,-3.56].forEach((ez,ei)=>{const end=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.95),
       new THREE.MeshStandardMaterial({map:packShelfTexture(ei?'bakery':'parkside',31+gi*7+ei,5,1,2.2,1.95),roughness:0.7}));
       end.position.set(0,1.12,ez*1.845);end.rotation.y=ez>0?0:Math.PI;g.add(end);
@@ -497,35 +561,7 @@ function buildStore(){
    burst.scale.set(2.3,2.3,1);burst.position.set(0,2.9,0);burst.name='burst';g.add(burst);
    g.position.set(11,0,7.2);scene.add(g);}
 
-  // Checkouts
-  TILLS.forEach((tx,ti)=>{const g=new THREE.Group();
-    g.add(box(1.15,0.95,3.3,0x0b4ea2,-0.55,0.48,0,0.55));
-    g.add(box(1.0,0.1,2.5,0x22262c,-0.55,1.0,-0.25,0.35));       // belt
-    g.add(box(1.05,0.75,0.9,0xdfe7ef,0.62,0.38,1.05,0.5));       // packing end
-    g.add(box(0.12,0.75,0.12,0x39434f,-1.05,1.35,0.95));
-    const scr=box(0.62,0.45,0.06,0x10151c,-1.05,1.85,0.95,0.25);scr.rotation.x=-0.25;g.add(scr);
-    const glow=new THREE.Mesh(new THREE.PlaneGeometry(0.54,0.37),
-      new THREE.MeshStandardMaterial({map:canvasTex(256,176,(g,w,h)=>{g.fillStyle='#0b2a52';g.fillRect(0,0,w,h);
-        g.fillStyle='#ffd21a';g.fillRect(0,0,w,34);g.fillStyle='#0b2a52';g.font='900 24px system-ui';
-        g.fillText('LÉDA',12,25);g.fillStyle='#fff';g.font='700 19px system-ui';
-        ['Tej 1 l    449','Kenyér     699','Alma       649'].forEach((t,i)=>g.fillText(t,14,66+i*30));
-        g.fillStyle='#2eff7a';g.font='900 30px system-ui';g.fillText('1 797 Ft',96,164);}),
-        emissive:0xffffff,emissiveIntensity:0.85,emissiveMap:null}));
-    glow.position.set(-1.05,1.86,0.99);glow.rotation.x=-0.25;g.add(glow);
-    const scan=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.06,0.5),
-      new THREE.MeshStandardMaterial({color:0xff2233,emissive:0xff2233,emissiveIntensity:0.4}));
-    scan.position.set(-0.55,1.06,0.72);scan.name='scanner'+ti;g.add(scan);
-    const pole=box(0.07,2.5,0.07,0x39434f,-1.15,1.25,-1.5);g.add(pole);
-    const lamp=new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8),
-      new THREE.MeshStandardMaterial({color:0x2eff7a,emissive:0x2eff7a,emissiveIntensity:1.6}));
-    lamp.position.set(-1.15,2.6,-1.5);lamp.name='lamp'+ti;g.add(lamp);
-    const bag=box(0.55,0.6,0.4,0xffd21a,0.62,1.05,1.05,0.9);bag.name='bag'+ti;bag.scale.y=0.25;g.add(bag);
-    g.position.set(tx,0,11);scene.add(g);});
-  [6,8.6,11.2].forEach(sx=>{const g=new THREE.Group();
-    g.add(box(1.3,1.15,1.1,0x39434f,0,0.58,0,0.5));
-    const scr=box(0.8,0.6,0.06,0x10151c,0,1.55,-0.2,0.25);scr.rotation.x=-0.3;g.add(scr);
-    g.position.set(sx,0,11.4);scene.add(g);});
-
+  // Checkouts: detailed set + Meshy GLB added at end of buildStore
   // Cart corral: simplified instanced carts
   {const cartGeo=new THREE.BoxGeometry(0.95,0.62,0.62);
    const carts=new THREE.InstancedMesh(cartGeo,
@@ -677,6 +713,17 @@ function buildStore(){
     });
   const discF=disc.clone();discF.material=disc.material.clone();
   discF.position.set(-17,5.1,16.48);scene.add(discF);
+  // Instanced 3D shelf products + detailed checkouts
+  try{
+    shelf3d=createShelf3D(THREE,{catalog:(typeof window!=='undefined'&&window.FF_CATALOG)||[],
+      quality:qualityDropped?'low':'medium',assetVersion:ASSET_V});
+    if(shelf3d&&shelf3d.group)scene.add(shelf3d.group);
+  }catch(e){shelf3d=null;}
+  try{
+    checkoutSet=buildCheckoutSet(THREE,{});
+    if(checkoutSet&&checkoutSet.group)scene.add(checkoutSet.group);
+  }catch(e){checkoutSet=null;}
+  loadGLBs();
 
 }
 
@@ -755,7 +802,7 @@ function spawnAgent(kind,role,idx,x,z){
     if(a.cart){a.prop=buildCart();scene.add(a.prop);}
     else if(a.basket){a.prop=buildBasket();scene.add(a.prop);}}
   if(role==='restocker'){a.radius=AGENT_RADIUS.crate;a.prop=buildCrate();a.prop.visible=false;scene.add(a.prop);}
-  agents.push(a);sim.agents=agents;return a;
+  agents.push(a);sim.agents=agents;attachGLB(a);return a;
 }
 function goTo(a,x,z,face){a.path=findPath(a.x,a.z,x,z);a.tx=x;a.tz=z;a.faceTarget=face??null;}
 function queueSlot(till,slot){return{x:TILLS[till]-0.55,z:8.45-slot*1.18};}
@@ -1072,6 +1119,20 @@ function stepAgents(dt){
       while(diff>Math.PI)diff-=6.283;while(diff<-Math.PI)diff+=6.283;
       a.heading+=diff*Math.min(1,dt*5);}
     const b=a.body,sw=a.moving?Math.sin(a.stride)*0.62:0;
+    if(b.glb){b.group.position.set(a.x,0,a.z);b.group.rotation.y=a.heading;
+      if(b.mixer){const target=a.moving?clamp(sp/1.25,0.55,1.7):0;
+        if(b.action)b.action.timeScale+=(target-b.action.timeScale)*Math.min(1,dt*6);
+        b.mixer.update(dt);}
+      // Sims gestures: talk/compare/queue impatience via group sway
+      const gest=!a.moving&&(a.state==='shop'||a.talkWith||a.state==='queue');
+      b.glb.rotation.z=gest?Math.sin(now*2.4+a.phase)*0.045:0;
+      b.glb.position.y=gest?Math.abs(Math.sin(now*3+a.phase))*0.02:0;
+      if(a.prop){const fx=Math.sin(a.heading),fz=Math.cos(a.heading);
+        if(a.staff)a.prop.position.set(a.x+fx*0.5,0.55,a.z+fz*0.5);
+        else if(a.cart)a.prop.position.set(a.x+fx*0.72,0,a.z+fz*0.72);
+        else a.prop.position.set(a.x+fx*0.3-Math.cos(a.heading)*0.36,0.32,a.z+fz*0.3+Math.sin(a.heading)*0.36);
+        a.prop.rotation.y=a.heading;}
+      continue;}
     if(b.plane){updatePhotoPerson(a,dt,now);
       if(a.prop){const fx=Math.sin(a.heading),fz=Math.cos(a.heading);
         if(a.staff)a.prop.position.set(a.x+fx*0.5,0.55,a.z+fz*0.5);
@@ -1118,6 +1179,9 @@ function stepAgents(dt){
   if(deptStockMesh.frozen)deptStockMesh.frozen.count=Math.round(90*clamp(sim.stock.frozen,0,100)/100);
   if(deptStockMesh.bakery)deptStockMesh.bakery.count=Math.round(60*clamp(sim.stock.bakery,0,100)/100);
   if(deptStockMesh.drinks)deptStockMesh.drinks.count=Math.round(72*clamp(sim.stock.drinks,0,100)/100);
+  try{if(shelf3d){if(shelf3d.setAllStock)shelf3d.setAllStock(sim.stock);
+    if(shelf3d.update)shelf3d.update(dt,camera);}}catch(e){}
+  try{if(checkoutSet&&checkoutSet.update)checkoutSet.update(dt,{scanFx,openTills:hooks.openTills()});}catch(e){}
 }
 
 
