@@ -5,8 +5,8 @@
   var I = window.FreshForecastIntelligence;
   var app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
-  var ASSET_V = '?v=20261220e';
-  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220e'; }
+  var ASSET_V = '?v=20261220f';
+  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220f'; }
 
   /* ---------------- helpers ---------------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -340,6 +340,85 @@
     });
   }
 
+
+  var PARKSIDE_FEATURED = ['parkside-pabs-20li','parkside-pws-125','parkside-phksa-20li',
+    'parkside-hedge-trimmer','parkside-work-light','parkside-socket-set',
+    'parkside-chainsaw','parkside-pressure-washer'];
+  function parksideFeatured() {
+    var cat = window.FF_CATALOG || [];
+    return PARKSIDE_FEATURED.map(function (id) {
+      return cat.find(function (p) { return p.id === id; });
+    }).filter(Boolean);
+  }
+  function parksideStripHtml() {
+    var cards = parksideFeatured().map(function (p, i) {
+      return '<button class="ps-card reveal" style="--d:' + (i * 70) + 'ms" data-parkside aria-label="Open Parkside catalogue">' +
+        (i < 2 ? '<span class="ps-ribbon">AKCIÓ</span>' : '') +
+        '<img loading="lazy" src="' + esc(assetUrl(p.image)) + '" alt="' + esc(p.nameEn || p.name) + '">' +
+        '<span class="ps-name">' + esc(p.nameEn || p.name) + '</span>' +
+        '<span class="ps-price">' + fmtHUF(p.price) + '</span></button>';
+    }).join('');
+    return '<section class="parkside-strip reveal" aria-label="Parkside corner">' +
+      '<div class="ps-head"><div><span class="eyebrow ps-eyebrow">🛠 Parkside corner</span>' +
+      '<h2>Power tools on the promo island</h2>' +
+      '<p>44 Parkside tools in the catalogue — forecast their demand like any fresh line. Simulated prices, unofficial portfolio demo.</p></div>' +
+      '<button class="btn ps-all" data-parkside>Browse all 44 Parkside →</button></div>' +
+      '<div class="ps-row">' + cards + '</div></section>';
+  }
+  function heroFxHtml() {
+    var ps = parksideFeatured();
+    var chip = function (p, cls) {
+      return p ? '<button class="ps-float ' + cls + '" data-parkside aria-label="Parkside in catalogue">' +
+        '<img loading="lazy" src="' + esc(assetUrl(p.image)) + '" alt="">' +
+        '<span>Parkside</span></button>' : '';
+    };
+    return '<div class="hero-fx" aria-hidden="true">' +
+      '<span class="fx-cloud c1"></span><span class="fx-cloud c2"></span><span class="fx-cloud c3"></span>' +
+      '<span class="fx-sun"></span>' +
+      '<span class="fx-truck">🚚</span><span class="fx-cart">🛒</span><span class="fx-forklift">🏗</span>' +
+      '<span class="fx-burst b1">AKCIÓ<br>-30%</span><span class="fx-burst b2">Heti<br>akció!</span>' +
+      '<span class="fx-dot d1"></span><span class="fx-dot d2"></span><span class="fx-dot d3"></span>' +
+      '<span class="fx-dot d4"></span><span class="fx-dot d5"></span><span class="fx-dot d6"></span>' +
+      '<span class="fx-spark s1">✦</span><span class="fx-spark s2">✦</span><span class="fx-spark s3">✦</span>' +
+      '</div>' + chip(ps[0], 'pf1') + chip(ps[4], 'pf2');
+  }
+  function initLandingFx() {
+    if (window.__ffFxTimer) { clearInterval(window.__ffFxTimer); window.__ffFxTimer = null; }
+    document.querySelectorAll('[data-parkside]').forEach(function (el) {
+      el.onclick = function () { screenCatalog('parkside'); };
+    });
+    var sales = 12480, stock = 92, demand = 18;
+    var salesEl = document.getElementById('liveSales');
+    var stockEl = document.getElementById('liveStock');
+    var stockBar = document.getElementById('liveStockBar');
+    var demandEl = document.getElementById('liveDemand');
+    var hero = document.querySelector('.hero-art');
+    var visible = true;
+    if (hero && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }).observe(hero);
+    }
+    window.__ffFxTimer = setInterval(function () {
+      if (document.hidden || !visible || !document.getElementById('liveSales')) return;
+      sales += Math.round(18 + Math.random() * 90);
+      stock = Math.max(88, Math.min(97, stock + (Math.random() > .5 ? 1 : -1)));
+      demand = Math.max(12, Math.min(26, demand + (Math.random() > .5 ? 1 : -1)));
+      if (salesEl) salesEl.textContent = '€' + sales.toLocaleString('en-US');
+      if (stockEl) stockEl.textContent = stock + '%';
+      if (stockBar) stockBar.style.width = stock + '%';
+      if (demandEl) demandEl.textContent = '+' + demand + '% demand signal';
+    }, 1100);
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, { threshold: .12 });
+      document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+    } else {
+      document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+    }
+  }
+
   /* ---------------- landing ---------------- */
   function screenLanding() {
     render(
@@ -378,9 +457,10 @@
         'Every model in this game really runs in your browser.</p>' +
       '</div>' +
       '<div class="hero-art">' +
-        '<div class="frame"><img src="assets/key-art-store.webp?v=20261220e" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck"></div>' +
+        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261220f" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
         '<div class="float-card fc-weather"><small>☀ Budapest now · Open-Meteo live</small><b id="liveWeather">21°C</b> <span class="up" id="liveWeatherSub">seeded · updating live</span></div>' +
-        '<div class="float-card fc-stock"><small>▥ Stock availability</small><b>92%</b><div class="mini-bar"><i style="width:92%"></i></div></div>' +
+        '<div class="float-card fc-stock"><small>▥ Stock availability</small><b id="liveStock">92%</b> <span class="up" id="liveDemand">+18% demand signal</span><div class="mini-bar"><i id="liveStockBar" style="width:92%"></i></div></div>' +
+        '<div class="float-card fc-today"><small>🧾 Today\'s sales · live</small><b id="liveSales">€12,480</b> <span class="up">counting…</span></div>' +
         '<div class="float-card fc-sales"><small>💱 EUR/HUF · Frankfurter live</small><b id="liveFx">Ft 366</b> <span class="up">no API key</span></div>' +
       '</div>' +
     '</section>' +
@@ -391,8 +471,9 @@
       'Customers queue, shelves empty, security incidents fire — your forecast decides what happens.</p>' +
       '<div class="hero-ctas"><button class="btn btn-primary" id="showcasePlay">▶ Play Recruiter Mode · 3 min</button>' +
       '<button class="btn btn-ghost" id="showcaseFull">Full pilot · 3 days</button></div></div>' +
-      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220e" alt="Fresh Forecast isometric store game">' +
-      '<span class="game-play-badge">▶ PLAY</span></button></section>' +
+      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220f" alt="Fresh Forecast isometric store game">' +
+      '<span class="fx-burst b3" aria-hidden="true">AKCIÓ<br>-30%</span><span class="game-play-badge">▶ PLAY</span></button></section>' +
+    parksideStripHtml() +
     '<section class="mode-strip">' +
       '<button class="card mode-card featured" id="modeRecruiter"><div class="mode-ico">⏱</div>' +
         '<h3>Recruiter Mode — 3 minutes</h3><p>Guided, fast-forwarded pilot: one forecast decision, live store, A/B test, ' +
@@ -419,6 +500,7 @@
     
     '</section>', 'landing');
     loadLiveSignals();
+    initLandingFx();
     document.getElementById('playRecruiter').onclick = function () { startGame('recruiter'); };
     document.getElementById('showcasePlay').onclick = function () { startGame('recruiter'); };
     document.getElementById('showcaseArt').onclick = function () { startGame('recruiter'); };
@@ -1071,7 +1153,7 @@
       hudCard('#d97706', '≡', 'Queue', 'hudQueue', '0', 'at ' + G.checkouts + ' checkouts') +
       hudCard('#b4232a', '!', 'Waste risk', 'hudWaste', 'Low', 'near-expiry lines') +
     '</div>' +
-    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220e" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
+    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220f" alt="Fresh Forecast store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>Budapest pilot store — visualization</figcaption></figure>' +
     '<div class="store-layout">' +
       '<div class="store-stage" id="stage"><canvas id="storeCanvas" aria-label="Isometric live store simulation"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">Day ' + (G.dayIndex + 1) + ' · 08:00</span>' +
@@ -2349,7 +2431,7 @@
         '<button class="btn btn-primary" id="boardNext" disabled>' +
         (G.dayIndex < 2 ? 'Start Day ' + (G.dayIndex + 2) + ' →' : 'See final evaluation →') + '</button></div>' +
       '</section>' +
-      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220e" alt="Leadership review meeting with an analyst presenting results"></div>' +
+      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220f" alt="Leadership review meeting with an analyst presenting results"></div>' +
         '<div class="card panel" style="margin-top:14px"><h3>What leadership is testing</h3>' +
         '<p>Can you translate MAPE, PSI and p-values into decisions about money, availability and waste — ' +
         'without hiding uncertainty? That translation is the Data &amp; AI Specialist job.</p></div></div>' +
