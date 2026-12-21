@@ -99,20 +99,36 @@ SELECT *, COUNT(*) OVER (
 FROM variants;
 -- END PORTABLE RECEIPT LINE RECONCILIATION
 
+-- BEGIN PORTABLE INCOMPLETE RECEIPT GATE
+CREATE OR REPLACE TEMP VIEW ff_incomplete_receipts AS
+    SELECT business_date, store_id, transaction_id
+    FROM ff_reconciled_pos WHERE variant_count > 1
+UNION
+    SELECT business_date, store_id, transaction_id
+    FROM ff_typed_pos
+    WHERE reject_reason IS NOT NULL AND business_date IS NOT NULL
+      AND NULLIF(TRIM(store_id), '') IS NOT NULL
+      AND NULLIF(TRIM(transaction_id), '') IS NOT NULL;
+-- END PORTABLE INCOMPLETE RECEIPT GATE
+
 -- Reject ambiguous keys from KPIs instead of picking an arbitrary winner;
 -- corrections need an explicit source version/reversal contract.
 INSERT OVERWRITE TABLE silver.pos_transactions PARTITION (business_date = '2026-12-18')
-SELECT transaction_id, line_id, store_id, product_id, event_ts, quantity, unit_price,
+SELECT p.transaction_id, line_id, p.store_id, product_id, event_ts, quantity, unit_price,
        CAST(quantity * unit_price AS DECIMAL(18, 2)),
        COALESCE(promo_flag, FALSE),
        FILTER(ARRAY(
            CASE WHEN promo_flag IS NULL THEN 'PROMO_FLAG_UNKNOWN_DEFAULTED_FALSE' END,
            CASE WHEN unit_price = 0 THEN 'ZERO_PRICE_CHECK_FREEBIE_OR_ERROR' END,
-           CASE WHEN quantity > 500 THEN 'QUANTITY_OUTLIER_REVIEW' END
+           CASE WHEN quantity > 500 THEN 'QUANTITY_OUTLIER_REVIEW' END,
+           CASE WHEN x.transaction_id IS NOT NULL THEN 'INCOMPLETE_RECEIPT' END
        ), x -> x IS NOT NULL),
        ingested_at, CURRENT_TIMESTAMP()
-FROM ff_reconciled_pos
-WHERE business_date = DATE '2026-12-18' AND variant_count = 1;
+FROM ff_reconciled_pos p
+LEFT JOIN ff_incomplete_receipts x
+  ON x.business_date = p.business_date AND x.store_id = p.store_id
+ AND x.transaction_id = p.transaction_id
+WHERE p.business_date = DATE '2026-12-18' AND p.variant_count = 1;
 
 CREATE OR REPLACE TEMP VIEW ff_pos_rejections AS
 SELECT t.*, COALESCE(t.reject_reason,
@@ -143,6 +159,7 @@ WITH line_quality AS (
     SELECT business_date, store_id, transaction_id,
            SUM(revenue) AS receipt_revenue, COUNT(*) AS receipt_lines
     FROM silver.pos_transactions
+    WHERE NOT COALESCE(ARRAY_CONTAINS(dq_flags, 'INCOMPLETE_RECEIPT'), FALSE)
     GROUP BY business_date, store_id, transaction_id
 )
 SELECT * FROM line_quality;

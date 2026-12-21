@@ -56,6 +56,39 @@ class ReceiptIntegrity(unittest.TestCase):
             ) WHERE rn=1""").fetchone()
             self.assertEqual(old, (1200,))
 
+    def test_partial_receipt_is_not_published_as_a_complete_basket(self):
+        with sqlite3.connect(":memory:") as db:
+            db.execute("ATTACH DATABASE ':memory:' AS silver")
+            db.create_function("ARRAY_CONTAINS", 2, lambda text, flag: flag in (text or "").split(","))
+            db.execute("""CREATE TABLE ff_typed_pos(
+              business_date TEXT, store_id TEXT, transaction_id TEXT, line_id TEXT, reject_reason TEXT)""")
+            db.execute("""CREATE TABLE ff_reconciled_pos(
+              business_date TEXT, store_id TEXT, transaction_id TEXT, variant_count INT)""")
+            db.executemany("INSERT INTO ff_reconciled_pos VALUES ('2026-12-18', ?, ?, ?)",[
+                ("S1","partial",2),("S1","partial",1),("S1","complete",1),("S2","partial",1)])
+            db.executemany("INSERT INTO ff_typed_pos VALUES ('2026-12-18', 'S1', ?, NULL, ?)",[
+                ("malformed","MISSING_LINE_ID")])
+            script=(ROOT / "sql/01_bronze_to_silver.sql").read_text()
+            gate=script.split("-- BEGIN PORTABLE INCOMPLETE RECEIPT GATE")[1].split(
+                "-- END PORTABLE INCOMPLETE RECEIPT GATE")[0].replace("CREATE OR REPLACE TEMP VIEW","CREATE TEMP VIEW")
+            db.execute(gate)
+            self.assertEqual(db.execute("SELECT store_id, transaction_id FROM ff_incomplete_receipts ORDER BY 1,2").fetchall(),
+                             [("S1","malformed"),("S1","partial")])
+            db.execute("""CREATE TABLE silver.pos_transactions(
+              business_date TEXT,store_id TEXT,transaction_id TEXT,revenue INT,dq_flags TEXT)""")
+            db.execute("""INSERT INTO silver.pos_transactions
+              SELECT p.business_date,p.store_id,p.transaction_id,500,
+                CASE WHEN g.transaction_id IS NULL THEN '' ELSE 'INCOMPLETE_RECEIPT' END
+              FROM ff_reconciled_pos p LEFT JOIN ff_incomplete_receipts g
+               ON p.business_date=g.business_date AND p.store_id=g.store_id AND p.transaction_id=g.transaction_id
+              WHERE variant_count=1""")
+            view=script[script.index("CREATE OR REPLACE VIEW silver.receipt_totals"):].replace(
+                "CREATE OR REPLACE VIEW","CREATE VIEW")
+            db.execute(view)
+            self.assertEqual(db.execute("SELECT SUM(revenue) FROM silver.pos_transactions").fetchone(),(1500,))
+            self.assertEqual(db.execute("SELECT store_id,transaction_id,receipt_revenue FROM silver.receipt_totals ORDER BY 1,2").fetchall(),
+                [("S1","complete",500),("S2","partial",500)])
+
 
 class InventoryIntegrity(unittest.TestCase):
     @classmethod

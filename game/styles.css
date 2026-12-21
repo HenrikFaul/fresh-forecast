@@ -1975,3 +1975,7 @@ ff-shift-panel { display:block; min-width:0; margin:16px 0; }
 .ff-shift .bar { position:absolute; bottom:0; left:0; width:100%; height:var(--height); background:#a9c5e7; border-radius:3px 3px 0 0; }
 .ff-shift .bar.med { width:68%; left:16%; background:#195497; }
 .ff-shift .peak .bar.med { background:#965e0b; }
+ff-assortment-pilot { display:block; min-width:0; margin:16px 0; }
+.ff-shift .ff-location-track .bar { width:43%; }
+.ff-shift .ff-location-track .bar.focus { left:2%; background:#195497; }
+.ff-shift .ff-location-track .bar.reference { left:52%; background:#a3620d; }

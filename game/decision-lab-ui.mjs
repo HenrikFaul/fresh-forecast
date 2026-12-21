@@ -1,6 +1,6 @@
-import {STORES,PRODUCTS,POLICIES,generateForecast,compare,receipt,basketProfile} from './decision-lab-engine.mjs?v=20261221-integrated1';
+import {STORES,PRODUCTS,POLICIES,locationComparison,shiftReceiptName,compare,receipt,basketProfile} from './decision-lab-engine.mjs?v=20261221-locations1';
 const seed=42;
-const scenario={store:'ff-07',policy:'cashier'};
+const scenario={store:'ff-07',reference:'ff-12',policy:'cashier'};
 customElements.define('ff-shift-panel',class extends HTMLElement {
   connectedCallback(){
     if(this.firstChild)return;
@@ -29,9 +29,15 @@ customElements.define('ff-shift-panel',class extends HTMLElement {
        <dt>Nettó hozzájárulás</dt><dd>Nyugtabevétel mínusz beszerzés és többletmunka; nem üzleti profit.</dd></dl>
        <button class="btn btn-blue" type="button" data-shift="export">Futás letöltése · JSON</button></details>
       `:`
+      <label class="ff-shift-store">Összehasonlított bolt<select data-shift="reference">
+        <option value="ff-07">07 · Városi csomópont</option><option value="ff-12">12 · Lakónegyed</option>
+        <option value="ff-25">25 · Korlátozott műszak</option><option value="ff-19">19 · Hiányos adatok</option>
+      </select></label>
       <p><b data-shift="catchment"></b> · <span data-shift="drivers"></span></p>
+      <p data-shift="axis" class="ff-shift-source"></p>
       <div data-shift="chart" class="chart" aria-label="Negyedórás szintetikus látogatószám"></div>
-      <p class="ff-shift-source">Látogató / 15 perc · sötét: medián (P50), világos: P90 · 21 próba. A lokáció forgatókönyv-bemenet, nem mért hatás. A műszakváltozatok a következő, meglévő döntési képernyőn érhetők el.</p>
+      <div data-shift="locations" class="trace"></div>
+      <p class="ff-shift-source">Negyedórás P90, boltonként 21 szintetikus próba. Kék: kiválasztott mintabolt; narancs: összehasonlított bolt. A kártyák azonos plusz kasszás tervet hasonlítanak az adott bolt alapműszakához. A lokáció forgatókönyv-bemenet, nem mért hatás. A műszakváltozatok a következő, meglévő döntési képernyőn érhetők el.</p>
       `}</details>`;
     const $=(key)=>node.querySelector('[data-shift="'+key+'"]');
 
@@ -43,19 +49,36 @@ function el(tag,txt,cls){
 function fmt(v,unit){return Number.isFinite(v)?number.format(v)+unit:'Nincs becslés';}
 function delta(v,unit){return Number.isFinite(v)?(v>0?'+':'')+fmt(v,unit):'Nem összevethető';}
 function graph(store){
-  const forecast=generateForecast(store,seed);
-  const max=Math.max(...forecast.map(x=>x.p90),1);
-  $('chart').replaceChildren();
-  forecast.forEach(({time,p50,p90})=>{
-    const col=el('div',undefined,'slot'+(p90===max?' peak':''));
+  const pair=locationComparison(store,scenario.reference,seed);
+  $('axis').textContent='Közös skála: 0–'+pair.scale+' látogató / 15 perc · nincs boltonkénti átméretezés';
+  $('chart').replaceChildren();$('locations').replaceChildren();
+  $('chart').dataset.scale=String(pair.scale);
+  pair.a.forecast.forEach(({time,p90},index)=>{
+    const other=pair.b.forecast[index].p90;
+    const col=el('div',undefined,'slot');
     col.setAttribute('role','img');
-    col.setAttribute('aria-label',time+', P50 '+p50+' és P90 '+p90+' látogató');
-    const track=el('div',undefined,'slot-track'), a=el('span',undefined,'bar'), b=el('span',undefined,'bar med');
-    [track].forEach(n=>n.setAttribute('aria-hidden','true'));
-    a.style.setProperty('--height',p90/max*100+'%');b.style.setProperty('--height',p50/max*100+'%');
-    track.append(a,b);col.append(el('span',p90,'slot-value'),track,el('span',time,'slot-time'));
+    col.setAttribute('aria-label',time+' · '+pair.a.label+': P90 '+p90+' · '+pair.b.label+': P90 '+other);
+    const track=el('span',undefined,'slot-track ff-location-track');
+    track.setAttribute('aria-hidden','true');
+    for(const [amount,css] of [[p90,'focus'],[other,'reference']]){
+      const bar=el('span',undefined,'bar '+css);
+      bar.style.setProperty('--height',amount/pair.scale*100+'%'); track.append(bar);
+    }
+    col.append(el('span',p90+' / '+other,'slot-value'),track,el('span',time,'slot-time'));
     $('chart').append(col);
   });
+  for(const entry of pair.a.id===pair.b.id?[pair.a]:[pair.a,pair.b]){
+    const summary=el('div'); const test=entry.cashier;
+    const peak=entry.forecast.reduce((a,b)=>a.p90>=b.p90?a:b);
+    summary.append(el('strong',entry.label),el('span','Csúcs: '+peak.time+' · P90 '+peak.p90+' látogató'));
+    if(test.status==='READY'){
+      summary.append(el('span','Kasszasor P90: '+fmt(test.baseline.metrics.waitSeconds,' mp')+' → '+fmt(test.alternative.metrics.waitSeconds,' mp')),
+       el('span','Plusz kassza: '+fmt(test.alternative.metrics.staffingCost,' Ft')+' · hozzájárulás '+delta(test.difference.contribution,' Ft')));
+    }else{
+      summary.append(el('span',entry.dataReady?'Nincs ajánlás: nem áll rendelkezésre kasszára jogosult munkatárs.':'Nincs ajánlás: hiányos készletadat; a forgalom csak példaprofil.'));
+    }
+    $('locations').append(summary);
+  }
 }
 function card(key,a,b,d){
   const settings={
@@ -124,6 +147,7 @@ function render(){
   }
 }
 $('store').value=scenario.store;
+if(!decision){$('reference').value=scenario.reference;$('reference').addEventListener('change',()=>{scenario.reference=$('reference').value;render();});}
 $('store').addEventListener('change',()=>{scenario.store=$('store').value;render();});
 node.querySelectorAll('input[name=ff-shift-policy]').forEach(x=>{
  x.checked=x.value===scenario.policy;
@@ -132,7 +156,7 @@ node.querySelectorAll('input[name=ff-shift-policy]').forEach(x=>{
 $('export')?.addEventListener('click',()=>{
   const data=JSON.stringify(receipt(current),null,2);
   const link=el('a'); const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));
-  link.href=url;link.download='fresh-forecast-friday-'+$('store').value+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  link.href=url;link.download=shiftReceiptName(current);link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 });
 render();
   }

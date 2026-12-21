@@ -143,3 +143,15 @@ export function basketProfile(ledger){
   }).sort((a,b)=>b.joint-a.joint||a.left.localeCompare(b.left)||a.right.localeCompare(b.right));
   return {n,p10:q(amounts,.1),p50:q(amounts,.5),p90:q(amounts,.9),links};
 }
+
+/** One shared zero-to-ceiling ruler, independent of which two profiles are shown. */
+export function locationComparison(selected, reference, seed){
+  const series=id=>({id,label:store(id).label, dataReady:store(id).dataReady,
+    forecast:generateForecast(id,seed),cashier:compare(id,seed,'cashier')});
+  const a=series(selected), b=selected===reference?a:series(reference);
+  const maximum=Math.max(1,...Object.keys(STORES).flatMap(id=>generateForecast(id,seed).map(x=>x.p90)));
+  return {a,b,scale:Math.ceil(maximum/10)*10};
+}
+export function shiftReceiptName(result){
+  return ['fresh-forecast', VERSION, result.alternative.storeId, result.alternative.policyId, 'seed-'+result.alternative.seed].join('-')+'.json';
+}

@@ -11,7 +11,10 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||u
 try {
  for(const [name,width,height] of [['desktop',1370,960],['mobile',390,844]]){
   const c=await browser.newContext({viewport:{width,height},acceptDownloads:true});
-  await c.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
+  await c.route('**/*',route=>{
+    const url=route.request().url();
+    return url.startsWith(origin)&&!url.includes('/store3d.bundle.js')?route.continue():route.abort();
+  });
   const p=await c.newPage(),errors=[];
   p.on('pageerror',e=>errors.push(String(e)));
   const home=await p.goto(origin,{waitUntil:'domcontentloaded'});
@@ -28,6 +31,12 @@ try {
   await p.locator('#toForecast').click();
   await p.getByText('Péntek, 16:00 · Bolti csúcsterhelés',{exact:true}).waitFor();
   assert.equal(await p.locator('ff-shift-panel .slot').count(),8);
+  assert.equal(await p.locator('[data-shift=chart]').getAttribute('data-scale'),'40');
+  assert.match(await p.locator('.ff-location-track').nth(4).locator('.focus').getAttribute('style'),/85%/);
+  assert.match(await p.locator('.ff-location-track').nth(4).locator('.reference').getAttribute('style'),/75%/);
+  await p.getByLabel('Összehasonlított bolt').selectOption('ff-19');
+  assert.equal(await p.locator('[data-shift=chart]').getAttribute('data-scale'),'40');
+  assert.match(await p.locator('[data-shift=locations]').innerText(),/hiányos készletadat/);
   await p.getByLabel('Mintabolt').selectOption('ff-12');
   await p.locator('#toDecision').click();
   assert.equal(await p.getByLabel('Mintabolt').inputValue(),'ff-12');
@@ -45,6 +54,7 @@ try {
   const save=p.waitForEvent('download');
   await p.getByRole('button',{name:/Futás letöltése/}).click();
   const d=await save;
+  assert.match(d.suggestedFilename(),/friday-fixture-1-ff-07-refill-seed-42/);
   const receipt=JSON.parse(await readFile(await d.path(),'utf-8'));
   assert.equal(receipt.dataClass,'synthetic');assert.equal(receipt.result.alternative.policyId,'refill');
   assert.equal(receipt.result.alternative.metrics.paid,110);
@@ -62,8 +72,26 @@ try {
   assert.equal(await p.locator('.dec-card').count(),12);
   await p.locator('#backForecast').click();
   assert.equal(await p.getByLabel('Mintabolt').inputValue(),'ff-19');
+  await p.locator('#toDecision').click();
+  await p.getByText('Prémiumtermék-pilot · kontroll és teszt',{exact:true}).click();
+  await p.getByLabel('Pilotprofil').selectOption('short');
+  await p.getByRole('button',{name:'Prémium pilot futtatása'}).click();
+  assert.match(await p.locator('[data-pilot=state]').innerText(),/nem elegendő/);
+  await p.getByLabel('Pilotprofil').selectOption('scarce');
+  await p.getByRole('button',{name:'Prémium pilot futtatása'}).click();
+  assert.match(await p.locator('[data-pilot=state]').innerText(),/polckapacitást/);
+  await p.getByLabel('Pilotprofil').selectOption('mixed');
+  await p.getByLabel('Pilotterv').selectOption('placebo');
+  await p.getByRole('button',{name:'Prémium pilot futtatása'}).click();
+  await p.locator('#openStore').click();
+  await p.locator('#ff3dError').waitFor();
+  await p.locator('#skipStore').evaluate(el=>el.click());
+  await p.locator('#toBoardroom').click();
+  assert.equal(await p.locator('.board-choice').count(),3);
+  assert.match(await p.locator('[data-pilot=state]').innerText(),/egyik karban sincs új termék/);
+  assert.match(await p.locator('[data-pilot=numbers]').innerText(),/kontroll/);
   assert.deepEqual(errors,[]);
-  console.log(name+': recruiter → Forecast → Decision → KPI → JSON → HOLD → Forecast PASS');
+  console.log(name+': recruiter → shared-axis Forecast → Decision/JSON/HOLD → store fallback → Boardroom pilot PASS');
   await c.close();
  }
 } finally { await browser.close(); }
