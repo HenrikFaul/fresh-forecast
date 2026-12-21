@@ -173,32 +173,52 @@ test('performance: agent sim 120 customers / 300 min and ensemble budget', () =>
 
 /* ---------- v1.2.1: ensemble / behaviour / copilot explanation ---------- */
 
-test('ensemble v1.2.1: seasonal naive, OOF validation, conformal calibration', () => {
+test('FF-106: latest actuals cannot influence fixed-origin predictions, weights or band calibration', () => {
   for (const p of E.PRODUCTS) {
-    const e = I.ensembleForecast(E.generateHistory(42, p, 56), p,
-      { weekday: 4, tempC: 30, price: p.price * 0.9, promo: 1, payday: true });
-    assert.ok(e.models.seasonalNaive, 'seasonal naive present');
-    assert.equal(e.validation.folds, 3);
-    assert.equal(e.calibration.oofPoints, 21);
-    assert.equal(e.models.regression.backtest.length, 21);
-    // Conformal rank correction: OOF coverage at 80% nominal is >= 80%
-    // by construction (18/21 = 86%), never the old 5/7 = 71%.
-    assert.ok(e.calibration.oofCoverage80 >= 0.8, 'oof cov80 ' + e.calibration.oofCoverage80);
-    assert.ok(e.calibration.oofCoverage95 >= e.calibration.oofCoverage80);
-    assert.ok(Object.values(e.weights).every(w => w > 0 && w < 0.98),
-      'weights shrunk, no single-model collapse: ' + JSON.stringify(e.weights));
-    assert.match(e.method, /conformal/);
+    const history=E.generateHistory(42,p,56), scenario={weekday:4,tempC:30,price:p.price*0.9,promo:1,payday:true};
+    const before=I.ensembleForecast(history,p,scenario);
+    const v=before.validation;
+    assert.equal(v.modelVersion,'ff-ensemble-temporal/v2');
+    assert.equal(v.tuning.endIndex+1,v.calibration.startIndex);
+    assert.equal(v.calibration.endIndex+1,v.holdout.startIndex);
+    assert.deepEqual(v.holdout,{startIndex:49,endIndex:55,days:7});
+    assert.equal(v.calibration.days,14);
+    const shock=history.map((r,i)=>i>=49?{...r,demand:r.demand*10+1000}:r);
+    const after=I.ensembleForecast(shock,p,scenario);
+    assert.deepEqual(after.weights,before.weights);
+    for(const key of ['relativeHalfWidth80','relativeHalfWidth95'])assert.equal(after.calibration[key], before.calibration[key]);
+    for(const key of Object.keys(before.models)) {
+      assert.deepEqual(after.models[key].backtest.map(x=>x.predicted),before.models[key].backtest.map(x=>x.predicted));
+    }
+    assert.deepEqual(before.models.seasonalNaive.backtest.map(x=>x.predicted),history.slice(42,49).map(x=>x.demand));
+    assert.ok(after.validation.ensembleMetrics.mae>v.ensembleMetrics.mae);
+    assert.ok(after.validation.ensembleMetrics.bias<0);
+    assert.equal(after.validation.hits80,0);
+    assert.equal(after.validation.hits95,0);
+    assert.notEqual(after.prediction,before.prediction);
+    const calShock=history.map((r,i)=>i>=v.calibration.startIndex&&i<=v.calibration.endIndex?{...r,demand:r.demand*20+1000}:r);
+    const reCal=I.ensembleForecast(calShock,p,scenario);
+    assert.deepEqual(reCal.weights,before.weights);
+    assert.notEqual(reCal.calibration.relativeHalfWidth80,before.calibration.relativeHalfWidth80);
   }
-  // Game history is 28 days: 2 OOF folds, still calibrated structure.
-  const p28 = E.PRODUCTS[0];
-  const e28 = I.ensembleForecast(E.generateHistory(42, p28, 28), p28,
-    { weekday: 0, tempC: 21, price: p28.price });
-  assert.equal(e28.validation.folds, 2);
-  assert.equal(e28.calibration.oofPoints, 14);
-  assert.ok(e28.prediction > 0 && e28.interval80[0] < e28.prediction);
 });
 
-test('ensemble v1.2.1 honest rolling-origin beats v1.2.0 baseline', () => {
+test('FF-106: 28-day pilot, minimum sample and all-zero demand report honest scores', () => {
+  const p=E.PRODUCTS[0], scenario={weekday:0,tempC:21,price:p.price};
+  const h=E.generateHistory(42,p,28), e=I.ensembleForecast(h,p,scenario);
+  assert.deepEqual([e.validation.tuning.days,e.validation.calibration.days,e.validation.holdout.days],[7,7,7]);
+  assert.ok(e.prediction>0 && e.interval80[0]<e.prediction);
+  assert.equal(e.validation.hits80<=e.validation.hits95,true);
+  const sparse=I.ensembleForecast(h.slice(0,10).map(r=>({...r,demand:0})),p,scenario);
+  assert.equal(sparse.validation.shortHistory,true);
+  assert.deepEqual([sparse.validation.tuning.days,sparse.validation.calibration.days,sparse.validation.holdout.days],[1,1,1]);
+  assert.deepEqual(sparse.validation.baselineMetrics,{mape:null,mae:0,bias:0,positiveDays:0});
+  assert.equal(sparse.ensembleBacktestMape,null);
+  assert.ok(Number.isFinite(sparse.validation.ensembleMetrics.mae));
+  assert.throws(()=>I.ensembleForecast([...h].reverse(),p,scenario),/chronological/);
+});
+
+test('retrospective one-day scenarios stay within forecast accuracy and coverage regression limits', () => {
   // 1-step-ahead, origins 42/49, seeds 1/7/13/42/99, 12 SKUs (n=120).
   // Measured v1.2.0 baseline on this protocol: MAPE 10.78%, cov80 70.0%,
   // cov95 85.8%. v1.2.1 measured: MAPE 9.32%, cov80 85.0%, cov95 96.7%.
@@ -290,7 +310,7 @@ test('copilot explanation: structured drivers/uncertainty/risk/next steps', () =
   assert.equal(ex.blocked, false);
   assert.ok(ex.drivers.length >= 3 && ex.drivers.every(d => d.factor && d.direction && d.evidence));
   assert.ok(['low', 'medium', 'high'].includes(ex.uncertainty.level));
-  assert.match(ex.uncertainty.statement, /conformal interval/);
+  assert.match(ex.uncertainty.statement, /empirical range.*final-window coverage.*not a service-level guarantee/);
   assert.ok(ex.risks.some(r => /drift|Stockout/i.test(r)), JSON.stringify(ex.risks));
   assert.ok(ex.nextSteps.length >= 3 && /Human review/.test(ex.nextSteps.at(-1)));
   assert.equal(ex.guardrails.liveLlm, false);

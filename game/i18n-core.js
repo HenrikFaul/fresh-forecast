@@ -803,3 +803,13 @@ window.FFL10n.add({
 window.FFL10n.add({"This answer was already scored in the saved pilot.":{"hu":"Ez a válasz a mentett próbában már pontot kapott.","de":"Diese Antwort wurde im gespeicherten Pilotversuch bereits bewertet."}});
 
 window.FFL10n.add({"Illustrative quality rules & governance":{"hu":"Adatminőségi és irányítási szabályok · példa","de":"Beispielregeln für Datenqualität und Governance"},"Example production rules and KPI targets. The replay above shows actual outcomes for the synthetic browser fixture, not a live pipeline.":{"hu":"Példák üzemi szabályokra és célértékekre. A fenti futás a böngészőben feldolgozott szintetikus minta eredményét mutatja, nem egy élő adatfolyamot.","de":"Beispiele für produktive Regeln und Zielwerte. Die Wiedergabe oben zeigt Ergebnisse aus synthetischen Testdaten im Browser, nicht aus einer produktiven Pipeline."}});
+window.FFL10n.add({
+  "The Intelligence screen runs in your browser. The demand forecast uses separate periods for tuning, calibration and final validation.": {
+    hu: "Az Elemzőközpont a böngészőben fut. A modell súlyait, az előrejelzési sávot és a végső teljesítményt külön időszakon határozzuk meg.",
+    de: "Das Analysezentrum läuft im Browser. Für Modellgewichte, Kalibrierung und abschließende Prüfung werden getrennte Zeiträume verwendet."
+  },
+  "Deterministic fixed-timestep simulation with A* customer agents, a demand forecast with a separate final test period, Pareto optimisation, calibrated stockout classification, k-means segmentation, PSI/KS/CUSUM drift, A/B power analysis and explainable security risk scoring. Simulated telemetry is labelled; no live LLM, Databricks or SOC is claimed.": {
+    hu: "A böngészőben futó elemzések: bolti szimuláció A* útkereséssel, keresleti előrejelzés külön tesztidőszakkal, Pareto-optimalizálás, készlethiány-kockázat, vásárlói csoportok, adateloszlás-változás, A/B tesztek mintatervezése és értelmezhető biztonsági kockázati pontszám. A telemetria szimulált; nincs élő nyelvi modell, Databricks-kapcsolat vagy biztonsági műveleti központ.",
+    de: "Die Analysen laufen im Browser: deterministische Filialsimulation mit A*-Wegsuche, Absatzprognose mit separatem Testzeitraum, Pareto-Optimierung, Fehlbestandsrisiko, Kundensegmentierung, Verteilungsdrift, Stichprobenplanung für A/B-Tests und nachvollziehbare Sicherheitsbewertung. Die Telemetrie ist simuliert. Es gibt kein angebundenes Sprachmodell, kein Databricks und kein SOC."
+  }
+});

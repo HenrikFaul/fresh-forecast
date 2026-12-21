@@ -7,7 +7,7 @@
   var params = new URLSearchParams(location.search);
   var L = window.FFL10n, tr = function(text){ return L ? L.t(text) : text; };
   var ASSET_V = '?v=20261221-locations1';
-  var FF_VERSION = '20261222-plan1';
+  var FF_VERSION = '20261222-plan2';
   /* Version check: if server has newer build than this cached app.js,
      reload once (guards against stale Samsung Internet cache). */
   try {
@@ -6466,8 +6466,7 @@
       'The logistic stockout-risk score combines cover ratio, lead time and promotion. The score weights profit 30, ' +
       'availability 20, waste 15, satisfaction 15, forecast 10, presentation 10.</p>' },
     { tag: 'Tech', title: 'Intelligence core — ensemble, agents, replay', body:
-      '<p>The <b>Intelligence</b> screen runs the v1.3.0 core in your browser: a blocked out-of-fold CV ensemble (seasonal naive + log-target ridge/GBM, OOF-optimised weights, conformal intervals) ' +
-      '(naive + moving average + ridge + gradient-boosting stumps) with conformal intervals, a Pareto optimiser ' +
+      '<p>' + esc(tr('The Intelligence screen runs in your browser. The demand forecast uses separate periods for tuning, calibration and final validation.')) + '</p><p>A Pareto optimiser ' +
       'that integrates demand uncertainty, Platt-calibrated stockout risk, k-means customer segments, PSI/KS/CUSUM ' +
       'drift, A/B power analysis and explainable security risk scoring. The agent core is a deterministic ' +
       'fixed-timestep simulation (A* paths, shopping lists, budgets, substitution, queue abandonment) — same seed ' +
@@ -6683,25 +6682,81 @@
     }
     return _intelCache[key];
   }
+  var forecastValidationCopy = {
+    hu: {
+      title:'Keresleti előrejelzés és visszamérés', next:'A következő napra becsült kereslet', units:'db',
+      band:'Tapasztalati sáv (80%-os cél)', model:'Modell', forecast:'Következő nap (db)', weight:'Modellsúly',
+      mape:'Átlagos százalékos hiba (MAPE)', mae:'Átlagos abszolút hiba (db)', bias:'Átlagos eltérés (db)',
+      method:'Hogyan mértük?', tuning:'Súlyok beállítása', calibration:'A sáv becslése', test:'Külön tesztidőszak',
+      synthetic:'Szintetikus minta. A záró időszak keresleti értékei nem alakítják a súlyokat vagy a sávot. A visszamérés a korabeli ár, időjárás és promóciók ismeretében készült.',
+      caveat:'Kevés tesztnapból nem lehet megbízható lefedettséget ígérni. A pozitív eltérés felülbecslést jelez. A százalékos hiba csak a pozitív keresletű napokra vonatkozik.',
+      covered:'A tesztidőszakban a sávba eső napok', positive:'Pozitív keresletű tesztnapok',
+      combination:'Kombinált előrejelzés', drivers:'A modellben legnagyobb súllyal szereplő tényezők (nem oksági hatások)', features:['Kedd','Szerda','Csütörtök','Péntek','Szombat','Vasárnap','Hőmérséklet','Akció','Ár','Fizetésnap','Esemény'],
+      models:['Utolsó ismert nap','Előző hét azonos napja (viszonyítási alap)','Hétnapos mozgóátlag','Ridge-regresszió','Gradiensalapú erősítés']
+    },
+    de: {
+      title:'Absatzprognose und Modellprüfung', next:'Prognostizierter Bedarf für den nächsten Tag', units:'Stück',
+      band:'Empirisches Prognoseband (Ziel: 80 %)', model:'Modell', forecast:'Nächster Tag (Stück)', weight:'Modellgewicht',
+      mape:'Mittlerer prozentualer Fehler (MAPE)', mae:'Mittlerer absoluter Fehler (Stück)', bias:'Mittlere Abweichung (Stück)',
+      method:'So wurde geprüft', tuning:'Modellgewichte bestimmen', calibration:'Prognoseband bestimmen', test:'Separater Testzeitraum',
+      synthetic:'Synthetische Daten. Die Nachfrage im letzten Zeitabschnitt fließt weder in die Gewichte noch in das Prognoseband ein. Für die rückblickende Prüfung waren Preise, Wetter und Aktionen des jeweiligen Tages bekannt.',
+      caveat:'Wenige Testtage erlauben keine verlässliche Aussage zur Abdeckung. Ein positiver Wert zeigt eine Überschätzung an. Der relative Fehler berücksichtigt nur Tage mit positiver Nachfrage.',
+      covered:'Testtage innerhalb des Prognosebands', positive:'Testtage mit positiver Nachfrage',
+      combination:'Kombinierte Prognose', drivers:'Wichtigste Modellmerkmale (keine Kausalaussage)', features:['Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag','Temperatur','Aktion','Preis','Zahltag','Ereignis'],
+      models:['Letzter bekannter Tag','Gleicher Wochentag der Vorwoche (Referenz)','Gleitender 7-Tage-Durchschnitt','Ridge-Regression','Gradientenboosting']
+    },
+    en: {
+      title:'Demand forecast and validation', next:'Next-day demand forecast', units:'units',
+      band:'Empirical range (80% target)', model:'Model', forecast:'Next day (units)', weight:'Model weight',
+      mape:'Mean absolute percentage error (MAPE)', mae:'Mean absolute error (units)', bias:'Mean signed error (units)',
+      method:'How we tested it', tuning:'Weight tuning', calibration:'Range calibration', test:'Separate test period',
+      synthetic:'Synthetic data. Demand from the final test period is not used to choose weights or calibrate the range. This retrospective test uses the observed prices, weather and promotions.',
+      caveat:'A few test days cannot establish reliable coverage. Positive bias means overforecasting. Percentage error excludes days with zero demand.',
+      covered:'Test days inside the range', positive:'Test days with positive demand',
+      combination:'Combined forecast', drivers:'Most influential model features (not causal effects)', features:['Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday','Temperature','Promotion','Price','Payday','Event'],
+      models:['Last observed day','Same weekday last week (baseline)','Seven-day moving average','Ridge regression','Gradient boosting']
+    }
+  };
+  function forecastValidationLocale() {
+    return forecastValidationCopy[L ? L.locale : 'en'];
+  }
+  function validationNumber(value, options) {
+    return value == null ? '—' : (L ? L.number(value, options) : new Intl.NumberFormat('en-GB', options).format(value));
+  }
+  function validationPct(value) {
+    return validationNumber(value == null ? null : value / 100, {style:'percent',maximumFractionDigits:1});
+  }
+  function validationSummary(e, c) {
+    var v = e.validation;
+    return '<p><b>' + c.next + ':</b> ' + validationNumber(e.prediction) + ' ' + c.units +
+      ' · ' + c.band + ': ' + validationNumber(e.interval80[0]) + '–' + validationNumber(e.interval80[1]) + ' ' + c.units +
+      '</p><p><b>' + c.covered + ':</b> ' + v.hits80 + '/' + v.holdout.days + '</p>';
+  }
   function ensembleCardHtml(p) {
     if (!I) return '';
-    var e = ensembleFor(p);
+    var e = ensembleFor(p), v = e.validation, c = forecastValidationLocale();
+    var names = {naive:0,seasonalNaive:1,movingAverage:2,regression:3,gradientBoosting:4};
     var rows = Object.keys(e.models).map(function (k) {
       var m = e.models[k];
-      return '<tr><td>' + esc(m.label) + '</td><td>' + fmtNum(m.prediction) + '</td><td>' +
-        fmtPct(m.backtestMape) + '</td><td>' + Math.round(m.weight * 100) + '%</td></tr>';
+      return '<tr><td>' + c.models[names[k]] + '</td><td>' + validationNumber(m.prediction) + '</td><td>' +
+        validationPct(m.backtestMape) + '</td><td>' + validationPct(m.weight * 100) + '</td></tr>';
     }).join('');
-    var drivers = e.featureImportance.slice(0, 3).map(function (f) {
-      return '<span class="driver-tag">' + esc(f.feature) + ' · ' + esc(f.direction) + '</span>';
-    }).join(' ');
-    return '<section class="card" style="margin-top:16px;padding:20px 22px"><h3>🧠 Ensemble forecast (implemented)</h3>' +
-      '<p class="muted" style="font-size:13.5px">Seasonal naive + naive + moving average + log-target ridge + gradient-boosting stumps, ' +
-      'weights optimised on blocked out-of-fold CV (shrunk toward inverse MAPE²). Prediction <b>' + fmtNum(e.prediction) + '</b> units, 80% conformal interval ' +
-      fmtNum(e.interval80[0]) + '–' + fmtNum(e.interval80[1]) + ' (backtest coverage ' +
-      Math.round(e.calibration.backtestCoverage * 100) + '% at 80% nominal), ensemble backtest MAPE ' +
-      fmtPct(e.ensembleBacktestMape) + ' vs best single model ' + esc(e.models[e.bestSingleModel].label) + '.</p>' +
-      '<div class="table-wrap"><table class="data"><thead><tr><th>Model</th><th>Forecast</th><th>Backtest MAPE</th><th>Ensemble weight</th></tr></thead><tbody>' +
-      rows + '</tbody></table></div><p style="margin:10px 0 0">' + drivers + '</p></section>';
+    function compare(name, m) {
+      return '<tr><td>' + name + '</td><td>' + validationPct(m.mape) +
+        '</td><td>' + validationNumber(m.mae) + '</td><td>' + validationNumber(m.bias,{signDisplay:'exceptZero'}) + '</td></tr>';
+    }
+    function days(w) { return (w.startIndex + 1) + '–' + (w.endIndex + 1); }
+    var featureKeys = ['weekdayTue','weekdayWed','weekdayThu','weekdayFri','weekdaySat','weekdaySun','temp','promo','logPrice','payday','event'];
+    var drivers = e.featureImportance.slice(0, 3).map(function (f) { return c.features[featureKeys.indexOf(f.feature)]; }).join(', ');
+    return '<section class="card" data-ff-validation="' + esc(p.id) + '" data-ff-localized style="margin-top:16px;padding:20px 22px"><h3>' + c.title + '</h3>' +
+      validationSummary(e, c) +
+      '<div class="table-wrap"><table class="data"><thead><tr><th>' + c.model + '</th><th>' + c.mape + '</th><th>' + c.mae + '</th><th>' + c.bias + '</th></tr></thead><tbody>' +
+      compare(c.combination, v.ensembleMetrics) + compare(c.models[1], v.baselineMetrics) + '</tbody></table></div>' +
+      '<p class="muted">' + c.positive + ': ' + v.ensembleMetrics.positiveDays + '/' + v.holdout.days + '. ' + c.caveat + '</p>' +
+      '<details><summary>' + c.method + '</summary><p>' + c.tuning + ': ' + days(v.tuning) + ' · ' + c.calibration + ': ' + days(v.calibration) +
+      ' · ' + c.test + ': ' + days(v.holdout) + '</p><p class="muted">' + c.synthetic + '</p>' +
+      '<div class="table-wrap"><table class="data"><thead><tr><th>' + c.model + '</th><th>' + c.forecast + '</th><th>' + c.mape + '</th><th>' + c.weight +
+      '</th></tr></thead><tbody>' + rows + '</tbody></table></div><p>' + c.drivers + ': ' + drivers + '</p></details><small class="muted">' + esc(v.modelVersion) + '</small></section>';
   }
 
   function copilotExplainHtml(p, e, drift, stock, pareto, risk) {
@@ -6717,7 +6772,7 @@
       '<div class="intel-grid"><div><h4>Drivers</h4>' +
       list(ex.drivers || [], function (d) { return '<b>' + esc(d.factor) + '</b> · ' + esc(d.direction || '') +
         (d.evidence ? ' — ' + esc(d.evidence) : ''); }) + '</div>' +
-      '<div><h4>Uncertainty</h4><p class="muted">' + esc(ex.uncertainty.statement || '') + '</p>' +
+      '<div><h4>Uncertainty</h4><div data-ff-validation-note="' + esc(p.id) + '" data-ff-localized>' + validationSummary(e, forecastValidationLocale()) + '</div>' +
       '<h4>Risks</h4>' + list(ex.risks || [], function (r) { return esc(r); }) + '</div>' +
       '<div><h4>Next steps</h4>' + list(ex.nextSteps || [], function (n) { return esc(n); }) +
       '<p class="muted" style="font-size:12.5px">Numbers only from tool outputs · human review required · not a live LLM.</p></div></div></section>';
@@ -6729,7 +6784,7 @@
     var pareto = I.paretoOptimize({ product: p, forecast: e.prediction, minMarginPct: 8, minAvailability: 0.85 });
     var stock = I.stockoutClassifier({ coverageGap: clamp((e.prediction - G.decisions[p.id].orderQty) / Math.max(1, e.prediction), -0.4, 0.8),
       promo: G.decisions[p.id].discountPct > 0 ? 1 : 0, heat: clamp((scenario().tempC - 20) / 14, 0, 1),
-      weekend: scenario().weekday >= 5 ? 1 : 0, forecastUncertainty: clamp(e.ensembleBacktestMape / 40, 0, 0.5), restockBuffer: 0.1 });
+      weekend: scenario().weekday >= 5 ? 1 : 0, forecastUncertainty: (e.ensembleBacktestMape == null ? 0.5 : clamp(e.ensembleBacktestMape / 40, 0, 0.5)), restockBuffer: 0.1 });
     var segs = I.segmentCustomers(I.syntheticCustomers(300, G.seed), 4, G.seed);
     var hist = G.historyCache[p.id].map(function (r) { return r.demand; });
     var drift = I.driftReport(hist.slice(0, 21), hist.slice(21).map(function (x) { return x * (G.dayIndex === 2 ? 1.35 : 1.05); }));
@@ -6762,7 +6817,7 @@
     render(
     '<div class="screen-head"><div><span class="eyebrow">Intelligence core · v1.3.0 · implemented in your browser</span>' +
       '<h2 style="margin-top:12px">Engine &amp; <span class="accent">intelligence</span></h2>' +
-      '<p>Deterministic fixed-timestep simulation with A* customer agents, an out-of-fold CV ensemble forecast, ' +
+      '<p>Deterministic fixed-timestep simulation with A* customer agents, a demand forecast with a separate final test period, ' +
       'Pareto optimisation, calibrated stockout classification, k-means segmentation, PSI/KS/CUSUM drift, ' +
       'A/B power analysis and explainable security risk scoring. Simulated telemetry is labelled; no live LLM, ' +
       'Databricks or SOC is claimed.</p></div></div>' +
@@ -7089,6 +7144,20 @@
   initCopilot();
   initFromParams();
   document.addEventListener('ff:locale', function () {
+    document.querySelectorAll('[data-ff-validation]').forEach(function (panel) {
+      var details = panel.querySelector('details');
+      var open = details.open, focused = document.activeElement === details.querySelector('summary');
+      var wrapper = document.createElement('template');
+      wrapper.innerHTML = ensembleCardHtml(productById(panel.dataset.ffValidation));
+      var replacement = wrapper.content.firstElementChild;
+      var nextDetails = replacement.querySelector('details');
+      nextDetails.open = open;
+      panel.replaceWith(replacement);
+      if (focused) nextDetails.querySelector('summary').focus();
+    });
+    document.querySelectorAll('[data-ff-validation-note]').forEach(function (panel) {
+      panel.innerHTML = validationSummary(ensembleFor(productById(panel.dataset.ffValidationNote)), forecastValidationLocale());
+    });
     var summaries = document.querySelectorAll('#copSummaryText, [data-ff-executive-summary]');
     if (summaries.length && G) {
       var text = buildSummaryText();

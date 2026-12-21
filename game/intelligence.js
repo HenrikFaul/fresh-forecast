@@ -345,21 +345,6 @@
     return errs.length ? mean(errs) * 100 : null;
   }
 
-  // Ensemble v1.2.1: naive + seasonal naive (lag-7) + MA7 + log-target ridge
-  // + log-target GBM stumps. Demand is multiplicative (weekday x weather x
-  // price x promo, log-normal noise), so the learned models fit log(demand)
-  // with a shrunk exp(sigma^2/2) bias correction.
-  // Validation is blocked out-of-fold CV: up to 3 folds of 7 days, each fold
-  // predicted by models trained only on data before the fold. Weights are
-  // optimised on those OOF points (exponentiated gradient on MAPE, initialised
-  // at inverse-MAPE^2) and shrunk 80/20 toward inverse-MAPE^2 to avoid
-  // collapsing onto one model on ~14-21 OOF points. The interval is a
-  // relative-residual conformal interval with the finite-sample rank
-  // correction ceil((n+1)*q), so nominal 80/95% coverage is honest instead of
-  // the old in-sample 7-residual quantile (which reported 5/7 = 71% at "80%").
-  // Final learned models are refit on the full history (the old code wasted
-  // the most recent 7 days). Measured on the 12 SKUs / 56-day history, honest
-  // 1-step rolling origin: MAPE 10.8% -> 9.3%, 80% coverage 70% -> 85%.
   var ENSEMBLE_MODELS = [
     { key: 'naive', label: 'Naive (yesterday)' },
     { key: 'seasonalNaive', label: 'Seasonal naive (same weekday last week)' },
@@ -389,53 +374,57 @@
   function ensembleForecast(history, product, scenario, opts) {
     var rows = (history || []).slice();
     if (rows.length < 10) throw new Error('ensembleForecast: need >=10 history rows');
+    if (rows.some(function (r, i) {
+      return !Number.isFinite(r.demand) || r.demand < 0 ||
+        (r.dayIndex != null && (!Number.isInteger(r.dayIndex) ||
+          (i && rows[i - 1].dayIndex != null && r.dayIndex !== rows[i - 1].dayIndex + 1)));
+    })) throw new Error('ensembleForecast: need nonnegative demand in consecutive chronological rows');
     var demands = rows.map(function (r) { return Number(r.demand) || 0; });
     var X = rows.map(function (r) { var f = featuresOf(r, product); return FEATURE_NAMES.map(function (n) { return f[n]; }); });
     var n = demands.length;
     var keys = ENSEMBLE_MODELS.map(function (m) { return m.key; });
-    // Base (non-learned) predictions for day index t, using only demands[<t].
-    function basePred(key, t) {
-      if (key === 'naive') return demands[t - 1];
-      if (key === 'seasonalNaive') return t >= 7 ? demands[t - 7] : demands[t - 1];
-      return mean(demands.slice(Math.max(0, t - 7), t)); // movingAverage
+    // FF-106: fixed forecast origin inside each disjoint chronological window.
+    function basePred(key, t, cutoff) {
+      if (key === 'naive') return demands[cutoff - 1];
+      if (key === 'seasonalNaive') return demands[t - 7];
+      return mean(demands.slice(cutoff - 7, cutoff));
     }
-    // Blocked OOF CV: folds of 7 days ending at n, n-7, n-14.
-    var foldSize = 7, minTrain = 14;
-    var oof = {}, oofY = [], foldsUsed = 0;
-    keys.forEach(function (k) { oof[k] = []; });
-    for (var f = 2; f >= 0; f--) {
-      var end = n - f * foldSize, start = end - foldSize;
-      if (start < minTrain) continue;
-      var foldModels = fitLogModels(rows.slice(0, start), product);
-      foldsUsed++;
+    function block(start, end) {
+      var models = fitLogModels(rows.slice(0, start), product);
+      var p = {}, y = demands.slice(start, end);
+      keys.forEach(function (k) { p[k] = []; });
       for (var t = start; t < end; t++) {
-        oof.naive.push(basePred('naive', t));
-        oof.seasonalNaive.push(basePred('seasonalNaive', t));
-        oof.movingAverage.push(basePred('movingAverage', t));
-        oof.regression.push(foldModels.regression(X[t]));
-        oof.gradientBoosting.push(foldModels.gradientBoosting(X[t]));
-        oofY.push(demands[t]);
+        p.naive.push(basePred('naive', t, start));
+        p.seasonalNaive.push(basePred('seasonalNaive', t, start));
+        p.movingAverage.push(basePred('movingAverage', t, start));
+        p.regression.push(models.regression(X[t]));
+        p.gradientBoosting.push(models.gradientBoosting(X[t]));
       }
+      return { predictions: p, actual: y, start: start, end: end };
     }
-    if (!oofY.length) {
-      // Very short history (10-20 rows): single fold, train on what exists.
-      var s0 = Math.max(7, n - foldSize);
-      var fm0 = fitLogModels(rows.slice(0, s0), product);
-      foldsUsed = 1;
-      for (var t0 = s0; t0 < n; t0++) {
-        oof.naive.push(basePred('naive', t0));
-        oof.seasonalNaive.push(basePred('seasonalNaive', t0));
-        oof.movingAverage.push(basePred('movingAverage', t0));
-        oof.regression.push(fm0.regression(X[t0]));
-        oof.gradientBoosting.push(fm0.gradientBoosting(X[t0]));
-        oofY.push(demands[t0]);
+    var size = Math.min(7, Math.floor((n - 7) / 3));
+    var extra = Math.max(0, Math.floor((n - 35) / 7));
+    var calStart = n - size * (extra >= 2 ? 3 : 2);
+    var tuneStart = calStart - size * (extra >= 1 ? 2 : 1);
+    function blocks(start, end) {
+      var combined = { start: start, end: end, predictions: {}, actual: [] };
+      keys.forEach(function (k) { combined.predictions[k] = []; });
+      for (var origin = start; origin < end; origin += size) {
+        var next = block(origin, origin + size);
+        combined.actual = combined.actual.concat(next.actual);
+        keys.forEach(function (k) { combined.predictions[k] = combined.predictions[k].concat(next.predictions[k]); });
       }
+      return combined;
     }
+    var tuning = blocks(tuneStart, calStart);
+    var calibration = blocks(calStart, n - size);
+    var holdout = block(n - size, n);
+    var oof = tuning.predictions, oofY = tuning.actual;
     var mapes = {};
     keys.forEach(function (k) { mapes[k] = mapeOf(oofY, oof[k]); });
     // Inverse-MAPE^2 weights (prior / shrinkage target).
     var invW = {}, invSum = 0;
-    keys.forEach(function (k) { invW[k] = 1 / Math.pow(Math.max(2, mapes[k] || 50), 2); invSum += invW[k]; });
+    keys.forEach(function (k) { invW[k] = 1 / Math.pow(Math.max(2, mapes[k] == null ? 50 : mapes[k]), 2); invSum += invW[k]; });
     keys.forEach(function (k) { invW[k] /= invSum; });
     // Optimise weights on OOF MAPE via exponentiated gradient (simplex-safe).
     var weights = {};
@@ -444,14 +433,17 @@
       var grad = {};
       keys.forEach(function (k) { grad[k] = 0; });
       for (var i = 0; i < oofY.length; i++) {
+        if (!oofY[i]) continue;
         var predI = keys.reduce(function (s, k) { return s + weights[k] * oof[k][i]; }, 0);
         var sign = (predI > oofY[i] ? 1 : predI < oofY[i] ? -1 : 0) /
           Math.max(1, oofY[i]) / oofY.length;
         keys.forEach(function (k) { grad[k] += sign * oof[k][i]; });
       }
-      var wSum = 0;
-      keys.forEach(function (k) { weights[k] *= Math.exp(-2.0 * grad[k]); wSum += weights[k]; });
-      keys.forEach(function (k) { weights[k] /= wSum; });
+      var logW = keys.map(function (k) { return Math.log(Math.max(Number.MIN_VALUE, weights[k])) - 2 * grad[k]; });
+      var maxLog = Math.max.apply(null, logW);
+      var expW = logW.map(function (x) { return Math.exp(x - maxLog); });
+      var wSum = expW.reduce(function (a, b) { return a + b; }, 0);
+      keys.forEach(function (k, i) { weights[k] = expW[i] / wSum; });
     }
     var shrink = (opts && opts.weightShrink != null) ? clamp(opts.weightShrink, 0, 1) : 0.8;
     keys.forEach(function (k) { weights[k] = shrink * weights[k] + (1 - shrink) * invW[k]; });
@@ -460,39 +452,64 @@
     var scenF = featuresOf(scenario || {}, product);
     var scenX = FEATURE_NAMES.map(function (nm) { return scenF[nm]; });
     var finalPred = {
-      naive: basePred('naive', n),
-      seasonalNaive: basePred('seasonalNaive', n),
-      movingAverage: basePred('movingAverage', n),
+      naive: basePred('naive', n, n),
+      seasonalNaive: basePred('seasonalNaive', n, n),
+      movingAverage: basePred('movingAverage', n, n),
       regression: finalModels.regression(scenX),
       gradientBoosting: finalModels.gradientBoosting(scenX)
     };
     var prediction = keys.reduce(function (s, k) { return s + weights[k] * finalPred[k]; }, 0);
-    // Relative conformal interval from OOF ensemble residuals.
-    var ensOof = oofY.map(function (_, i) {
-      return keys.reduce(function (s, k) { return s + weights[k] * oof[k][i]; }, 0);
-    });
-    var relResid = oofY.map(function (a, i) {
-      return Math.abs(a - ensOof[i]) / Math.max(1, ensOof[i]);
-    }).sort(function (a, b) { return a - b; });
-    function conformalRel(q) {
-      var rank = Math.ceil((relResid.length + 1) * q) - 1;
-      return relResid[clamp(rank, 0, relResid.length - 1)];
+    function combine(block) {
+      return block.actual.map(function (_, i) {
+        return keys.reduce(function (s, k) { return s + weights[k] * block.predictions[k][i]; }, 0);
+      });
     }
-    var r80 = conformalRel(0.8), r95 = conformalRel(0.95);
-    var oofCoverage80 = oofY.filter(function (a, i) {
-      return a >= ensOof[i] * (1 - r80) && a <= ensOof[i] * (1 + r80);
-    }).length / oofY.length;
-    var oofCoverage95 = oofY.filter(function (a, i) {
-      return a >= ensOof[i] * (1 - r95) && a <= ensOof[i] * (1 + r95);
-    }).length / oofY.length;
+    var calPred = combine(calibration), testPred = combine(holdout);
+    var relResid = calibration.actual.map(function (a, i) {
+      return Math.abs(a - calPred[i]) / Math.max(1, calPred[i]);
+    }).sort(function (a, b) { return a - b; });
+    function sensitivity(q) {
+      return relResid[Math.min(Math.ceil((relResid.length + 1) * q), relResid.length) - 1];
+    }
+    var r80 = sensitivity(0.8), r95 = sensitivity(0.95);
+    function bounds(pred, width) {
+      var radius = Math.max(1, pred) * width;
+      return [Math.max(0, pred - radius), pred + radius];
+    }
+    function coverage(width) {
+      return holdout.actual.filter(function (a, i) {
+        var b = bounds(testPred[i], width);
+        return a >= b[0] && a <= b[1];
+      }).length;
+    }
+    var hits80 = coverage(r80), hits95 = coverage(r95);
+    function score(preds) {
+      var y = holdout.actual, mape = mapeOf(y, preds);
+      var errors = y.map(function (v, i) { return preds[i] - v; });
+      return {
+        mape: mape == null ? null : round(mape, 1),
+        mae: round(mean(errors.map(Math.abs)), 1),
+        bias: round(mean(errors), 1),
+        positiveDays: y.filter(function (a) { return a > 0; }).length
+      };
+    }
+    var ensembleScore = score(testPred);
+    var baselineScore = score(holdout.predictions.seasonalNaive);
+    function dates(block) {
+      return { startIndex: rows[block.start].dayIndex == null ? block.start : rows[block.start].dayIndex,
+        endIndex: rows[block.end - 1].dayIndex == null ? block.end - 1 : rows[block.end - 1].dayIndex,
+        days: block.end - block.start };
+    }
     var detail = {};
     ENSEMBLE_MODELS.forEach(function (m) {
       detail[m.key] = {
         label: m.label,
-        backtestMape: mapes[m.key] == null ? null : round(mapes[m.key], 1),
+        backtestMape: score(holdout.predictions[m.key]).mape,
         prediction: round(Math.max(0, finalPred[m.key]), 1),
         weight: round(weights[m.key], 3),
-        backtest: oofY.map(function (a, i) { return { actual: a, predicted: round(oof[m.key][i], 1) }; })
+        backtest: holdout.actual.map(function (a, i) {
+          return { actual: a, predicted: round(holdout.predictions[m.key][i], 1) };
+        })
       };
     });
     // Feature importance: |log-ridge coef| * feature sd (relative effect,
@@ -505,34 +522,37 @@
       return { feature: name, importance: round(ridgePart + gbmPart * mean(demands) * 0.1, 2),
         direction: finalModels.ridge[fi + 1] >= 0 ? 'increases demand' : 'decreases demand' };
     }).sort(function (a, b) { return b.importance - a.importance; });
-    var bestKey = keys.slice().sort(function (a, b) { return mapes[a] - mapes[b]; })[0];
+    var bestKey = keys.slice().sort(function (a, b) {
+      return (detail[a].backtestMape ?? Infinity) - (detail[b].backtestMape ?? Infinity);
+    })[0];
     return {
       prediction: round(prediction, 1),
-      interval80: [round(Math.max(0, prediction * (1 - r80)), 1), round(prediction * (1 + r80), 1)],
-      interval95: [round(Math.max(0, prediction * (1 - r95)), 1), round(prediction * (1 + r95), 1)],
+      interval80: bounds(prediction, r80).map(function (v) { return round(v, 1); }),
+      interval95: bounds(prediction, r95).map(function (v) { return round(v, 1); }),
       calibration: {
         nominalCoverage: 0.8,
-        // OOF coverage of the conformal interval (kept name for the UI).
-        backtestCoverage: round(oofCoverage80, 2),
-        oofCoverage80: round(oofCoverage80, 2),
-        oofCoverage95: round(oofCoverage95, 2),
-        oofPoints: oofY.length,
-        relativeHalfWidth80: round(r80, 3),
-        residualQ80: round(prediction * r80, 1)
+        backtestCoverage: round(hits80 / size, 4),
+        relativeHalfWidth80: round(r80, 5),
+        relativeHalfWidth95: round(r95, 5),
+        residualQ80: round(Math.max(1, prediction) * r80, 1)
       },
       validation: {
-        scheme: 'blocked out-of-fold CV, ' + foldsUsed + ' fold(s) x ' + foldSize + ' days',
-        folds: foldsUsed, oofPoints: oofY.length,
-        weightMethod: 'MAPE-optimised on OOF (exponentiated gradient), shrunk ' +
-          Math.round(shrink * 100) + '/' + Math.round((1 - shrink) * 100) + ' toward inverse-MAPE^2',
-        finalRefit: 'learned models refit on full history'
+        modelVersion: 'ff-ensemble-temporal/v2',
+        scheme: 'chronological disjoint windows; fixed origin within each block',
+        tuning: dates(tuning), calibration: dates(calibration), holdout: dates(holdout),
+        predictors: 'retrospective observed scenario features; held-out demand excluded',
+        baseline: 'seasonalNaive',
+        ensembleMetrics: ensembleScore,
+        baselineMetrics: baselineScore,
+        hits80: hits80, hits95: hits95,
+        shortHistory: size < 7,
+        finalRefit: 'learned models refit on full history only for the next forecast'
       },
       models: detail, weights: weights,
-      ensembleBacktestMape: round(mapeOf(oofY, ensOof), 1),
+      ensembleBacktestMape: ensembleScore.mape,
       bestSingleModel: bestKey,
       featureImportance: importance,
-      method: 'implemented: log-target ridge/GBM + seasonal naive ensemble, ' +
-        'OOF-optimised weights, relative conformal interval'
+      method: 'chronological evaluation with seasonal baseline and empirical residual bands'
     };
   }
 
@@ -980,7 +1000,7 @@
       drivers.push({ factor: 'not computed', direction: 'unknown',
         evidence: 'Run forecast_demand first — no driver is invented without a tool result.' });
     }
-    // Uncertainty: interval width + OOF coverage + drift.
+    // Uncertainty: interval width and drift; report coverage on the final holdout.
     var uncertainty;
     if (fc && fc.interval80) {
       var relWidth = (fc.interval80[1] - fc.interval80[0]) / Math.max(1, fc.prediction);
@@ -991,12 +1011,12 @@
         level: level,
         prediction: fc.prediction, interval80: fc.interval80, interval95: fc.interval95 || null,
         ensembleBacktestMape: fc.ensembleBacktestMape == null ? null : fc.ensembleBacktestMape,
-        oofCoverage80: fc.calibration ? fc.calibration.oofCoverage80 : null,
-        statement: 'Forecast ' + fc.prediction + ' units, 80% conformal interval ' +
-          fc.interval80[0] + '–' + fc.interval80[1] + ' (OOF MAPE ' +
-          fc.ensembleBacktestMape + '%, OOF coverage ' +
-          Math.round(((fc.calibration && fc.calibration.oofCoverage80) || 0) * 100) +
-          '% at 80% nominal). Plan orders against the interval, not the point.'
+        holdoutCoverage80: fc.calibration ? fc.calibration.backtestCoverage : null,
+        statement: 'Forecast ' + fc.prediction + ' units, empirical range ' +
+          fc.interval80[0] + '–' + fc.interval80[1] +
+          (fc.validation ? ' (final-window coverage: ' + fc.validation.hits80 + '/' +
+            fc.validation.holdout.days + ' days).' : '.') +
+          ' This synthetic range is not a service-level guarantee.'
       };
     } else {
       uncertainty = { level: 'unknown',

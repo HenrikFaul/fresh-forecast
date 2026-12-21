@@ -11,6 +11,7 @@ Status records what has actually been exercised, not release-wide certification.
 | FF-201, FF-203, FF-207 | Same-input Friday scenario comparisons and synthetic footfall, baskets, shelf-pressure and date-window views in Forecast/Decisions. | Not a measurement from a real store or a workforce optimiser. |
 | FF-224, FF-225, FF-226, FF-301, FF-306 | Basket and category summaries, mix by store/cohort, premium screening, matched descriptive month-end windows, basic promotion contribution and break-even. | Controlled real pilot, full cannibalisation/after-effect estimation, and geographic and retail-context standardisation are not established. |
 | FF-205, FF-410 | Scoped Friday, assortment and month-end evidence exports and daily sample CSV. | A unified run, input and revision-bound evidence contract with production replay remains a separate milestone. |
-| FF-106, FF-302, FF-221–223 | Next bounded slices: genuinely separate holdout and calibration, product conversion and eligibility, and explicitly synthetic geography. | No claim of completion until their acceptance tests and deployment checks run. |
+| FF-106, FF-302 (synthetic SKU scope) | Forecast and Intelligence show a chronological final test, seasonal baseline, MAPE/MAE/bias, and measured days inside the empirical band. [Model card](FORECAST-MODEL-CARD.md) | No physical-store data, store/category generalisation, or service-level guarantee. |
+| FF-221–223 | Product conversion and eligibility; explicitly synthetic geography. | Separate acceptance tests and deployment checks. |
 
 No confidential source, real shopper profile or commercial dataset is used by these additions.
