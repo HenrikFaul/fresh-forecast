@@ -330,6 +330,54 @@ const GLB_CHARS={staff:'assets/glb/char_store_worker_walk.glb',
  shoppers:['assets/glb/char_young_woman_walk.glb','assets/glb/char_middle_aged_man_walk.glb',
  'assets/glb/char_elderly_woman_walk.glb','assets/glb/char_young_man_backpack_walk.glb']};
 let glbTemplates=null,glbCheckout=null,shelf3d=null,checkoutSet=null;
+/* Hero parking cars (László-supplied Sketchfab GLBs, decimated/texture-
+ * resized/meshopt offline; credits in Help + assets/glb/CAR_CREDITS.md).
+ * scale/ground/rotY are measured per model: native length axis and front
+ * direction differ (Camaro length is +X, the rest +Z front), and Porsche
+ * bbox has outlier planes so percentile size was used, not Box3. */
+const HERO_CARS={
+ ford:{url:'assets/glb/car_ford_gt.glb',scale:0.98,minY:-0.01,rotY:0},
+ porsche:{url:'assets/glb/car_porsche_911.glb',scale:1.02,minY:-0.63,rotY:0},
+ camaro:{url:'assets/glb/car_camaro.glb',scale:0.717,minY:-0.96,rotY:-Math.PI/2},
+ scion:{url:'assets/glb/car_scion_frs.glb',scale:0.256,minY:-0.03,rotY:0}};
+let heroCarTemplates=null,heroCarSpots=[];
+function loadHeroCars(){
+  if(heroCarTemplates){placeHeroCars();return;}
+  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+  const load=u=>new Promise(res=>loader.load(u+'?v=20261221ac',g=>res(g),undefined,()=>res(null)));
+  Promise.all(Object.entries(HERO_CARS).map(([k,c])=>load(c.url).then(g=>[k,g])))
+    .then(entries=>{heroCarTemplates={};
+      entries.forEach(([k,g])=>{if(!g)return;heroCarTemplates[k]=g;
+        // Templates are cached across screen switches: mark shared so
+        // disposeScene never frees their geometry/materials/textures.
+        g.scene.traverse(o=>{if(o.isMesh){o.userData.sharedGeo=true;
+          const ms=Array.isArray(o.material)?o.material:[o.material];
+          ms.forEach(m=>{if(m){m.userData.shared=true;
+            for(const key in m){const v=m[key];
+              if(v&&v.isTexture)v.userData.shared=true;}}});}});});
+      placeHeroCars();}).catch(()=>{});
+}
+function placeHeroCars(){
+  if(!heroCarTemplates||!scene)return;
+  heroCarSpots.forEach((spot,i)=>{
+    if(scene.getObjectByName('heroCar'+i))return;
+    const tpl=heroCarTemplates[spot.model];if(!tpl)return;
+    try{
+      const cfg=HERO_CARS[spot.model];
+      const m=tpl.scene.clone(true);
+      m.scale.setScalar(cfg.scale);
+      const wrap=new THREE.Group();
+      m.position.y=-cfg.minY*cfg.scale+0.01;
+      m.rotation.y=cfg.rotY;
+      wrap.add(m);
+      wrap.position.set(spot.x,0,spot.z);
+      wrap.rotation.y=spot.ry;
+      wrap.name='heroCar'+i;
+      wrap.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+      scene.add(wrap);
+    }catch(e){}
+  });
+}
 function loadGLBs(){
   if(glbTemplates)return;
   const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
@@ -701,10 +749,18 @@ function buildStore(){
       0xd8cfc0,0xe67e22,0x6c3483,0x922b3c,0x148f77];
     const carTypes=['hatch','sedan','suv','hatch','estate','suv','van','sedan','hatch','suv'];
     const pr=mulberry(20261243);let carN=0; // seed picked for even bay spread (23 cars)
+    // Hero GLB bays (real Sketchfab cars) — procedural fill skips these.
+    const heroBays={'north:2':'ford','north:5':'porsche','north:8':'camaro',
+      'north:11':'scion','south:4':'camaro','south:13':'porsche'};
+    heroCarSpots=[];
     [['north',PARK.northZ,Math.PI],['south',PARK.southZ,0]].forEach(([row,cz,noseIn])=>{
       for(let i=0;i<PARK.bays;i++){
         if(i===PARK.crossBay)continue;
         if(row==='north'&&i===PARK.disabledBay)continue;
+        const hero=heroBays[row+':'+i];
+        if(hero){heroCarSpots.push({model:hero,
+          x:PARK.bayX0+(i+0.5)*PARK.bayW,z:cz,
+          ry:(row==='south'&&i===13)?noseIn+Math.PI:noseIn});continue;}
         if(pr()>0.64)continue;
         const cx=PARK.bayX0+(i+0.5)*PARK.bayW+(pr()-0.5)*0.14;
         buildCar(carCols[(carN*7+((pr()*4)|0))%carCols.length],
@@ -1049,6 +1105,7 @@ function buildStore(){
     if(checkoutSet&&checkoutSet.group)scene.add(checkoutSet.group);
   }catch(e){checkoutSet=null;}
   loadGLBs();
+  loadHeroCars();
 
 }
 
@@ -2210,7 +2267,7 @@ window.FF3D={start,stop,preset,zoomBy:(f)=>zoomBy(f),zoomTo:(d)=>setZoomTarget(d
     queue:agents.filter(a=>a.state==='queue').length,
     violations,worstOverlap,azimuth:Math.round(azimuthDeg()),wallOpacity:wallSegments.map(s=>Math.round(s.opacity*100)/100),
     inObstacleNow:agents.filter(a=>inObstacle(a.x,a.z,0.3)).length,
-    post:postOn,zoom:Math.round(camDistance()*100)/100,zoomTarget:zoomTarget.dist!=null?Math.round(zoomTarget.dist*100)/100:null,mem:renderer?{geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,prog:renderer.info.programs?renderer.info.programs.length:0}:null,calls:renderer?renderer.info.render.calls:0,tris:renderer?renderer.info.render.triangles:0,variants:new Set(agents.map(a=>a.body.variant+'/'+a.body.hgt.toFixed(2))).size,
+    post:postOn,heroCars:scene?heroCarSpots.filter((s,i)=>scene.getObjectByName('heroCar'+i)).length:0,zoom:Math.round(camDistance()*100)/100,zoomTarget:zoomTarget.dist!=null?Math.round(zoomTarget.dist*100)/100:null,mem:renderer?{geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,prog:renderer.info.programs?renderer.info.programs.length:0}:null,calls:renderer?renderer.info.render.calls:0,tris:renderer?renderer.info.render.triangles:0,variants:new Set(agents.map(a=>a.body.variant+'/'+a.body.hgt.toFixed(2))).size,
     penetrationEvents,maxPenDepth:Math.round(maxPenDepth*1000)/1000,overlapPairs,congestion:{...congestion},
     visualOverlap:visualOverlapPairs(agents),
     talking:agents.filter(a=>a.state==='talk').length,
