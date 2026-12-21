@@ -44,7 +44,7 @@ export const OBSTACLES = [
   rect('backroom-crates', 'crates', -20.5, -13.8, 3.6, 3),
   rect('bottle-pallet-a', 'pallet', 9.8, -9.8, 1.7, 1.5),
   rect('bottle-pallet-b', 'pallet', 9.8, -7.6, 1.7, 1.5),
-  rect('bottle-pallet-c', 'pallet', -15.8, 7.8, 1.7, 1.5),
+  rect('bottle-pallet-c', 'pallet', -19.0, 7.8, 1.7, 1.5), // was -15.8: sat on till-0 queue head
   rect('flower-stand', 'flowers', 13.4, 13.6, 3.6, 1.1),
   rect('nonfood-cage', 'cage', 10.6, -1.5, 2.0, 7.7),
   // walls (store bounds; entrance gap is inside the south wall line, agents
@@ -418,31 +418,188 @@ export const TALK_LINES = [
   'Hosszú a sor, de gyorsan halad.', 'Új a LÉDA? Szép lett!', 'A pékség illata…',
 ];
 
-/* Predictive avoidance: velocity-obstacle style. Returns lateral steer
- * vector + speed factor. Right-hand lane discipline: steer to own right
- * when meeting head-on, slow when following someone slower. */
+/* ---------------- congestion / crowd flow ----------------
+ * László 2026-12-21 screenshots: shoppers jammed solid in a gondola
+ * aisle, carts visually overlapping. Root causes fixed here + store3d:
+ * queue tails ran INTO gondola polygons, browse spots were unreserved
+ * random points, avoidance had no priority/yield (everyone pushed),
+ * no lane discipline, talkers stopped mid-aisle, spawn had no throttle.
+ * Right-hand traffic everywhere: anatomical right of forward (fx,fz)
+ * is (-fz,fx) — the same convention visualCircles uses for the basket. */
+export const AISLE_CENTERS = [-15.3, -9, -3, 3];   // vertical gondola aisles
+export const QUEUE_AISLE_X = [-15.3, -9, -3, 3];   // queue tail per till
+export function effectiveRadius(a) {
+  return a.radius + (a.cart ? 0.38 : (a.basket || a.crate) ? 0.16 : 0);
+}
+export function agentPriority(a) {
+  if (a.fixed || a.state === 'talk') return 100;
+  if (a.staff && a.role === 'manager') return 90;
+  if (a.state === 'queue' && a.slot === 0) return 85;
+  if (a.staff) return 72;
+  if (a.state === 'exit') return 68;
+  if (a.state === 'queue') return 62 - Math.min(20, (a.slot || 0) * 2);
+  if (a.state === 'pack') return 66;
+  return 45 + (a.cart ? 6 : 0);   // carts are harder to manoeuvre: yield less
+}
+/* Queue geometry: head at the till, tail bends into the nearest aisle
+ * CENTRE and runs north up it. The old straight line (x=till-0.55)
+ * put slots >=4 inside gondola polygons for tills -5 and 0, so
+ * polygon resolution shoved queued carts sideways into the aisle jam.
+ * Aisle-centre tails leave both traffic lanes (±0.82m) passable. */
+export function queueSlot(till, slot) {
+  const headX = TILLS_X[till] - 0.55, aisleX = QUEUE_AISLE_X[till];
+  const z = 8.45 - slot * 1.62;
+  if (slot === 0) return { x: headX, z };
+  if (slot === 1) return { x: lerp(headX, aisleX, 0.55), z };
+  return { x: aisleX, z };
+}
+/* Lane discipline: in a vertical aisle, northbound keeps east lane,
+ * southbound west lane (right-hand traffic); in the south cross-aisle
+ * eastbound keeps south lane, westbound north lane. Returns a steer
+ * vector to add to the desired direction; fades out near the waypoint
+ * so final approach to a shelf/queue slot is not fought. */
+export function laneSteer(a, dirx, dirz, waypointDist = 99, agents = []) {
+  if (waypointDist < 1.7) return { sx: 0, sz: 0 };
+  const fade = clamp((waypointDist - 1.7) / 1.6, 0, 1);
+  if (Math.abs(dirz) > 0.62 && a.z > -10.2 && a.z < 4.4) {
+    let centre = null, best = 1e9;
+    for (const c of AISLE_CENTERS) { const d = Math.abs(a.x - c); if (d < best) { best = d; centre = c; } }
+    if (centre != null && best < 1.95) {
+      let laneX = centre + (dirz < 0 ? 0.82 : -0.82);
+      /* Browser parked at a shelf ahead: shift BOTH lanes away from
+       * them (zipper merge) instead of lane discipline fighting the
+       * avoidance steer and pinning traffic against the browser. */
+      for (const o of agents) {
+        if (o === a || Math.abs(o.z - a.z) > 4.6) continue;
+        const still = o.fixed || Math.hypot(o.vx || 0, o.vz || 0) < 0.12;
+        const off = o.x - centre;
+        if (still && Math.abs(off) > 0.55 && Math.abs(off) < 1.85 &&
+            (o.z - a.z) * dirz > -1.2) {
+          laneX = clamp(laneX - Math.sign(off) * 0.78, centre - 1.08, centre + 1.08);
+          break;
+        }
+      }
+      return { sx: clamp((laneX - a.x) * 1.05, -1.15, 1.15) * fade, sz: 0 };
+    }
+  }
+  if (Math.abs(dirx) > 0.62 && a.z > 3.9 && a.z < 9.2 && a.x > -19 && a.x < 15) {
+    const laneZ = dirx > 0 ? 7.05 : 5.45;
+    return { sx: 0, sz: clamp((laneZ - a.z) * 0.85, -1, 1) * fade };
+  }
+  return { sx: 0, sz: 0 };
+}
+export function inGondolaAisle(x, z) {
+  return z > -9.8 && z < 3.9 && AISLE_CENTERS.some(c => Math.abs(x - c) < 1.85);
+}
+export function localDensity(a, agents, r = 2.4) {
+  let n = 0;
+  for (const o of agents) if (o !== a && Math.hypot(o.x - a.x, o.z - a.z) < r) n++;
+  return n;
+}
+/* Browse-spot reservation: score candidate shelf spots by clearance
+ * from other agents AND their destinations, so two shoppers are not
+ * sent to the same random point to shove each other at the shelf. */
+export function chooseBrowseSpot(candidates, agents, self) {
+  let best = candidates[0], bestScore = -Infinity;
+  for (const c of candidates) {
+    let minD = Infinity;
+    for (const o of agents) {
+      if (o === self) continue;
+      minD = Math.min(minD, Math.hypot(o.x - c.x, o.z - c.z));
+      if (o.tx != null) minD = Math.min(minD, Math.hypot(o.tx - c.x, o.tz - c.z) + 0.25);
+    }
+    const score = Math.min(minD, 3) - (inObstacle(c.x, c.z, 0.55) ? 5 : 0);
+    if (score > bestScore) { bestScore = score; best = c; best.clearance = minD; }
+  }
+  return best;
+}
+export function spawnClear(x, z, agents, r = 1.55) {
+  return !agents.some(o => Math.hypot(o.x - x, o.z - z) < r);
+}
+/* Deadlock resolution choice: sidestep to the side with more clearance
+ * (checked against polygons + neighbours), or yield in place. Lower
+ * priority agents move aside; the wait is staggered by id so a whole
+ * jam does not restart in lockstep. */
+export function deadlockAction(a, agents, attempt = 1) {
+  const fx = Math.sin(a.heading || 0), fz = Math.cos(a.heading || 0);
+  const rx = -fz, rz = fx;
+  const clear = (x, z) => {
+    if (maxPenetration(x, z, a.radius).depth > -0.05) return -10;
+    let m = Infinity;
+    for (const o of agents) if (o !== a) m = Math.min(m, Math.hypot(o.x - x, o.z - z));
+    return m;
+  };
+  const side = attempt % 2 ? 1 : -1;
+  const cands = [side, -side].map(s => ({
+    x: a.x + rx * s * 1.05 - fx * 0.35, z: a.z + rz * s * 1.05 - fz * 0.35, s,
+  }));
+  cands.forEach(c => { c.clear = clear(c.x, c.z); });
+  cands.sort((p, q) => q.clear - p.clear);
+  const wait = 0.55 + ((a.id || 0) % 5) * 0.22;
+  if (cands[0].clear > 0.85) return { type: 'sidestep', x: cands[0].x, z: cands[0].z, wait };
+  return { type: 'yield', wait: wait + 0.5 };
+}
+
+/* Predictive avoidance: velocity-obstacle style with cart footprint,
+ * priority yield and right-hand lane discipline. The lower-priority
+ * agent (or higher id on a tie) slows right down and steers to its
+ * right; the other proceeds — symmetry-breaking is what unjams a
+ * head-on aisle meeting instead of both pushing into each other. */
 export function avoidance(a, agents, dirx, dirz) {
-  let sx = 0, sz = 0, speedFactor = 1;
-  const rx = dirz, rz = -dirx; // own-right perpendicular (consistent side)
+  let sx = 0, sz = 0, speedFactor = 1, yielding = false;
+  const rx = -dirz, rz = dirx; // anatomical right (matches basket side)
+  const myPri = agentPriority(a);
+  const mySpeed = Math.hypot(a.vx || 0, a.vz || 0);
+  const look = 1.55 + mySpeed * 0.85 + (a.cart ? 0.55 : 0);
+  let neighbours = 0;
   for (const o of agents) {
     if (o === a) continue;
     const ox = o.x - a.x, oz = o.z - a.z;
     const dist = Math.hypot(ox, oz);
+    if (dist < 2.4) neighbours++;
+    /* Lateral passing clearance is body/cart WIDTH (~1.2m centre to
+     * centre for two carts in opposite lanes 1.64m apart = clear).
+     * Using longitudinal cart length here made every lane pass look
+     * like a collision and steered people into the shelves. */
     const minD = a.radius + o.radius + 0.08;
-    if (dist > minD + 1.5 || dist < 1e-6) continue;
-    const ahead = (ox * dirx + oz * dirz) / dist;      // 1 = dead ahead
+    if (dist > minD + look || dist < 1e-6) continue;
+    const ahead = (ox * dirx + oz * dirz) / dist;
     const lateral = (ox * rx + oz * rz) / dist;
-    const closing = -(((o.vx || 0) - (a.vx || 0)) * ox + ((o.vz || 0) - (a.vz || 0)) * oz) / dist;
-    if (ahead > 0.35) {
-      const urgency = clamp((minD + 1.5 - dist) / 1.5, 0, 1) * (0.5 + Math.max(0, closing) * 0.5);
-      // steer right if other is left/centre, left if other already right
-      const side = lateral > 0.25 ? -1 : 1;
-      sx += rx * side * urgency * 1.15; sz += rz * side * urgency * 1.15;
-      if (Math.abs(lateral) < 0.55 && dist < minD + 0.75)
-        speedFactor = Math.min(speedFactor, clamp((dist - minD * 0.72) / 0.75, 0.18, 1));
-    } else if (dist < minD + 0.35) {
-      sx -= ox / dist * 0.7; sz -= oz / dist * 0.7;   // personal-space push
+    const latM = Math.abs(ox * rx + oz * rz);        // lateral metres
+    const rvx = (o.vx || 0) - (a.vx || 0), rvz = (o.vz || 0) - (a.vz || 0);
+    const rv2 = rvx * rvx + rvz * rvz;
+    const tca = rv2 > 1e-6 ? clamp(-(ox * rvx + oz * rvz) / rv2, 0, 1.1) : 0;
+    const closeD = Math.hypot(ox + rvx * tca, oz + rvz * tca);
+    const oSpeed = Math.hypot(o.vx || 0, o.vz || 0);
+    const headOn = ((o.vx || 0) * dirx + (o.vz || 0) * dirz) < -0.25 ||
+      (o.heading != null && Math.cos(o.heading) * dirz + Math.sin(o.heading) * dirx < -0.55 && oSpeed > 0.15);
+    const sameDir = oSpeed > 0.15 && ((o.vx || 0) * dirx + (o.vz || 0) * dirz) > 0.25;
+    const iYield = myPri < agentPriority(o) - 4 ||
+      (Math.abs(myPri - agentPriority(o)) <= 4 && (a.id || 0) > (o.id || 0));
+    if (ahead > 0.30 && closeD < minD + 0.40) {
+      const urgency = clamp((minD + look - dist) / look, 0, 1);
+      const side = lateral > 0.30 ? -1 : 1;
+      // steer only as much as the missing lateral clearance requires
+      const need = clamp(1.18 - latM, 0.10, 1);
+      const steer = urgency * need * (iYield ? 1.45 : 0.72);
+      sx += rx * side * steer; sz += rz * side * steer;
+      if (sameDir) {
+        // following: longitudinal gap must cover my cart + their body
+        const wantGap = 1.08 + (a.cart ? 0.62 : 0) + (o.cart ? 0.22 : 0);
+        if (latM < 0.85 && dist < wantGap + 0.85)
+          speedFactor = Math.min(speedFactor, clamp((dist - wantGap * 0.72) / 0.85, 0.08, 1));
+      } else if (latM > 0.92) {
+        speedFactor = Math.min(speedFactor, 0.82);   // lanes already clear: keep flowing
+      } else if (Math.abs(lateral) < 0.68 || closeD < minD) {
+        const gapFactor = clamp((dist - minD * 0.78) / 1.05, 0.06, 1);
+        if (headOn && iYield) { speedFactor = Math.min(speedFactor, Math.max(0.10, gapFactor * 0.55)); yielding = true; }
+        else if (headOn) speedFactor = Math.min(speedFactor, Math.max(0.5, gapFactor));
+        else speedFactor = Math.min(speedFactor, Math.max(0.22, gapFactor));
+      }
+    } else if (dist < minD + 0.30) {
+      sx -= ox / dist * 0.75; sz -= oz / dist * 0.75;
     }
   }
-  return { sx, sz, speedFactor };
+  if (neighbours > 4) speedFactor *= clamp(1 - (neighbours - 4) * 0.10, 0.55, 1);
+  return { sx, sz, speedFactor, yielding };
 }

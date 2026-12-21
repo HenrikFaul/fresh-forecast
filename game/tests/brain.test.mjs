@@ -161,3 +161,101 @@ if (fail) process.exit(1);
   check('basket right side rotates with heading', bc2.z > 0.3 && bc2.x > 0.1,
     'x=' + bc2.x.toFixed(2) + ' z=' + bc2.z.toFixed(2));
 }
+
+/* --- congestion: lanes, queue geometry, yield, deadlock, browse/spawn --- */
+{
+  const { laneSteer, queueSlot, deadlockAction, chooseBrowseSpot, spawnClear,
+    inGondolaAisle } = await import('../brain.js');
+  const north = { x: -3, z: 0, heading: Math.PI, radius: 0.56, cart: true, id: 1, state: 'shop', vx: 0, vz: -1 };
+  const south = { x: -3, z: 0, heading: 0, radius: 0.56, cart: true, id: 2, state: 'shop', vx: 0, vz: 1 };
+  check('lane: northbound steers east lane', laneSteer(north, 0, -1, 8, []).sx > 0.3);
+  check('lane: southbound steers west lane', laneSteer(south, 0, 1, 8, []).sx < -0.3);
+  let pen = 0;
+  for (let t = 0; t < 4; t++) for (let sIdx = 0; sIdx < 10; sIdx++) {
+    const q = queueSlot(t, sIdx);
+    if (maxPenetration(q.x, q.z, AGENT_RADIUS.cart).depth > 0) pen++;
+  }
+  check('queue slots 0-9 all tills: none inside fixture polygons', pen === 0, 'pen=' + pen);
+  // head-on yield: lower priority (higher id, same state) slows more
+  const a1 = { id: 1, x: -3.82, z: 0, vx: 0, vz: 1.2, heading: 0, radius: AGENT_RADIUS.cart, cart: true, state: 'shop' };
+  const a2 = { id: 2, x: -3.82, z: 2.0, vx: 0, vz: -1.2, heading: Math.PI, radius: AGENT_RADIUS.cart, cart: true, state: 'shop' };
+  const av1 = avoidance(a1, [a1, a2], 0, 1), av2 = avoidance(a2, [a1, a2], 0, -1);
+  check('avoidance: head-on symmetry broken by yield priority',
+    av2.speedFactor < av1.speedFactor && av2.yielding, `sf ${av1.speedFactor.toFixed(2)} vs ${av2.speedFactor.toFixed(2)}`);
+  const act = deadlockAction(a1, [a1, a2], 1);
+  check('deadlock: sidestep/yield action with staggered wait',
+    (act.type === 'sidestep' || act.type === 'yield') && act.wait > 0.4, act.type);
+  const spot = chooseBrowseSpot([{ x: 4.22, z: -2 }, { x: 4.22, z: 1 }],
+    [{ x: 4.22, z: -2, tx: 4.22, tz: -2 }], a1);
+  check('browse reservation picks clear shelf spot', spot.z === 1 && spot.clearance > 2);
+  check('spawn throttle clearance', !spawnClear(16, 14.7, [{ x: 16.4, z: 14.7 }]) &&
+    spawnClear(16, 14.7, [{ x: 19, z: 14.7 }]));
+  check('aisle detection', inGondolaAisle(-3, 0) && !inGondolaAisle(-3, 6));
+}
+/* Congestion soak: 27 shoppers (mostly carts) looping both ways in
+ * 3 gondola aisles + 3 stationary browsers at the drinks shelf.
+ * Before the flow fix this jammed (stuck ~300 agent-sec, 40 arrivals
+ * in 60s in the same harness); lanes+yield+zipper merge must flow. */
+{
+  const { laneSteer, deadlockAction } = await import('../brain.js');
+  const rng = mulberry(777), agents = []; let id = 1;
+  for (const cx of [-9, -3, 3]) for (let i = 0; i < 9; i++) {
+    const north = i % 2 === 0, cart = i % 3 !== 2;
+    agents.push({ id: id++, cx, x: cx + (rng() - 0.5) * 1.6, z: -8.5 + i * 1.45,
+      vx: 0, vz: 0, heading: north ? Math.PI : 0,
+      radius: cart ? AGENT_RADIUS.cart : AGENT_RADIUS.customer, cart,
+      visualHalfWidth: 0.32, speed: 1.0 + rng() * 0.55, state: 'shop',
+      tx: cx + (north ? 0.82 : -0.82), tz: north ? -10.6 : 5.6, arrivals: 0, stuck: 0, deadlockN: 0 });
+  }
+  for (let i = 0; i < 3; i++) agents.push({ id: id++, x: 4.22, z: -6.5 + i * 3.6,
+    vx: 0, vz: 0, heading: Math.PI, radius: AGENT_RADIUS.cart, cart: true,
+    visualHalfWidth: 0.32, speed: 0, state: 'shop', fixed: true,
+    tx: 4.22, tz: -6.5 + i * 3.6, arrivals: 0 });
+  let stuckSec = 0, overlapSteps = 0, pen = 0, deadlocks = 0;
+  const dt = 1 / 30, steps = 60 * 30;
+  for (let s = 0; s < steps; s++) {
+    for (const a of agents) { a.px = a.x; a.pz = a.z; }
+    for (const a of agents) {
+      if (a.fixed) { a.vx = a.vz = 0; continue; }
+      if (a.yieldWait > 0) { a.yieldWait -= dt; a.vx *= 0.8; a.vz *= 0.8; sweptMove(a, dt); continue; }
+      let tx = a.sidestep ? a.sx : a.tx, tz = a.sidestep ? a.sz : a.tz;
+      let d = Math.hypot(tx - a.x, tz - a.z);
+      if (d < 0.55) {
+        if (a.sidestep) a.sidestep = false;
+        else { a.arrivals++; a.tz = a.tz < 0 ? 5.6 : -10.6; a.tx = a.cx + (a.tz < 0 ? 0.82 : -0.82); }
+        tx = a.tx; tz = a.tz; d = Math.hypot(tx - a.x, tz - a.z);
+      }
+      let dx = (tx - a.x) / d, dz = (tz - a.z) / d;
+      const lane = laneSteer(a, dx, dz, d, agents); dx += lane.sx; dz += lane.sz;
+      const av = avoidance(a, agents, dx, dz); dx += av.sx; dz += av.sz;
+      const dl = Math.hypot(dx, dz); dx /= dl; dz /= dl;
+      const des = a.speed * av.speedFactor, k = 1 - Math.exp(-dt * 5);
+      a.vx += (dx * des - a.vx) * k; a.vz += (dz * des - a.vz) * k;
+      a.heading = Math.atan2(a.vx, a.vz);
+      if (sweptMove(a, dt) > 0.05) pen++;
+    }
+    if (separateAgents(agents).pairs) overlapSteps++;
+    for (const a of agents) {
+      if (a.fixed) continue;
+      const disp = Math.hypot(a.x - a.px, a.z - a.pz) / dt;
+      if (disp < 0.09 && !(a.yieldWait > 0)) { a.stuck += dt; stuckSec += dt; }
+      else a.stuck = Math.max(0, a.stuck - dt * 2);
+      if (a.stuck > 2.4 && s - (a.deadAt || -9999) > 105) {
+        a.deadAt = s; a.stuck = 0; a.deadlockN++; deadlocks++;
+        const act = deadlockAction(a, agents, a.deadlockN);
+        if (act.type === 'sidestep' && a.deadlockN % 3) {
+          a.sidestep = true; a.sx = act.x; a.sz = act.z; a.yieldWait = act.wait * 0.4;
+        } else a.yieldWait = act.wait;
+      }
+    }
+  }
+  const arrivals = agents.reduce((n, a) => n + a.arrivals, 0);
+  const vo = visualOverlapPairs(agents);
+  check('congestion soak 60s: throughput (arrivals >= 70)', arrivals >= 70, 'arrivals=' + arrivals);
+  check('congestion soak: stuck agent-seconds low (<70)', stuckSec < 70, 'stuck=' + stuckSec.toFixed(1));
+  check('congestion soak: no penetration / visual overlap at end',
+    pen === 0 && vo.pairs === 0, `pen=${pen} vo=${vo.pairs} deadlocks=${deadlocks} overlapSteps=${overlapSteps}`);
+  console.log(`congestion soak: arrivals=${arrivals} stuckSec=${stuckSec.toFixed(1)} deadlocks=${deadlocks}`);
+}
+console.log(`\nbrain+congestion: ${total - fail}/${total} OK`);
+if (fail) process.exit(1);

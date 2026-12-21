@@ -16,18 +16,19 @@ import { OBSTACLES, TILLS_X, inObstacle, sweptMove, separateAgents,
   resolvePolygons, maxPenetration, customerParams, staffParams, deptWeights,
   pickDept, buyDecision, chooseQueue, abandonChance, scanIntervalSec,
   restockPriority, marginRate, footfallTarget, SUBSTITUTE, DEPT_PRICE,
-  TALK_LINES, AGENT_RADIUS, visualOverlapPairs, avoidance } from './brain.js';
+  TALK_LINES, AGENT_RADIUS, visualOverlapPairs, avoidance, laneSteer, queueSlot as brainQueueSlot,
+  chooseBrowseSpot, spawnClear, deadlockAction, localDensity, inGondolaAisle } from './brain.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 function mulberry(seed){let s=seed>>>0||1;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 const DEPTS=[
- {id:'produce',name:'Fresh',x:17.5,z:0,color:0x2e9e4f,spot:()=>({x:14.1,z:-3.6+rng()*7.2,face:Math.PI/2})},
- {id:'bakery',name:'Bakery',x:16.5,z:-12.2,color:0xd97706,spot:()=>({x:13.2+rng()*6.6,z:-9.7,face:Math.PI})},
- {id:'dairy',name:'Dairy',x:-14,z:-14.2,color:0x3b82c4,spot:()=>({x:-19.5+rng()*11,z:-12.3,face:Math.PI})},
- {id:'meat',name:'Meat',x:2.5,z:-14.2,color:0xc0392b,spot:()=>({x:-2.5+rng()*10,z:-12.3,face:Math.PI})},
- {id:'frozen',name:'Frozen',x:-19,z:1,color:0x5bc0de,spot:()=>({x:-16.6,z:-2.6+rng()*7.2,face:-Math.PI/2})},
- {id:'drinks',name:'Drinks',x:6,z:-3,color:0x7c4dbd,spot:()=>({x:4.05,z:-8+rng()*10,face:Math.PI/2})},
+ {id:'produce',name:'Fresh',x:17.5,z:0,color:0x2e9e4f,spot:()=>({x:14.3,z:-3.6+rng()*7.2,face:Math.PI})},
+ {id:'bakery',name:'Bakery',x:16.5,z:-12.2,color:0xd97706,spot:()=>({x:13.2+rng()*6.6,z:-10.25,face:Math.PI/2})},
+ {id:'dairy',name:'Dairy',x:-14,z:-14.2,color:0x3b82c4,spot:()=>({x:-19.5+rng()*11,z:-12.65,face:Math.PI/2})},
+ {id:'meat',name:'Meat',x:2.5,z:-14.2,color:0xc0392b,spot:()=>({x:-2.5+rng()*10,z:-12.65,face:-Math.PI/2})},
+ {id:'frozen',name:'Frozen',x:-19,z:1,color:0x5bc0de,spot:()=>({x:-16.82,z:-2.6+rng()*7.2,face:0})},
+ {id:'drinks',name:'Drinks',x:6,z:-3,color:0x7c4dbd,spot:()=>({x:4.22,z:-8+rng()*10,face:Math.PI})},
 ];
 const deptById=id=>DEPTS.find(d=>d.id===id);
 const TILLS=TILLS_X;
@@ -41,9 +42,13 @@ const cellOf=(x,z)=>[clamp(Math.round((x-GX0)/CELL),0,GW-1),clamp(Math.round((z-
 /* Neon crowd-aware A*: soft cost where agents stand, refreshed in stepAgents,
    so new paths route around queues instead of through them. */
 const crowdGrid=new Float32Array(GW*GD);let crowdAt=0;
-function refreshCrowd(){crowdGrid.fill(0);for(const a of agents){const[i,j]=cellOf(a.x,a.z);
+function refreshCrowd(){crowdGrid.fill(0);const add=(x,z,w)=>{const[i,j]=cellOf(x,z);
   for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ni=i+di,nj=j+dj;
-    if(ni>=0&&nj>=0&&ni<GW&&nj<GD)crowdGrid[nj*GW+ni]+=(di||dj)?0.35:0.9;}}}
+    if(ni>=0&&nj>=0&&ni<GW&&nj<GD)crowdGrid[nj*GW+ni]+=w*((di||dj)?0.42:1);}};
+  for(const a of agents){const still=!a.path||!a.path.length||a.wait>0||a.state==='talk'||a.state==='queue';
+    add(a.x,a.z,still?3.2:2.1);                       // stationary browsers/queues cost most
+    if(a.cart)add(a.x+Math.sin(a.heading)*0.95,a.z+Math.cos(a.heading)*0.95,1.7); // cart footprint
+    if(a.tx!=null&&still)add(a.tx,a.tz,1.2);}}        // reserved browse spots
 function nearestFree(i,j){if(!blocked[j*GW+i])return[i,j];
   for(let r=1;r<12;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){
     const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<GW&&b<GD&&!blocked[b*GW+a])return[a,b];}return[i,j];}
@@ -67,7 +72,9 @@ function findPath(x0,z0,x1,z1){
     for(const[di,dj,c]of DIRS){const ni=ci+di,nj=cj+dj;
       if(ni<0||nj<0||ni>=GW||nj>=GD||blocked[nj*GW+ni])continue;
       if(di&&dj&&(blocked[cj*GW+ni]||blocked[nj*GW+ci]))continue;
-      const nk=key(ni,nj),ng=gs.get(bk)+c+crowdGrid[nk];
+      const nk=key(ni,nj),wx=GX0+ni*CELL,wz=GZ0+nj*CELL;
+      const centrePen=(wz>-9.8&&wz<3.9&&[-15.3,-9,-3,3].some(cc=>Math.abs(wx-cc)<0.36))?0.30:0;
+      const ng=gs.get(bk)+c+crowdGrid[nk]*0.85+centrePen;
       if(ng<(gs.get(nk)??1e18)){gs.set(nk,ng);came.set(nk,bk);open.set(nk,ng+h(ni,nj));}}}
   return[{x:x1,z:z1}];
 }
@@ -86,6 +93,7 @@ const ZOOM_MIN=3.2,ZOOM_MAX=62;
 let zoomTarget={dist:null,focus:null};
 let zoomCleanup=null;
 let debugOn=false,debugGroup=null,bubblePool=[],penetrationEvents=0,maxPenDepth=0,overlapPairs=0;
+let congestion={deadlocks:0,yields:0,sidesteps:0,replans:0,stuckNow:0,spawnHeld:0,deptReroutes:0};
 function econ(){if(!sim.econ)sim.econ={reputation:0.75,satisfaction:0.78,abandoned:0,
   substitutions:0,compares:0,rejects:0,talks:0,stockouts:0,marginEur:0,promoItems:0,
   basketSum:0,basketN:0,decisions:{}};
@@ -566,26 +574,56 @@ function buildStore(){
     const cyl=(b,r0,r1,len,c,x,y,z,rx,ry,rz,seg=14)=>
       part(b,new THREE.CylinderGeometry(r0,r1,len,seg),c,x,y,z,rx,ry,rz);
     const sph=(b,r,c,x,y,z)=>part(b,new THREE.SphereGeometry(r,9,7),c,x,y,z);
+    const ell=(b,r,sx,sy,sz,c,x,y,z,ry=0)=>{const g=new THREE.SphereGeometry(r,12,8);
+      g.scale(sx,sy,sz);part(b,g,c,x,y,z,0,ry,0);};
+    const tor=(b,R,tube,c,x,y,z,rx=0,ry=0,rz=0,arc=Math.PI*2)=>
+      part(b,new THREE.TorusGeometry(R,tube,7,18,arc),c,x,y,z,rx,ry,rz);
+    const shade=(c,f)=>{const col=new THREE.Color(c);col.multiplyScalar(f);return col.getHex();};
+    /* Curved car silhouette: side profile (x=longitudinal front+, y=height)
+     * extruded across the width with a bevel, so hood/roof/tail flow and
+     * every edge is rounded — not stacked boxes. Points are [x,y] with
+     * optional quadratic control via midpoint smoothing. */
+    const profile=(b,pts,width,c,bevel=0.075)=>{
+      const sh=new THREE.Shape();
+      sh.moveTo(pts[0][0],pts[0][1]);
+      for(let i=1;i<pts.length;i++){
+        const [x,y]=pts[i],[px,py]=pts[i-1];
+        sh.quadraticCurveTo(px,py,(px+x)/2,(py+y)/2);
+      }
+      sh.quadraticCurveTo(pts[pts.length-1][0],pts[pts.length-1][1],pts[0][0],pts[0][1]);
+      const g=new THREE.ExtrudeGeometry(sh,{depth:Math.max(0.1,width-bevel*2),
+        bevelEnabled:true,bevelThickness:bevel,bevelSize:bevel*0.9,bevelSegments:2,curveSegments:5});
+      g.rotateY(-Math.PI/2);            // shape x -> +z (front), extrusion -> -x
+      g.translate(width/2,0,0);
+      part(b,g,c,0,0,0);
+    };
 
     // Detailed low-poly car. Local +z = front. Types: hatch / SUV / van.
     function buildCar(color,type,x,z,ry){
-      const S={hatch:{L:4.05,W:1.78,H:1.47,wr:0.32,top:0.92,cabL:2.05,cabZ:-0.28},
-               suv:{L:4.55,W:1.90,H:1.72,wr:0.37,top:1.08,cabL:2.45,cabZ:-0.32},
-               van:{L:4.65,W:1.95,H:1.92,wr:0.35,top:1.12,cabL:3.55,cabZ:-0.42}}[type];
+      const S={hatch:{L:4.05,W:1.78,H:1.47,wr:0.32,top:0.92,cabL:2.05,cabZ:-0.28,hood:0.80},
+               sedan:{L:4.62,W:1.84,H:1.44,wr:0.33,top:0.90,cabL:2.15,cabZ:-0.42,hood:0.78},
+               estate:{L:4.68,W:1.86,H:1.50,wr:0.33,top:0.94,cabL:2.85,cabZ:-0.55,hood:0.80},
+               suv:{L:4.55,W:1.90,H:1.72,wr:0.37,top:1.08,cabL:2.45,cabZ:-0.32,hood:0.98},
+               van:{L:4.65,W:1.95,H:1.92,wr:0.35,top:1.12,cabL:3.55,cabZ:-0.42,hood:1.02}}[type];
       carM=new THREE.Matrix4().compose(new THREE.Vector3(x,0,z),
         new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)),
         new THREE.Vector3(1,1,1));
       const{L,W,H,wr,top}=S,cabH=H-top,cabY=top+cabH/2-0.03;
       part('shadow',new THREE.PlaneGeometry(W+0.42,L+0.34),0,0,0.02,0,-Math.PI/2);
-      // body shell: layered boxes read as a rounded car, not a slab
-      bx('paint',W,0.50,L*0.94,color,0,0.54,0);
-      bx('paint',W*0.97,0.24,L*0.90,color,0,top-0.10,-0.03);
-      bx('paint',W*0.92,0.30,0.62,color,0,0.50,L/2-0.30);          // nose
-      bx('paint',W*0.88,0.07,1.05,color,0,top-0.06,L/2-0.72,0.13); // hood slope
-      bx('paint',W*0.94,0.34,0.42,color,0,0.62,-L/2+0.20);         // tail
-      bx('trim',W*0.99,0.26,0.20,0x23272d,0,0.36,L/2-0.03);        // bumpers
-      bx('trim',W*0.99,0.26,0.20,0x23272d,0,0.36,-L/2+0.03);
-      bx('trim',W*0.86,0.10,L*0.80,0x1d2126,0,0.24,0);             // underbody
+      // body shell: one bevelled extruded profile — flowing hood,
+      // beltline and tail with rounded shoulders, like a real car
+      profile('paint',[
+        [L/2-0.28,0.20],[L/2-0.02,0.34],[L/2-0.04,0.58],[L/2-0.42,S.hood],
+        [L/2-1.05,top-0.03],[0.55,top],[-L/2+0.55,top-0.01],[-L/2+0.10,top-0.16],
+        [-L/2+0.02,0.62],[-L/2+0.06,0.34],[-L/2+0.30,0.20]],W,color,0.085);
+      // shoulder crease + lower door sculpting (darker paint shade)
+      [-1,1].forEach(s=>{
+        bx('paint',0.03,0.05,L*0.66,shade(color,1.18),s*(W/2+0.005),top-0.14,-0.12);
+        bx('paint',0.025,0.30,L*0.52,shade(color,0.88),s*(W/2+0.002),0.52,-0.10);
+      });
+      ell('trim',0.5,W*0.96,0.30,0.34,0x23272d,0,0.34,L/2-0.10);   // rounded bumpers
+      ell('trim',0.5,W*0.96,0.30,0.34,0x23272d,0,0.36,-L/2+0.10);
+      bx('trim',W*0.86,0.10,L*0.80,0x1d2126,0,0.20,0);             // underbody
       [-1,1].forEach(s=>{
         bx('trim',0.05,0.14,L*0.62,0x23272d,s*(W/2-0.01),0.34,-0.05);   // side skirt
         bx('trim',0.03,0.045,L*0.58,0xd7dde3,s*(W/2+0.012),0.78,-0.08); // chrome waist trim
@@ -593,25 +631,37 @@ function buildStore(){
         [0.18,-0.72].forEach(dz=>bx('trim',0.035,0.045,0.24,0xc9d2da,s*(W/2+0.02),0.86,dz)); // handles
         bx('lights',0.03,0.07,0.16,0xf39c2c,s*(W/2+0.015),0.74,L/2-0.78); // side indicator
         bx('trim',0.16,0.04,0.05,0x23272d,s*(W/2+0.05),top+0.20,S.cabZ+S.cabL/2-0.12); // mirror arm
-        bx('paint',0.10,0.17,0.24,color,s*(W/2+0.14),top+0.22,S.cabZ+S.cabL/2-0.12);   // mirror housing
-        bx('glass',0.08,0.13,0.03,0x9fc6d8,s*(W/2+0.14),top+0.22,S.cabZ+S.cabL/2-0.255); // mirror glass
+        ell('paint',0.5,0.13,0.20,0.30,color,s*(W/2+0.15),top+0.23,S.cabZ+S.cabL/2-0.12); // rounded housing
+        ell('glass',0.5,0.10,0.15,0.05,0xa9cddd,s*(W/2+0.15),top+0.23,S.cabZ+S.cabL/2-0.27); // mirror glass
       });
       // grille, headlights/DRL, taillights, plates
-      bx('trim',W*0.56,0.17,0.06,0x161a20,0,0.63,L/2+0.075);
-      bx('trim',W*0.56,0.035,0.065,0xd7dde3,0,0.72,L/2+0.078);
+      ell('trim',0.5,W*0.58,0.24,0.10,0x161a20,0,0.62,L/2+0.02);    // grille surround
+      [0.56,0.63,0.70].forEach(y=>bx('trim',W*0.50,0.022,0.03,0xd7dde3,0,y,L/2+0.075)); // chrome slats
+      ell('trim',0.5,0.16,0.16,0.05,0xc9d2da,0,0.63,L/2+0.08);      // badge
       [-1,1].forEach(s=>{
-        bx('lights',0.44,0.14,0.06,0xfff1bd,s*W*0.33,0.74,L/2+0.07);
-        bx('lights',0.40,0.045,0.065,0xffffff,s*W*0.33,0.83,L/2+0.07);
-        bx('lights',0.46,0.13,0.06,0xc0161d,s*W*0.33,0.78,-L/2-0.045);
-        bx('lights',0.16,0.07,0.06,0xf39c2c,s*W*0.44,0.66,-L/2-0.045);
+        ell('lights',0.5,0.52,0.17,0.10,0xfff1bd,s*W*0.34,0.74,L/2+0.01,s*0.18); // swept headlight
+        bx('lights',0.40,0.04,0.04,0xffffff,s*W*0.34,0.82,L/2+0.05);             // DRL strip
+        sph('lights',0.055,0xffffff,s*W*0.30,0.74,L/2+0.07);                     // projector lens
+        sph('lights',0.045,0xe8f2ff,s*W*0.40,0.74,L/2+0.06);
+        ell('lights',0.5,0.54,0.15,0.09,0xc0161d,s*W*0.34,0.80,-L/2-0.01,-s*0.15); // taillight
+        bx('lights',0.16,0.06,0.04,0xf39c2c,s*W*0.44,0.68,-L/2-0.04);
+        ell('lights',0.5,0.14,0.10,0.06,0xfff1bd,s*W*0.40,0.40,L/2+0.05);        // fog lamp
       });
+      bx('lights',W*0.42,0.035,0.03,0xe0232e,0,0.84,-L/2-0.045);   // rear light bar
       bx('trim',0.54,0.14,0.04,0xf4f6f7,0,0.42,L/2+0.085);
       bx('trim',0.54,0.14,0.04,0xf4f6f7,0,0.55,-L/2-0.065);
-      // glasshouse: cabin glass, painted roof, pillars, sloped screens
-      bx('glass',W*0.84,cabH,S.cabL,0x182a38,0,cabY,S.cabZ);
-      bx('paint',W*0.82,0.09,S.cabL*(type==='van'?0.98:0.82),color,0,H-0.045,S.cabZ-0.05);
-      bx('glass',W*0.80,0.05,0.82,0x22384a,0,top+cabH*0.42,S.cabZ+S.cabL/2+0.16,0.62);  // windshield
-      bx('glass',W*0.80,0.05,0.72,0x1d3042,0,top+cabH*0.44,S.cabZ-S.cabL/2-0.12,-0.55); // rear screen
+      // glasshouse: bevelled extruded cabin — raked windshield, curved
+      // roofline, tapered tail; tinted glass over a dark interior core
+      const cabF=S.cabZ+S.cabL/2,cabR=S.cabZ-S.cabL/2;
+      profile('glass',[
+        [cabF+0.28,top-0.04],[cabF-0.42,H-0.10],[cabR+0.55,H-0.06],
+        [cabR-0.22,top+0.06],[cabR+0.10,top-0.10],[cabF-0.10,top-0.12]],
+        W*0.82,type==='van'?0x1b2c3c:0x162635,0.07);
+      // painted roof panel following the curve + panoramic option tint
+      profile('paint',[
+        [cabF-0.38,H-0.13],[cabF-0.62,H-0.015],[cabR+0.62,H-0.005],
+        [cabR+0.34,H-0.12],[cabR+0.70,H-0.16],[cabF-0.70,H-0.17]],
+        W*0.76,shade(color,1.04),0.045);
       [-1,1].forEach(s=>{
         bx('paint',0.07,cabH,0.09,color,s*W*0.415,cabY,S.cabZ+S.cabL/2-0.05,0.35);   // A-pillar
         bx('paint',0.07,cabH,0.10,color,s*W*0.415,cabY,S.cabZ-S.cabL/2+0.05,-0.28);  // C-pillar
@@ -628,13 +678,18 @@ function buildStore(){
         bx('trim',0.035,cabH*0.9,0.04,0x14181d,0,cabY,-L/2-0.02);}                // rear-door seam
       if(type!=='van')part('paint',new THREE.ConeGeometry(0.07,0.16,6),color,
         0,H+0.06,S.cabZ-S.cabL*0.34,-0.5);                                        // shark-fin antenna
-      // wheels: tyre + hubcap + centre + dark arch backing
+      // wheels: torus tyre with sidewall, arch lip, brake disc, 5 spokes
       const wz=L/2-(type==='hatch'?0.78:0.88);
       [-1,1].forEach(sx=>[-1,1].forEach(sz=>{
-        bx('trim',0.07,wr*1.85,wr*2.25,0x101318,sx*(W/2-0.035),wr,sz*wz);
-        cyl('trim',wr,wr,0.24,0x15181c,sx*(W/2-0.09),wr,sz*wz,0,0,Math.PI/2,18);
-        cyl('trim',wr*0.58,wr*0.58,0.255,0xc7cfd6,sx*(W/2-0.09),wr,sz*wz,0,0,Math.PI/2,14);
-        cyl('trim',wr*0.20,wr*0.20,0.27,0x39424c,sx*(W/2-0.09),wr,sz*wz,0,0,Math.PI/2,10);
+        bx('trim',0.07,wr*1.85,wr*2.25,0x101318,sx*(W/2-0.035),wr,sz*wz); // arch backing
+        tor('trim',wr+0.055,0.045,shade(color,0.82),sx*(W/2+0.01),wr,sz*wz,0,Math.PI/2,0,Math.PI); // arch lip
+        tor('trim',wr-0.085,0.095,0x14171b,sx*(W/2-0.10),wr,sz*wz,0,Math.PI/2);  // tyre
+        cyl('trim',wr*0.62,wr*0.62,0.20,0x2a3038,sx*(W/2-0.10),wr,sz*wz,0,0,Math.PI/2,16); // rim barrel
+        cyl('trim',wr*0.50,wr*0.50,0.215,0x9aa6b0,sx*(W/2-0.10),wr,sz*wz,0,0,Math.PI/2,16); // brake disc
+        for(let k=0;k<5;k++){const ang=k/5*Math.PI*2+0.4;
+          bx('trim',0.035,wr*0.92,0.075,0xd3dae1,
+            sx*(W/2+0.005),wr+Math.cos(ang)*wr*0.30,sz*wz+Math.sin(ang)*wr*0.30,ang,0,0);} // spokes
+        cyl('trim',wr*0.20,wr*0.20,0.24,0x39424c,sx*(W/2-0.08),wr,sz*wz,0,0,Math.PI/2,10); // hub
       }));
       cyl('trim',0.045,0.045,0.22,0x9aa6b0,W*0.30,0.22,-L/2-0.08,Math.PI/2,0,0,10); // exhaust
     }
@@ -644,7 +699,7 @@ function buildStore(){
     // rng sequence is untouched.
     const carCols=[0xf2f3f4,0xc9ced4,0x2b2f36,0x5d6d7e,0x2471a3,0xc0392b,0x1e5631,
       0xd8cfc0,0xe67e22,0x6c3483,0x922b3c,0x148f77];
-    const carTypes=['hatch','hatch','suv','hatch','suv','van','hatch','suv'];
+    const carTypes=['hatch','sedan','suv','hatch','estate','suv','van','sedan','hatch','suv'];
     const pr=mulberry(20261243);let carN=0; // seed picked for even bay spread (23 cars)
     [['north',PARK.northZ,Math.PI],['south',PARK.southZ,0]].forEach(([row,cz,noseIn])=>{
       for(let i=0;i<PARK.bays;i++){
@@ -708,8 +763,10 @@ function buildStore(){
     pSign.position.set(13.4,2.15,17.15);pSign.castShadow=true;scene.add(pSign);
 
     const bucketMats={
-      paint:new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.34,metalness:0.5}),
-      glass:new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.14,metalness:0.35}),
+      paint:new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:0.30,metalness:0.18,
+        clearcoat:1,clearcoatRoughness:0.12,envMapIntensity:1.15}),
+      glass:new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:0.07,metalness:0.10,
+        clearcoat:1,transparent:true,opacity:0.92,envMapIntensity:1.4}),
       trim:new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.86,metalness:0.08}),
       lights:new THREE.MeshBasicMaterial({vertexColors:true}),
       shadow:new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false})};
@@ -903,7 +960,7 @@ function buildStore(){
        blending:THREE.AdditiveBlending,opacity:0.16}));
    gobo.rotation.x=-Math.PI/2;gobo.position.y=0.025;gobo.renderOrder=2;scene.add(gobo);
    // bottle pallets (drinks stacks) near gondola end, in open floor gaps
-   [[9.8,-9.8,'drinks'],[9.8,-7.6,'drinks'],[-15.8,7.8,'dry']].forEach(([x,z,set],pi)=>{
+   [[9.8,-9.8,'drinks'],[9.8,-7.6,'drinks'],[-19.0,7.8,'dry']].forEach(([x,z,set],pi)=>{
      const g=new THREE.Group();g.add(box(1.7,0.14,1.5,0x9a7448,0,0.07,0,0.95));
      const inst=new THREE.InstancedMesh(new THREE.BoxGeometry(0.34,0.52,0.34),
        new THREE.MeshStandardMaterial({map:packShelfTexture(set,400+pi,2),roughness:0.6}),36);
@@ -1273,8 +1330,8 @@ function spawnAgent(kind,role,idx,x,z){
   if(role==='restocker'){a.radius=AGENT_RADIUS.crate;a.crate=true;a.prop=buildCrate();a.prop.visible=false;scene.add(a.prop);}
   agents.push(a);sim.agents=agents;attachGLB(a);return a;
 }
-function goTo(a,x,z,face){a.path=findPath(a.x,a.z,x,z);a.tx=x;a.tz=z;a.faceTarget=face??null;}
-function queueSlot(till,slot){return{x:TILLS[till]-0.55,z:8.45-slot*1.62};}
+function goTo(a,x,z,face){a.path=findPath(a.x,a.z,x,z);a.tx=x;a.tz=z;a.faceTarget=face??null;a.stuck=0;}
+function queueSlot(till,slot){return brainQueueSlot(till,slot);} // tail up aisle centre, never into gondola
 function expectedWaits(){
   const waits=[0,0,0,0];
   agents.forEach(o=>{if(o.state==='queue'&&o.till>=0){
@@ -1299,10 +1356,21 @@ function joinQueue(a){
 }
 function shopTarget(a,forceDept){
   const p=hooks.params();
-  const dept=forceDept||pickDept(rng,deptWeights(a.params,p.price,p.promo,sim.stock));
+  let dept=forceDept||pickDept(rng,deptWeights(a.params,p.price,p.promo,sim.stock));
   a.currentDept=dept;a.state='shop';a.compared=false;a.browsed=false;a.justTalked=false;
-  if(dept==='promo'){goTo(a,9.5+rng()*3,5.5,0);return;}
-  const s=deptById(dept).spot();goTo(a,s.x,s.z,s.face);
+  // reserve a shelf spot with clearance from other shoppers + their
+  // destinations, instead of a blind random point people shove over
+  let s=null;
+  for(let attempt=0;attempt<3;attempt++){
+    const cands=[];
+    for(let i=0;i<9;i++)cands.push(dept==='promo'
+      ?{x:9.3+rng()*3.4,z:5.35,face:Math.PI/2}:deptById(dept).spot());
+    s=chooseBrowseSpot(cands,agents,a);
+    if(forceDept||(s.clearance??9)>=1.15||attempt===2)break;
+    dept=pickDept(rng,deptWeights(a.params,p.price,p.promo,sim.stock));
+    a.currentDept=dept;congestion.deptReroutes=(congestion.deptReroutes||0)+1;
+  }
+  goTo(a,s.x,s.z,s.face);
 }
 function pick(a){
   if(a.staff)return true;
@@ -1343,6 +1411,7 @@ function advanceQueues(){
 function say(a,text,secs=3){a.bubble=text;a.bubbleUntil=sim.t+secs*1000;}
 function tryTalk(a){
   if(a.params.social<0.45||a.talkWith)return false;
+  if(inGondolaAisle(a.x,a.z)||localDensity(a,agents,2.6)>3)return false; // no chat blockade in aisle
   const near=agents.find(o=>o!==a&&!o.staff&&!o.talkWith&&
     (o.state==='shop'||o.state==='enter')&&Math.hypot(o.x-a.x,o.z-a.z)<2.6);
   if(!near||rng()>a.params.social*0.5)return false;
@@ -1360,6 +1429,8 @@ function tryTalk(a){
 }
 function decide(a,dt){
   const p=hooks.params(),arrived=!a.path||a.path.length===0,e=econ();
+  if(a.sidestep){if(arrived){a.sidestep=false;const r=a.resumeTarget;
+      if(r)goTo(a,r.x,r.z,r.face);}return;}
   /* ---------- staff brain ---------- */
   if(a.staff){
     a.fatigue=clamp(a.fatigue+(a.mode==='break'?-dt*0.03:dt*0.0016),0,1);
@@ -1486,9 +1557,12 @@ function decide(a,dt){
     const customers=agents.filter(o=>!o.staff).length;
     const target=sim.sandbox?Math.round(hooks.targetCustomers()*(0.72+e.reputation*0.42)*(p.footfall||1)):16;
     if(sim.sandbox&&customers>target){a.dead=true;return;}
+    // spawn throttle: only recycle through a clear entrance slot
+    const slot=[15.2,16.4,17.6,18.7].find(x=>spawnClear(x,14.7,agents.filter(o=>o!==a)));
+    if(slot==null){congestion.spawnHeld++;a.wait=0.9;return;}
     // recycle as a fresh customer with fresh parameters (new person)
     a.params=customerParams(rng);a.speed=a.params.speed;
-    a.x=15.8+rng()*2.4;a.z=14.7;a.vx=a.vz=0;a.state='enter';a.visits=0;
+    a.x=slot;a.z=14.7;a.vx=a.vz=0;a.state='enter';a.visits=0;
     a.pickedItems=0;a.spent=0;resolvePolygons(a);
     if(sim.sandbox)sim.entered++;
     shopTarget(a);a.state='enter';a.wait=rng()*0.7;
@@ -1511,8 +1585,9 @@ function restockBrain(a,dt,arrived){
     a.phase=null;a.wait=0.5;if(a.prop)a.prop.visible=false;return;}
   if(a.phase==='fetch'){a.phase='refill';
     const d=a.restockDept;
-    if(d==='promo')goTo(a,9.6+(a.restIdx||a.tillIdx)*1.2,5.5,0);
-    else{const s=deptById(d).spot();goTo(a,s.x,s.z,s.face);}
+    if(d==='promo')goTo(a,9.6+(a.restIdx||a.tillIdx)*1.2,5.35,0);
+    else{const cs=[];for(let i=0;i<7;i++)cs.push(deptById(d).spot());
+      const s=chooseBrowseSpot(cs,agents,a);goTo(a,s.x,s.z,s.face);}
     if(a.prop)a.prop.visible=true;
     else if(a.role==='cashier'){a.crate=true;a.prop=buildCrate();scene.add(a.prop);a.prop.visible=true;}
     return;}
@@ -1528,8 +1603,10 @@ function stepAgents(dt){
   if(sim.t-(sim._spawnAt||0)>900){sim._spawnAt=sim.t;
     const customers=agents.filter(a=>!a.staff).length;
     const target=sim.sandbox?Math.round(hooks.targetCustomers()*(0.72+econ().reputation*0.42)*(hooks.params().footfall||1)):16;
-    if(customers<target){const a=spawnAgent('customer',null,0,15.8+rng()*2.4,14.7);resolvePolygons(a);
-      shopTarget(a);a.state='enter';if(sim.sandbox)sim.entered++;}
+    if(customers<target){const slot=[15.2,16.4,17.6,18.7].find(x=>spawnClear(x,14.7,agents));
+      if(slot==null)congestion.spawnHeld++;
+      else{const a=spawnAgent('customer',null,0,slot,14.7);resolvePolygons(a);
+        shopTarget(a);a.state='enter';if(sim.sandbox)sim.entered++;}}
     const queue=agents.filter(a=>a.state==='queue').length;
     if(sim.sandbox&&queue>6&&sim.t-(sim._eventAt.queue||-99999)>20000){sim._eventAt.queue=sim.t;
       hooks.event('Queue building',queue+' waiting at '+hooks.openTills()+' till(s) — add a cashier to drain it.','#d97706','≡');}}
@@ -1545,20 +1622,26 @@ function stepAgents(dt){
   // at 4x), then hard agent separation alternating with polygon resolution
   for(const a of agents){
     let dx=0,dz=0,moving=false;
-    if(a.path&&a.path.length&&a.wait<=0&&a.state!=='talk'){
+    if(a.yieldWait>0)a.yieldWait-=dt;
+    if(a.path&&a.path.length&&a.wait<=0&&!(a.yieldWait>0)&&a.state!=='talk'){
       const wp=a.path[0],d=Math.hypot(wp.x-a.x,wp.z-a.z);
-      if(d<0.3)a.path.shift();
-      else{dx=(wp.x-a.x)/d;dz=(wp.z-a.z)/d;moving=true;}
+      const last=a.path.length===1;
+      if(d<(last?0.5:0.42)||(d<0.75&&(a.stuck||0)>1.1))a.path.shift();
+      else{dx=(wp.x-a.x)/d;dz=(wp.z-a.z)/d;moving=true;a.wpDist=d;}
     }
     // predictive avoidance (velocity-obstacle + right-hand lane + follow
     // slowing); hard separation below enforces the visual footprint
     let speedFactor=1;
-    if(moving){const av=avoidance(a,agents,dx,dz);dx+=av.sx;dz+=av.sz;speedFactor=av.speedFactor;}
+    if(moving){const lane=laneSteer(a,dx,dz,a.wpDist??99,agents);dx+=lane.sx;dz+=lane.sz;
+      const av=avoidance(a,agents,dx,dz);dx+=av.sx;dz+=av.sz;speedFactor=av.speedFactor;
+      if(av.yielding)a.yielding=true;else a.yielding=false;}
     const dl=Math.hypot(dx,dz);if(dl>0.01){dx/=dl;dz/=dl;}
     const desired=moving?a.speed*(a.state==='queue'?0.55:1)*speedFactor:0;
     a.vx=lerp(a.vx,dx*desired,1-Math.exp(-dt*5));
     a.vz=lerp(a.vz,dz*desired,1-Math.exp(-dt*5));
     a.fixed=(a.state==='queue'&&a.slot===0&&!a.path.length)||
+      a.state==='talk'||
+      (a.state==='shop'&&!a.path.length&&a.wait>0)||
       (a.staff&&a.role==='cashier'&&a.mode==='till'&&!a.path.length);
     const worst=sweptMove(a,dt);
     if(worst>0.035){penetrationEvents++;if(worst>maxPenDepth)maxPenDepth=worst;}
@@ -1584,6 +1667,35 @@ function stepAgents(dt){
         let d=vh-a.viewHeading;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;
         a.viewHeading+=d*(1-Math.exp(-dt*10));}}
     a.moving=a.dispSpeed>0.14||Math.hypot(a.vx,a.vz)>0.35;}
+  /* Deadlock detection/resolution: wanting to move but barely
+   * displaced for >2.4s => sidestep aside (lower priority / staggered
+   * yield), then replan around the crowd; repeat offenders replan
+   * with a fresh crowd grid. Queue slot 0 / talkers are exempt. */
+  congestion.stuckNow=0;
+  for(const a of agents){
+    const wants=a.path&&a.path.length&&a.wait<=0&&!(a.yieldWait>0)&&a.state!=='talk'&&
+      !(a.state==='queue'&&a.slot===0)&&!a.sidestep;
+    if(wants&&a.dispSpeed<0.09){a.stuck=(a.stuck||0)+dt;congestion.stuckNow++;}
+    else a.stuck=Math.max(0,(a.stuck||0)-dt*2);
+    if(wants&&a.stuck>2.4&&sim.t-(a.deadlockAt||-99999)>3500){
+      a.deadlockAt=sim.t;a.stuck=0;a.deadlockN=(a.deadlockN||0)+1;
+      congestion.deadlocks++;refreshCrowd();crowdAt=sim.t;
+      const act=deadlockAction(a,agents,a.deadlockN);
+      if(a.deadlockN%3===0||act.type==='yield'){
+        congestion.yields++;congestion.replans++;
+        a.yieldWait=act.wait;                  // staggered yield, then replan
+        const tx=a.tx,tz=a.tz,face=a.faceTarget;
+        if(tx!=null){a.path=findPath(a.x,a.z,tx,tz);a.tx=tx;a.tz=tz;a.faceTarget=face;}
+      }else{
+        congestion.sidesteps++;
+        a.resumeTarget={x:a.tx,z:a.tz,face:a.faceTarget};
+        a.sidestep=true;goTo(a,act.x,act.z,a.faceTarget);
+        a.yieldWait=act.wait*0.4;
+      }
+      decideCount('deadlock-resolve');
+    }
+  }
+  sim.congestion=congestion;
   sim.penetrationEvents=penetrationEvents;sim.maxPenDepth=maxPenDepth;
   sim.overlapPairs=sep.pairs;
   if(agents.some(a=>a.dead)){agents.filter(a=>a.dead).forEach(a=>{
@@ -2099,7 +2211,7 @@ window.FF3D={start,stop,preset,zoomBy:(f)=>zoomBy(f),zoomTo:(d)=>setZoomTarget(d
     violations,worstOverlap,azimuth:Math.round(azimuthDeg()),wallOpacity:wallSegments.map(s=>Math.round(s.opacity*100)/100),
     inObstacleNow:agents.filter(a=>inObstacle(a.x,a.z,0.3)).length,
     post:postOn,zoom:Math.round(camDistance()*100)/100,zoomTarget:zoomTarget.dist!=null?Math.round(zoomTarget.dist*100)/100:null,mem:renderer?{geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,prog:renderer.info.programs?renderer.info.programs.length:0}:null,calls:renderer?renderer.info.render.calls:0,tris:renderer?renderer.info.render.triangles:0,variants:new Set(agents.map(a=>a.body.variant+'/'+a.body.hgt.toFixed(2))).size,
-    penetrationEvents,maxPenDepth:Math.round(maxPenDepth*1000)/1000,overlapPairs,
+    penetrationEvents,maxPenDepth:Math.round(maxPenDepth*1000)/1000,overlapPairs,congestion:{...congestion},
     visualOverlap:visualOverlapPairs(agents),
     talking:agents.filter(a=>a.state==='talk').length,
     cashierModes:agents.filter(a=>a.role==='cashier').map(a=>a.mode),
