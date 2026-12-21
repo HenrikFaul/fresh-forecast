@@ -38,6 +38,12 @@ const blocked=new Uint8Array(GW*GD);
 for(let j=0;j<GD;j++)for(let i=0;i<GW;i++)
   blocked[j*GW+i]=inObstacle(GX0+i*CELL,GZ0+j*CELL,0.58)?1:0;
 const cellOf=(x,z)=>[clamp(Math.round((x-GX0)/CELL),0,GW-1),clamp(Math.round((z-GZ0)/CELL),0,GD-1)];
+/* Neon crowd-aware A*: soft cost where agents stand, refreshed in stepAgents,
+   so new paths route around queues instead of through them. */
+const crowdGrid=new Float32Array(GW*GD);let crowdAt=0;
+function refreshCrowd(){crowdGrid.fill(0);for(const a of agents){const[i,j]=cellOf(a.x,a.z);
+  for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ni=i+di,nj=j+dj;
+    if(ni>=0&&nj>=0&&ni<GW&&nj<GD)crowdGrid[nj*GW+ni]+=(di||dj)?0.35:0.9;}}}
 function nearestFree(i,j){if(!blocked[j*GW+i])return[i,j];
   for(let r=1;r<12;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){
     const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<GW&&b<GD&&!blocked[b*GW+a])return[a,b];}return[i,j];}
@@ -61,7 +67,7 @@ function findPath(x0,z0,x1,z1){
     for(const[di,dj,c]of DIRS){const ni=ci+di,nj=cj+dj;
       if(ni<0||nj<0||ni>=GW||nj>=GD||blocked[nj*GW+ni])continue;
       if(di&&dj&&(blocked[cj*GW+ni]||blocked[nj*GW+ci]))continue;
-      const nk=key(ni,nj),ng=gs.get(bk)+c;
+      const nk=key(ni,nj),ng=gs.get(bk)+c+crowdGrid[nk];
       if(ng<(gs.get(nk)??1e18)){gs.set(nk,ng);came.set(nk,bk);open.set(nk,ng+h(ni,nj));}}}
   return[{x:x1,z:z1}];
 }
@@ -233,7 +239,7 @@ function addShelfGeometry(group,w,h,centerY,rows,face){ // face: {axis:'x'|'z', 
   }
 }
 function photoTex(src){const t=new THREE.TextureLoader().load(src+ASSET_V);
-  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
+  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.flipY=true;return t;}
 /* Photoreal people: 12 generated atlases (4 walk frames x front/back/side;
    side profile faces LEFT in every atlas), cylindrical billboards in 3D,
    row chosen from heading vs camera, stride-locked frames.
@@ -281,7 +287,7 @@ function updatePhotoPerson(a,dt,now){
   b.group.rotation.y=camA;
   // view row from ACTUAL velocity direction (not smoothed heading, which lags
   // in turns and made people appear to walk backwards/sideways)
-  const viewHeading=a.moving?Math.atan2(a.vx,a.vz):a.heading;
+  const viewHeading=a.moving?(a.viewHeading??Math.atan2(a.vx,a.vz)):a.heading;
   let rel=viewHeading-camA;while(rel>Math.PI)rel-=6.283;while(rel<-Math.PI)rel+=6.283;
   const {row,mirror}=peopleView(rel,b.viewRow);
   b.viewRow=row;
@@ -1322,6 +1328,8 @@ function stepAgents(dt){
       queue:agents.filter(a=>a.state==='queue').length});
     if(sim.history.length>40)sim.history.shift();}
   agents.forEach(a=>decide(a,dt));
+  for(const a of agents){a.px=a.x;a.pz=a.z;}
+  if(sim.t-crowdAt>500){crowdAt=sim.t;refreshCrowd();}
   // steering: desired velocity, then SWEPT polygon collision (no tunneling
   // at 4x), then hard agent separation alternating with polygon resolution
   for(const a of agents){
@@ -1354,6 +1362,17 @@ function stepAgents(dt){
   for(const a of agents){const mp=maxPenetration(a.x,a.z,a.radius);
     if(mp.depth>0.02){penNow++;resolvePolygons(a);}}
   violations=penNow;
+  /* Neon displacement-driven gait: stride/row follow ACTUAL movement after
+     swept collision + separation pushes, not desired velocity. Cap excludes
+     trapped-agent relocates. This removes sideways slide/moonwalk in crowds. */
+  for(const a of agents){const dx=a.x-(a.px??a.x),dz=a.z-(a.pz??a.z),dist=Math.hypot(dx,dz);
+    a.dispSpeed=dt>0?dist/dt:0;
+    if(dist>0.001&&dist<0.5){a.stride+=dist*3.4;
+      if(a.dispSpeed>0.14){const vh=Math.atan2(dx,dz);
+        if(a.viewHeading==null)a.viewHeading=vh;
+        let d=vh-a.viewHeading;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;
+        a.viewHeading+=d*(1-Math.exp(-dt*10));}}
+    a.moving=a.dispSpeed>0.14||Math.hypot(a.vx,a.vz)>0.35;}
   sim.penetrationEvents=penetrationEvents;sim.maxPenDepth=maxPenDepth;
   sim.overlapPairs=sep.pairs;
   if(agents.some(a=>a.dead)){agents.filter(a=>a.dead).forEach(a=>{
@@ -1363,10 +1382,9 @@ function stepAgents(dt){
   const now=performance.now()/1000;
   for(const a of agents){
     const sp=Math.hypot(a.vx,a.vz);
-    if(a.moving){const target=Math.atan2(a.vx,a.vz);
+    if(a.moving){const target=a.viewHeading??Math.atan2(a.vx,a.vz);
       let diff=target-a.heading;while(diff>Math.PI)diff-=6.283;while(diff<-Math.PI)diff+=6.283;
-      a.heading+=diff*Math.min(1,dt*7);
-      a.stride+=sp*dt*3.4;}
+      a.heading+=diff*(1-Math.exp(-dt*12));}
     else if(a.faceTarget!=null){let diff=a.faceTarget-a.heading;
       while(diff>Math.PI)diff-=6.283;while(diff<-Math.PI)diff+=6.283;
       a.heading+=diff*Math.min(1,dt*5);}
