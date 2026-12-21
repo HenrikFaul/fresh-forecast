@@ -14,7 +14,7 @@ import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { createShelf3D, buildCheckoutSet } from './shelf3d-spec.js';
 import { OBSTACLES, TILLS_X, inObstacle, sweptMove, separateAgents,
   resolvePolygons, maxPenetration, customerParams, staffParams, deptWeights,
-  pickDept, buyDecision, chooseQueue, abandonChance, scanIntervalSec,
+  pickDept, buyDecision, QUEUE_CAPACITY, abandonChance, scanIntervalSec,
   restockPriority, marginRate, footfallTarget, SUBSTITUTE, DEPT_PRICE,
   TALK_LINES, AGENT_RADIUS, visualOverlapPairs, avoidance, laneSteer, queueSlot as brainQueueSlot,
   chooseBrowseSpot, spawnClear, deadlockAction, localDensity, inGondolaAisle } from './brain.js';
@@ -1442,16 +1442,27 @@ function expectedWaits(){
     if(c&&c.mode!=='till')waits[t]+=9;}
   return waits;
 }
-function joinQueue(a){
-  const open=hooks.openTills();
-  const {till,wait}=chooseQueue(expectedWaits(),open);
-  const counts=[0,0,0,0];agents.forEach(o=>{if(o.state==='queue'&&o.till>=0)counts[o.till]++;});
+function sendUnserved(a){
+  econ().abandoned++;decideCount('queue-full');satisfy(a,-0.22);
+  sim.lostSales+=a.pickedItems;
+  a.till=-1;a.slot=-1;a.state='exit';a.pickedItems=0;a.spent=0;a.cargoItems=[];
+  a.wait=0;goTo(a,17+rng()*2-1,14.6);
+}
+function joinQueue(a,transfer=false){
+  const waits=expectedWaits(),counts=[0,0,0,0];
+  agents.forEach(o=>{if(o!==a&&o.state==='queue'&&o.till>=0)counts[o.till]++;});
+  let till=-1;
+  for(let t=0;t<hooks.openTills();t++){
+    if(counts[t]<QUEUE_CAPACITY&&(till<0||waits[t]<waits[till]))till=t;
+  }
+  if(till<0){sendUnserved(a);return;}
   a.till=till;a.slot=counts[till];a.state='queue';a.checkoutPhase='waiting';a.scanned=0;a.scanT=0;a.paymentT=0;
-  a.queueWaited=0;a.expectedWait=wait;
+  if(!transfer)a.queueWaited=0;
+  a.expectedWait=waits[till];a.wait=0;
   a.items=a.pickedItems;
   // Charge the recorded picks, even when a small basket costs under €1.50.
   a.basketEur=a.spent;
-  decideCount('queue-choice');
+  decideCount(transfer?'queue-transfer':'queue-choice');
   const p=queueSlot(till,a.slot);goTo(a,p.x,p.z,0);
 }
 function shopTarget(a,forceDept){
@@ -1504,9 +1515,18 @@ function pick(a){
   return false;
 }
 function advanceQueues(){
-  for(let t=0;t<4;t++){const line=agents.filter(o=>o.state==='queue'&&o.till===t)
-      .sort((a,b)=>a.slot-b.slot);
-    line.forEach((o,idx)=>{if(o.slot!==idx){o.slot=idx;const p=queueSlot(t,idx);goTo(o,p.x,p.z,0);}});}
+  const open=hooks.openTills(), transfers=[];
+  for(let t=0;t<4;t++){
+    const line=agents.filter(o=>o.state==='queue'&&o.till===t).sort((a,b)=>a.slot-b.slot);
+    if(t>=open){
+      for(const o of line)if(!inFlightCheckout(o))transfers.push(o);
+    }else{
+      line.forEach((o,idx)=>{if(o.slot!==idx){o.slot=idx;const p=queueSlot(t,idx);goTo(o,p.x,p.z,0);}});
+    }
+  }
+  // Existing open-lane customers keep their places. Do not send new customers
+  // to a lane draining a final staffed basket.
+  for(const a of transfers)joinQueue(a,true);
 }
 function say(a,text,secs=3){a.bubble=text;a.bubbleUntil=sim.t+secs*1000;}
 function tryTalk(a){
@@ -1529,6 +1549,9 @@ function tryTalk(a){
 }
 // Checkout work and payment progress pause if the till is not staffed.
 const PAYMENT_SECONDS=1;
+function inFlightCheckout(a){
+  return a.state==='queue'&&a.slot===0&&(a.checkoutPhase==='scanning'||a.checkoutPhase==='payment');
+}
 function cashierAtTill(c,till){
   return c.staff&&c.role==='cashier'&&c.tillIdx===till&&c.mode==='till'&&
     Math.hypot(c.x-(TILLS[till]+1.78),c.z-11.2)<0.6;
@@ -1542,7 +1565,7 @@ function decide(a,dt){
     a.fatigue=clamp(a.fatigue+(a.mode==='break'?-dt*0.03:dt*0.0016),0,1);
     a.params.fatigue=a.fatigue;
     if(a.role==='cashier'){
-      const active=a.tillIdx<hooks.openTills();
+      const active=a.tillIdx<hooks.openTills()||agents.some(o=>o.till===a.tillIdx&&inFlightCheckout(o));
       const myQueue=agents.filter(o=>o.state==='queue'&&o.till===a.tillIdx).length;
       const anyQueue=agents.filter(o=>o.state==='queue').length;
       // hysteresis: leave till only after 6s empty; return instantly on queue
@@ -1644,7 +1667,7 @@ function decide(a,dt){
   if(a.state==='queue'){
     if(a.slot>0){a.wait=0.6+rng();return;}
     if(a.checkoutPhase==='complete')return;
-    if(a.till<0||a.till>=hooks.openTills())return;
+    if(a.till<0||(a.till>=hooks.openTills()&&!inFlightCheckout(a)))return;
     const cashier=agents.find(c=>cashierAtTill(c,a.till));
     if(!cashier)return;
     if(a.scanned<a.items){
@@ -1675,7 +1698,7 @@ function decide(a,dt){
   if(a.state==='pack'){a.state='exit';goTo(a,17+rng()*2-1,14.6);return;}
   if(a.state==='exit'){
     const customers=agents.filter(o=>!o.staff).length;
-    const target=sim.sandbox?Math.round(hooks.targetCustomers()*(0.72+e.reputation*0.42)*(p.footfall||1)):16;
+    const target=sim.sandbox?Math.round(hooks.targetCustomers()*(0.72+e.reputation*0.42)):16;
     if(sim.sandbox&&customers>target){a.dead=true;return;}
     // spawn throttle: only recycle through a clear entrance slot
     const slot=[15.2,16.4,17.6,18.7].find(x=>spawnClear(x,14.7,agents.filter(o=>o!==a)));
@@ -1723,7 +1746,7 @@ function stepAgents(dt){
   // footfall spawning
   if(sim.t-(sim._spawnAt||0)>900){sim._spawnAt=sim.t;
     const customers=agents.filter(a=>!a.staff).length;
-    const target=sim.sandbox?Math.round(hooks.targetCustomers()*(0.72+econ().reputation*0.42)*(hooks.params().footfall||1)):16;
+    const target=sim.sandbox?Math.round(hooks.targetCustomers()*(0.72+econ().reputation*0.42)):16;
     if(customers<target){const slot=[15.2,16.4,17.6,18.7].find(x=>spawnClear(x,14.7,agents));
       if(slot==null)congestion.spawnHeld++;
       else{const a=spawnAgent('customer',null,0,slot,14.7);resolvePolygons(a);

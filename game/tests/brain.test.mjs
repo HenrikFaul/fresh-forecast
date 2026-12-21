@@ -5,7 +5,7 @@ import {
   OBSTACLES, sweptMove, separateAgents, resolvePolygons, maxPenetration,
   customerParams, staffParams, footfallTarget, deptWeights, buyDecision,
   chooseQueue, abandonChance, scanIntervalSec, restockPriority, marginRate,
-  mulberry, inObstacle, AGENT_RADIUS, visualOverlapPairs, avoidance, visualCircles,
+  mulberry, inObstacle, AGENT_RADIUS, visualOverlapPairs, avoidance, visualCircles, STORE_BOUNDS,
 } from '../brain.js';
 
 let fail = 0, total = 0;
@@ -40,6 +40,29 @@ function check(name, ok, detail = '') {
     if (maxPenetration(a.x, a.z, a.radius).depth > 0.001) ok = false;
   }
   check('polygons: centre-spawn pushed out of all ' + OBSTACLES.length + ' fixtures/walls', ok);
+}
+
+/* A fixture correction can cause a new shopper overlap. Resolve again
+ * before returning rather than allowing a rendered frame of clipping. */
+{
+  const blocked = {x:-6,z:-3,vx:0,vz:0,radius:0.32};
+  const nearby = {x:-4.3,z:-3,vx:0,vz:0,radius:0.32};
+  const result = separateAgents([blocked,nearby]);
+  check('fixture recovery and overlap resolution settle in the same call',
+    result.pairs === 0 && result.minDist > 0.63);
+}
+{
+  for (const [label,x,z,heading] of [
+    ['pallet', -18.854117626, 7.578553595, 2.953055825],
+    ['rear fridge', 6.670521962, -14.653477435, 3.052154756],
+    ['corral and east wall', 21.70532404, 12.414688833, 4.270880927],
+  ]) {
+    const a = {x,z,heading,cart:true,radius:AGENT_RADIUS.cart,vx:0,vz:0};
+    resolvePolygons(a);
+    const bounds = Math.abs(a.x) <= STORE_BOUNDS.x && a.z >= STORE_BOUNDS.zMin && a.z <= STORE_BOUNDS.zMax;
+    const depth = Math.max(...visualCircles(a).map(c=>maxPenetration(c.x,c.z,c.r).depth));
+    check('whole cart and carrier cleared after '+label,bounds&&depth<=0.001,'depth='+depth.toFixed(3));
+  }
 }
 
 /* --- 5-minute soak: 30 random walkers, all speeds, invariants every step --- */
@@ -164,18 +187,25 @@ if (fail) process.exit(1);
 
 /* --- congestion: lanes, queue geometry, yield, deadlock, browse/spawn --- */
 {
-  const { laneSteer, queueSlot, deadlockAction, chooseBrowseSpot, spawnClear,
+  const { laneSteer, queueSlot, QUEUE_CAPACITY, deadlockAction, chooseBrowseSpot, spawnClear,
     inGondolaAisle } = await import('../brain.js');
   const north = { x: -3, z: 0, heading: Math.PI, radius: 0.56, cart: true, id: 1, state: 'shop', vx: 0, vz: -1 };
   const south = { x: -3, z: 0, heading: 0, radius: 0.56, cart: true, id: 2, state: 'shop', vx: 0, vz: 1 };
   check('lane: northbound steers east lane', laneSteer(north, 0, -1, 8, []).sx > 0.3);
   check('lane: southbound steers west lane', laneSteer(south, 0, 1, 8, []).sx < -0.3);
-  let pen = 0;
-  for (let t = 0; t < 4; t++) for (let sIdx = 0; sIdx < 10; sIdx++) {
-    const q = queueSlot(t, sIdx);
-    if (maxPenetration(q.x, q.z, AGENT_RADIUS.cart).depth > 0) pen++;
+  let invalid = 0;
+  for (let t = 0; t < 4; t++) {
+    const line = Array.from({length:QUEUE_CAPACITY}, (_,index)=>({
+      ...queueSlot(t,index), heading:0, cart:true, radius:AGENT_RADIUS.cart, visualHalfWidth:0.34,
+    }));
+    invalid += visualOverlapPairs(line).pairs;
+    for(const a of line)for(const circle of [{...a,r:a.radius},...visualCircles(a)]){
+      if(Math.abs(circle.x)+circle.r>STORE_BOUNDS.x||
+         circle.z-circle.r<STORE_BOUNDS.zMin||circle.z+circle.r>STORE_BOUNDS.zMax||
+         maxPenetration(circle.x,circle.z,circle.r).depth>0)invalid++;
+    }
   }
-  check('queue slots 0-9 all tills: none inside fixture polygons', pen === 0, 'pen=' + pen);
+  check('all 52 assigned spots keep whole facing carts in bounds and clear of fixtures and neighbours',invalid===0,'violations='+invalid);
   // head-on yield: lower priority (higher id, same state) slows more
   const a1 = { id: 1, x: -3.82, z: 0, vx: 0, vz: 1.2, heading: 0, radius: AGENT_RADIUS.cart, cart: true, state: 'shop' };
   const a2 = { id: 2, x: -3.82, z: 2.0, vx: 0, vz: -1.2, heading: Math.PI, radius: AGENT_RADIUS.cart, cart: true, state: 'shop' };

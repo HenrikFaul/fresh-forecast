@@ -9,3 +9,11 @@
 - Catalogue updates preserve the open methodology panel and the keyboard path during search, edits, reset and navigation. Changing prices updates price sorting too.
 - In 3D, walkers blend to a planted stance on stopping instead of freezing mid-stride. The rig's floor offset is preserved and carts remain grounded. The checkout uses the value actually picked rather than raising small baskets to €1.50.
 - The stricter carried-footprint/queue geometry is not included in this round; it needs separate normal-route checkout verification.
+
+## Round 2: 3D checkout closure and trolley traffic
+
+- Before: changing Cashiers from 2 to 1 could freeze a transaction at the second till indefinitely, including a customer with products already scanned. Now a staffed checkout in progress finishes its basket, while waiting customers join an open till without losing their basket or accumulated wait. A till closed to new customers can still finish its last transaction; an absent cashier never scans or books a sale.
+- A queue has 13 marked locations with clearance for the customer and trolley. If all open queues are full, the shopper leaves without payment rather than occupying a point inside a fixture. The simulation records the abandoned basket and lost units; it does not pretend the goods were paid for or instantly restocked.
+- Collision recovery checks the complete shopper and prop footprint rather than the carrier alone. It tries the previous valid position before moving the pair out of a fixture.
+- The 3D arrival/recycle target no longer applies the traffic slider twice. It uses the app's already scaled target with the existing reputation adjustment; this is a concurrent shopper target, not a measured visits-per-hour rate.
+- Browser regressions drive the real staffing control during scanning and during payment (two purchases, €47.10 total); a separately seeded line gives 13 legal slots and 3 unpaid departures. The natural cart approach test starts from an existing shop-floor position, uses the real path and records no sale before the third scan. Browser checks use software WebGL; the 2D fallback has its own checkout mechanics.

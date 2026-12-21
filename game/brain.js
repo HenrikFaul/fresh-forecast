@@ -87,7 +87,7 @@ export const inObstacle = (x, z, pad = 0.3) =>
 /* Resolve one agent against every polygon: push-out + slide (kill the
  * into-wall velocity component). Iterates so corners between two fixtures
  * settle. Returns the deepest penetration found BEFORE resolving. */
-export function resolvePolygons(a, obstacles = OBSTACLES) {
+export function resolvePolygons(a, obstacles = OBSTACLES, previousX, previousZ) {
   let worst = -Infinity;
   for (let iter = 0; iter < 4; iter++) {
     let any = false;
@@ -107,6 +107,7 @@ export function resolvePolygons(a, obstacles = OBSTACLES) {
     if (!any) break;
   }
   // visual circles (cart/basket ahead of body) must also stay out
+  let movedByProp = false;
   for (let iter = 0; iter < 3; iter++) {
     let any = false;
     for (const c of (a.cart || a.basket || a.crate) ? visualCircles(a).slice(1) : []) {
@@ -116,23 +117,42 @@ export function resolvePolygons(a, obstacles = OBSTACLES) {
       }
     }
     if (!any) break;
+    movedByProp = true;
   }
-  // trapped between fixture and wall (no circle fits): relocate to the
-  // nearest truly free point — invariant beats continuity
-  if (maxPenetration(a.x, a.z, a.radius, obstacles).depth > 0.001) {
-    let best = null, bestD = Infinity;
-    for (let r = 0.25; r <= 4 && !best; r += 0.25) {
+  // A prop correction can push the carrier into another fixture or even
+  // through the outside face of a wall. Validate the entire footprint,
+  // not just the body's centre, before accepting the solved transform.
+  const inside = (x, z) => Math.abs(x) <= STORE_BOUNDS.x &&
+    z >= STORE_BOUNDS.zMin && z <= STORE_BOUNDS.zMax;
+  const props = a.cart || a.basket || a.crate ? visualCircles(a).slice(1) : [];
+  const clearAt = (x, z) => inside(x, z) &&
+    maxPenetration(x, z, a.radius, obstacles).depth <= 0.001 &&
+    props.every(c => maxPenetration(x + c.x - a.x, z + c.z - a.z, c.r, obstacles).depth <= 0.001);
+  if ((movedByProp || maxPenetration(a.x, a.z, a.radius, obstacles).depth > 0.001) && !clearAt(a.x, a.z)) {
+    const cx = clamp(a.x, -STORE_BOUNDS.x, STORE_BOUNDS.x);
+    const cz = clamp(a.z, STORE_BOUNDS.zMin, STORE_BOUNDS.zMax);
+    if (Number.isFinite(previousX) && Number.isFinite(previousZ) && clearAt(previousX, previousZ)) {
+      // A normal movement step cannot fit at the proposed pose. Prefer
+      // the previous safe position over an eye-visible relocation.
+      a.x = previousX; a.z = previousZ;
+      a.vx = 0; a.vz = 0;
+      return worst;
+    }
+    let best = clearAt(cx, cz) ? { x: cx, z: cz } : null;
+    // Search around the corrected position, in small increments, for a
+    // legal pose if alternating constraints cannot settle locally.
+    for (let r = 0.25; r <= 6 && !best; r += 0.25) {
+      let bestD = Infinity;
       for (let k = 0; k < 24; k++) {
         const ang = k / 24 * Math.PI * 2;
-        const x = clamp(a.x + Math.cos(ang) * r, -STORE_BOUNDS.x, STORE_BOUNDS.x);
-        const z = clamp(a.z + Math.sin(ang) * r, STORE_BOUNDS.zMin, STORE_BOUNDS.zMax);
-        if (maxPenetration(x, z, a.radius, obstacles).depth <= 0) {
-          const d = Math.hypot(x - a.x, z - a.z);
-          if (d < bestD) { bestD = d; best = { x, z }; }
-        }
+        const x = clamp(cx + Math.cos(ang) * r, -STORE_BOUNDS.x, STORE_BOUNDS.x);
+        const z = clamp(cz + Math.sin(ang) * r, STORE_BOUNDS.zMin, STORE_BOUNDS.zMax);
+        const d = Math.hypot(x - a.x, z - a.z);
+        if (d < bestD && clearAt(x, z)) { bestD = d; best = { x, z }; }
       }
     }
     if (best) { a.x = best.x; a.z = best.z; }
+    else { a.x = cx; a.z = cz; } // retain map bounds even in an impossible pose
   }
   return worst;
 }
@@ -144,8 +164,9 @@ export function sweptMove(a, dt, obstacles = OBSTACLES) {
   const sdt = dt / steps;
   let worst = -Infinity;
   for (let s = 0; s < steps; s++) {
+    const x = a.x, z = a.z;
     a.x += a.vx * sdt; a.z += a.vz * sdt;
-    const w = resolvePolygons(a, obstacles);
+    const w = resolvePolygons(a, obstacles, x, z);
     if (w > worst) worst = w;
   }
   return worst;
@@ -217,7 +238,11 @@ export function separateAgents(agents, obstacles = OBSTACLES) {
         cb.x += nx * overlap * (bW / tot); cb.z += nz * overlap * (bW / tot);
       }
     }
-    for (const a of agents) if (!a.fixed) resolvePolygons(a, obstacles);
+    for (const a of agents) if (!a.fixed) {
+      const x = a.x, z = a.z;
+      resolvePolygons(a, obstacles);
+      if (Math.hypot(a.x - x, a.z - z) > 0.001) moved = true;
+    }
     if (!moved) break;
   }
   let pairs = 0, maxOverlap = 0, minDist = Infinity;
@@ -446,9 +471,10 @@ export function agentPriority(a) {
  * put slots >=4 inside gondola polygons for tills -5 and 0, so
  * polygon resolution shoved queued carts sideways into the aisle jam.
  * Aisle-centre tails leave both traffic lanes (±0.82m) passable. */
+export const QUEUE_CAPACITY = 13;
 export function queueSlot(till, slot) {
   const headX = TILLS_X[till] - 0.55, aisleX = QUEUE_AISLE_X[till];
-  const z = 8.45 - slot * 1.62;
+  const z = 7.93 - slot * 1.70;
   if (slot === 0) return { x: headX, z };
   if (slot === 1) return { x: lerp(headX, aisleX, 0.55), z };
   return { x: aisleX, z };
