@@ -1,4 +1,4 @@
-import {STORES,PRODUCTS,POLICIES,locationComparison,shiftReceiptName,compare,receipt,basketProfile} from './decision-lab-engine.mjs?v=20261221-locations1';
+import {STORES,PRODUCTS,POLICIES,locationComparison,shiftReceiptName,compare,receipt,basketProfile} from './decision-lab-engine.mjs?v=20261221-monthend1';
 const seed=42;
 const scenario={store:'ff-07',reference:'ff-12',policy:'cashier'};
 customElements.define('ff-shift-panel',class extends HTMLElement {

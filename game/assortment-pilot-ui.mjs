@@ -1,4 +1,4 @@
-import {PILOT_PROFILES,premiumPilot} from './assortment-pilot.mjs?v=20261221-locations1';
+import {PILOT_PROFILES,premiumPilot} from './assortment-pilot.mjs?v=20261221-monthend1';
 const selection={profile:'mixed',design:'assortment',result:null};
 const int=new Intl.NumberFormat('hu-HU',{maximumFractionDigits:0});
 const num=new Intl.NumberFormat('hu-HU',{maximumFractionDigits:1});
@@ -37,6 +37,10 @@ customElements.define('ff-assortment-pilot',class extends HTMLElement{
    line(q('numbers'),'Kategória-hozzájárulás',ft(r.control.profit)+' kontroll / '+ft(r.treatment.profit)+' teszt');
    line(q('numbers'),'Hatásbecslés látogatónként',ft(r.difference)+' · óvatos, közelítő sáv: '+ft(r.interval[0])+' … '+ft(r.interval[1]));
    line(q('numbers'),'Prémium elérhetőség',r.availability===null?'Nem értelmezett placebo esetén':num.format(100*r.availability)+'% · minimum '+num.format(100*r.limits.availability)+'%');
+   if(r.availability!==null){
+    const requested=r.blocks.reduce((sum,b)=>sum+b.requested,0), shortageDays=r.blocks.filter(b=>b.premiumSold<b.requested).length;
+    line(q('numbers'),'Teljesített prémiumigény',int.format(r.treatment.premium)+' / '+int.format(requested)+' modellezett egység · '+int.format(shortageDays)+' / '+int.format(r.blocks.length)+' napon volt hiány');
+   }
    line(q('numbers'),'Eladott prémium / átváltás / selejt',[r.treatment.premium,r.treatment.displaced,r.treatment.discard].map(x=>int.format(x)).join(' / ')+' db');
    line(q('numbers'),'Előre rögzített küszöbök',r.limits.days+' páros nap, '+int.format(r.limits.exposure)+' látogató karonként, +'+ft(r.limits.margin)+' / látogató');
   };

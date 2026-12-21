@@ -41,3 +41,32 @@ The catchments and schedules are illustrative inputs, not EarthSynapse/Effectime
 - **Decision board → Prémiumtermék-pilot:** futtasd le a standard és a kibővített választék összehasonlítását, vagy a placebót. Változtasd a profil feltételezéseit; a rossz adatfedettséget és a szűk polckapacitást a program eltérő indokkal állítja meg. Csak az utoljára lefuttatott próba jelenik meg a **Boardroom review** meglévő képernyőjén; az eredeti játékdöntések, mentések és pontozás változatlanok.
 - **Módszertan:** a visszajátszható szintetikus modell két hipotetikus boltot párosít naponként, közös napi kategória-keresleti alappal. A napi teszt–kontroll hozzájáruláskülönbségek átlaga Ft/látogató. Ez a nevező a nem vásárlókat is megtartja. A sáv a napi páros különbségek standard hibájának 2,45-szerese; illusztráció, nem valós vagy formálisan kalibrált konfidenciaintervallum. A kihelyezési költség, az átváltás és a selejt külön szerepel; valódi bővítés előtt párosítási, randomizációs, készlet- és driftellenőrzés kell.
 - **Adatbizonyíték:** a JSON neve tartalmazza a mintaboltot, a műszaktervet, a magot és a forgatókönyv verzióját. A warehouse SQL-ben a részlegesen hibás nyugta megmaradt valid sorai termékszintű számláláshoz elérhetők, de jelöltek és nem kerülnek a teljes kosárérték aggregátumba. A portábilis SQLite teszt ezt és az eltérő bolti nyugtaazonosítók szeparációját ellenőrzi; Spark/Delta éles futás nincs igazolva.
+
+## Hó végi kosárérték és promóció
+
+A Forecast Lab három determinisztikus mintaboltja a teljes, fizetett nyugták
+átlagos kosárértékét hasonlítja össze. A budapesti naptár szerint az utolsó
+három nap a hó végétől számolt 0–2 nap (a referenciához a 4–14. nap, azaz
+3–13 napos eltérés tartozik). A nyers átlag a nyugták arányát követi; a másik
+nézet ugyanazt az 50–50%-os hétköznap/hétvége súlyt használja mindkét ablakra.
+FF-07: 3700 → 3300 Ft nyersen, 3500 → 3500 Ft egységesített összetétellel.
+FF-12: az összevethető eltérés is −200 Ft. FF-19: hiányzik egy réteg, ezért
+nincs átlag vagy javaslat. A hiányzó belépésszám nem nulla konverzió.
+Az illusztratív rétegezés nem helyettesíti a valós dátum-, ünnepnap-,
+nyitvatartás-, promóció-, készlethiány- és nyugtalefedettség-kontrollokat.
+
+A Decision board külön mutatja a promóció gazdasági következményét, a
+Boardroom pedig a munkamenetben lefuttatott próba eredményét és JSON-ját.
+Csak az összevethető mintában megmaradt jelzéshez érhető el a számpélda:
+100 × 300 Ft kontra 120 × 220 Ft − 500 Ft = 30 000 Ft kontra 25 900 Ft,
+azonos modellezett kitettséggel. Az egységfedezet már nettó a kedvezmény
+után. A fedezeti pont 139 darab. Ez nem igazolja vagy méri a promóció
+okozati hatását. Valós bevezetés előtt boltonként vagy előre kiosztott
+bolti idősávok szerint randomizált, no-offer kontrollos pilot szükséges;
+a statisztikai bizonytalanságot a kiosztás egységén kell kezelni, és az
+áthúzódó hatásokra, készletre és más promóciókra is figyelni kell.
+Lokációból sem életkort, sem jövedelmet, sem bérnapot nem következtetünk.
+
+A prémiumtermék-pilot elérhetősége az igényelt és teljesített szintetikus
+egységek aránya, nem a polcon töltött idő százaléka. A szűk profilban
+216/278 egység teljesül (10/21 napon volt hiány); a HOLD változatlan.

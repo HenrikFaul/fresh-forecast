@@ -37,6 +37,11 @@ try {
   await p.getByLabel('Összehasonlított bolt').selectOption('ff-19');
   assert.equal(await p.locator('[data-shift=chart]').getAttribute('data-scale'),'40');
   assert.match(await p.locator('[data-shift=locations]').innerText(),/hiányos készletadat/);
+  await p.locator('ff-month-end summary').click();
+  assert.match(await p.locator('[data-month=numbers]').innerText(),/3\s?700 Ft.*3\s?300 Ft/s);
+  await p.getByLabel('Hó végi üzletprofil').selectOption('missing');
+  assert.match(await p.locator('[data-month=status]').innerText(),/hiányzik/);
+  await p.getByLabel('Hó végi üzletprofil').selectOption('signal');
   await p.getByLabel('Mintabolt').selectOption('ff-12');
   await p.locator('#toDecision').click();
   assert.equal(await p.getByLabel('Mintabolt').inputValue(),'ff-12');
@@ -80,6 +85,11 @@ try {
   await p.getByLabel('Pilotprofil').selectOption('scarce');
   await p.getByRole('button',{name:'Prémium pilot futtatása'}).click();
   assert.match(await p.locator('[data-pilot=state]').innerText(),/polckapacitást/);
+  assert.match(await p.locator('[data-pilot=numbers]').innerText(),/216 \/ 278.*10 \/ 21/);
+  await p.locator('ff-month-end summary').click();
+  await p.getByRole('button',{name:'Promóciós próba futtatása'}).click();
+  assert.match(await p.locator('[data-month=status]').innerText(),/csökken a kategóriafedezet/);
+  assert.match(await p.locator('[data-month=numbers]').innerText(),/139 eladott egység/);
   await p.getByLabel('Pilotprofil').selectOption('mixed');
   await p.getByLabel('Pilotterv').selectOption('placebo');
   await p.getByRole('button',{name:'Prémium pilot futtatása'}).click();
@@ -90,6 +100,13 @@ try {
   assert.equal(await p.locator('.board-choice').count(),3);
   assert.match(await p.locator('[data-pilot=state]').innerText(),/egyik karban sincs új termék/);
   assert.match(await p.locator('[data-pilot=numbers]').innerText(),/kontroll/);
+  assert.match(await p.locator('[data-month=status]').innerText(),/csökken a kategóriafedezet/);
+  const monthSave=p.waitForEvent('download');
+  await p.getByRole('button',{name:/Hó végi futás letöltése/}).click();
+  const monthReceipt=JSON.parse(await readFile(await (await monthSave).path(),'utf8'));
+  assert.equal(monthReceipt.result.netDeltaFt,-4100);
+  assert.equal(monthReceipt.diagnostic.caseId,'signal');
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   assert.deepEqual(errors,[]);
   console.log(name+': recruiter → shared-axis Forecast → Decision/JSON/HOLD → store fallback → Boardroom pilot PASS');
   await c.close();

@@ -1089,6 +1089,7 @@
     '</div>' +
     ensembleCardHtml(p) +
     '<ff-shift-panel view="forecast"></ff-shift-panel>' +
+    '<ff-month-end view="forecast"></ff-month-end>' +
     '<div class="insight-banner"><div><h3>Recommendation: order <u>' + fmtNum(G.decisions[p.id].orderQty) + ' × ' + esc(pName(p)) + '</u>' +
       (uplift !== 0 ? ' (' + (uplift > 0 ? '+' : '') + uplift + '% vs yesterday)' : '') + '</h3>' +
       '<p>' + esc(DAY_DISPLAY[G.dayIndex].headline) + ' Confidence reflects backtest MAPE of ' + fmtPct(fc.mape) + '.</p></div>' +
@@ -1227,6 +1228,7 @@
     '</div>' +
     '<ff-shift-panel view="decision"></ff-shift-panel>' +
     '<ff-assortment-pilot view="setup"></ff-assortment-pilot>' +
+    '<ff-month-end view="decision"></ff-month-end>' +
     '<div class="coupon-banner"><div><h3>🎟 Loyalty coupon — fresh &amp; bakery −10%</h3>' +
       '<p>Generic loyalty-program mechanic (no real brand): app coupon on produce and bakery lines. ' +
       'Stacks with shelf promotion up to −30%. Watch elasticity vs margin tonight.</p></div>' +
@@ -4042,7 +4044,7 @@
         '<div class="card panel" style="margin-top:14px"><h3>What leadership is testing</h3>' +
         '<p>Can you translate MAPE, PSI and p-values into decisions about money, availability and waste — ' +
         'without hiding uncertainty? That translation is the Data &amp; AI Specialist job.</p></div></div>' +
-    '</div>' + '<ff-assortment-pilot view="review"></ff-assortment-pilot>');
+    '</div>' + '<ff-assortment-pilot view="review"></ff-assortment-pilot><ff-month-end view="review"></ff-month-end>');
     document.querySelectorAll('.board-choice').forEach(function (el) {
       el.onclick = function () {
         if (G.boardroomAnswered) return;
