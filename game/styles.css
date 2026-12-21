@@ -2048,3 +2048,16 @@ ff-assortment-pilot { display:block; min-width:0; margin:16px 0; }
   .hero .hero-hu{margin-bottom:13px}
   .hero .hero-data-note{margin-bottom:10px}
 }
+
+/* These additions stay inside the existing forecast / decision surfaces. */
+.ff-retail-workspace{display:block;margin:20px 0;padding:clamp(14px,2.4vw,27px);min-width:0;background:#f6f9ff;border:1px solid #ccdbee;border-radius:20px}
+.ff-retail-workspace header{margin:0 0 15px}
+.ff-retail-workspace header [data-kicker]{font-size:.77rem;letter-spacing:.11em;font-weight:850;color:#245383;margin:0 0 6px}
+.ff-retail-workspace header h3{margin:0 0 6px;color:#0a2e61;font-size:clamp(1.25rem,2.2vw,1.8rem)}
+.ff-retail-workspace header [data-note]{color:#475b73;margin:0;line-height:1.55}
+.ff-retail-workspace>details{border:1px solid #d5e0ee;background:#fff;margin-top:8px;border-radius:12px;min-width:0}
+.ff-retail-workspace>details>summary{padding:12px 14px;min-height:44px;color:#133e71;cursor:pointer;font-weight:800;line-height:1.35}
+.ff-retail-workspace>details>summary::marker{color:#1964a8}
+.ff-retail-workspace>details[open]>summary{box-shadow:inset 4px 0 var(--yellow);border-bottom:1px solid #e1eaf6}
+.ff-retail-slot{padding:clamp(7px,1.4vw,14px);min-width:0}
+.ff-retail-evidence{display:block;min-width:0}

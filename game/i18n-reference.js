@@ -498,3 +498,35 @@ window.FFL10n.add({
   "Drift guard":{"hu":"Eltolódás figyelése","de":"Drift-Grenzwert"},
   "PSI < 0.25 · bias tracked":{"hu":"PSI < 0,25 · az előrejelzés torzítását is követjük","de":"PSI < 0,25 · Prognoseverzerrung wird erfasst"}
 });
+
+/* Catalogue source summaries; article names and destination URLs are unchanged. */
+window.FFL10n.add({
+  "Andreyeva, Long & Brownell (2010), Am J Public Health 100(2):216–222 — 160 studies; food category |ε| 0.27–0.81 (soft drinks .79, meats .68–.75, dairy .65, milk .59, cereals .60, cheese .44, sweets .34, eggs .27) —": {
+    "hu": "Andreyeva, Long & Brownell (2010), Am J Public Health 100(2):216–222 — 160 tanulmány összesítése. Az árrugalmasság abszolút értéke kategóriánként 0,27–0,81: üdítő 0,79; hús 0,68–0,75; tejtermék 0,65; tej 0,59; gabonafélék 0,60; sajt 0,44; édesség 0,34; tojás 0,27. —",
+    "de": "Andreyeva, Long & Brownell (2010), Am J Public Health 100(2):216–222 — Auswertung von 160 Studien. Der Betrag der Preiselastizität liegt je Kategorie zwischen 0,27 und 0,81: Erfrischungsgetränke 0,79; Fleisch 0,68–0,75; Milchprodukte 0,65; Milch 0,59; Getreide 0,60; Käse 0,44; Süßwaren 0,34; Eier 0,27. —"
+  },
+  "Green et al. (2013), BMJ 346:f3703 — meta-regression, 136 studies / 162 countries; high-income cereals −0.43, meat −0.60; poorer households/countries respond more —": {
+    "hu": "Green et al. (2013), BMJ 346:f3703 — Metaregresszió 136 tanulmány alapján, 162 ország adataival. Magas jövedelmű országokban gabonafélék: −0,43, hús: −0,60. Az alacsonyabb jövedelmű háztartások és országok erősebben reagáltak az árakra. —",
+    "de": "Green et al. (2013), BMJ 346:f3703 — Metaregression über 136 Studien mit Daten aus 162 Ländern. In Ländern mit hohem Einkommen: Getreide −0,43, Fleisch −0,60. Haushalte und Länder mit niedrigerem Einkommen reagierten stärker auf Preisänderungen. —"
+  },
+  "Cornelsen et al. (2015), Health Economics 24(12):1548–1559 — global own- and cross-price elasticities; cross effects varied, often modest vs own-price —": {
+    "hu": "Cornelsen et al. (2015), Health Economics 24(12):1548–1559 — A saját ár és más termékek árának hatását vizsgáló nemzetközi elemzés. A keresztárhatások változatosak, és gyakran kisebbek a saját ár hatásánál. —",
+    "de": "Cornelsen et al. (2015), Health Economics 24(12):1548–1559 — Internationale Analyse von Eigen- und Kreuzpreiselastizitäten. Die Kreuzpreiseffekte waren unterschiedlich und oft schwächer als die Eigenpreiseffekte. —"
+  },
+  "Bijmolt, van Heerde & Pieters (2005), J Marketing Research 42(2):141–156 — 1,851 brand/SKU elasticities, mean −2.62, median −2.22 (switching included) —": {
+    "hu": "Bijmolt, van Heerde & Pieters (2005), J Marketing Research 42(2):141–156 — 1 851 márka- vagy termékszintű becslés. Az átlag −2,62, a medián −2,22, a márkaváltással együtt. —",
+    "de": "Bijmolt, van Heerde & Pieters (2005), J Marketing Research 42(2):141–156 — 1.851 Schätzungen auf Marken- oder Artikelebene. Mittelwert −2,62, Median −2,22, einschließlich Markenwechsel. —"
+  },
+  "van Heerde, Gupta & Wittink (2003), J Marketing Research 40(4):481–491 — ~33% of promo unit bump is brand switching; ~67% stockpiling/acceleration + extra consumption —": {
+    "hu": "van Heerde, Gupta & Wittink (2003), J Marketing Research 40(4):481–491 — Az akciók alatti többletértékesítés mintegy 33%-a márkaváltásból, 67%-a készletezésből, előrehozott vásárlásból vagy többletfogyasztásból származott. —",
+    "de": "van Heerde, Gupta & Wittink (2003), J Marketing Research 40(4):481–491 — Etwa 33 % des zusätzlichen Absatzes bei Aktionen entfielen auf Markenwechsel, 67 % auf Vorratskäufe, vorgezogene Käufe oder zusätzlichen Verbrauch. —"
+  },
+  "Nijs, Dekimpe, Steenkamp & Hanssens (2001), Marketing Science 20(1):1–22 — 560 categories; short-run promo category elasticity mean 2.21 / median 1.75, dissipates ~10 weeks, long-run ≈ 0 —": {
+    "hu": "Nijs, Dekimpe, Steenkamp & Hanssens (2001), Marketing Science 20(1):1–22 — 560 termékkategória. Az akciók rövid távú rugalmassága átlagosan 2,21, mediánja 1,75. A hatás nagyjából tíz hét alatt lecsengett; hosszú távon közel nulla volt. —",
+    "de": "Nijs, Dekimpe, Steenkamp & Hanssens (2001), Marketing Science 20(1):1–22 — 560 Produktkategorien. Die kurzfristige Aktionselastizität lag im Mittel bei 2,21 und im Median bei 1,75. Der Effekt klang nach etwa zehn Wochen ab und lag langfristig nahe null. —"
+  },
+  "Éliás (2024), Gazdálkodás 68(2):103–125, on KSH data — HU food prices +59% in 2022–23 vs incomes +33.2%; lower-income households cut quality/quantity first —": {
+    "hu": "Éliás (2024), Gazdálkodás 68(2):103–125, on KSH data — KSH-adatok alapján a magyar élelmiszerárak 2022–2023-ban 59%-kal, a jövedelmek 33,2%-kal emelkedtek. Az alacsonyabb jövedelmű háztartások hamarabb csökkentették a vásárolt mennyiséget, vagy választottak olcsóbb terméket. —",
+    "de": "Éliás (2024), Gazdálkodás 68(2):103–125, on KSH data — Laut Auswertung von KSH-Daten stiegen die ungarischen Lebensmittelpreise 2022–2023 um 59 %, die Einkommen um 33,2 %. Haushalte mit niedrigerem Einkommen kauften früher weniger oder wählten günstigere Produkte. —"
+  }
+});

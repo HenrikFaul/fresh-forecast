@@ -4051,3 +4051,63 @@ window.FFL10n.pattern([
     "(Ausgangsplan: $1 · $2 · $3). Die Schätzung aktualisiert sich beim Bewegen der Regler."
   ]
 ]);
+
+/* Public-screen audit: visible status, dialogue, and evidence labels. */
+window.FFL10n.add({
+  "● LIVE": {
+    "hu": "● ÉLŐ",
+    "de": "● LIVE"
+  },
+  "Live": {
+    "hu": "Élő",
+    "de": "Live"
+  },
+  "— Realistic volatility and budget; occasional mini-incidents during trading.": {
+    "hu": "A kereslet és a költségkeret a valósághoz közelebb áll. Nyitvatartás közben előfordulhatnak kisebb fennakadások.",
+    "de": "Nachfrage und Budget sind realistischer angesetzt. Während der Öffnungszeiten kann es zu kleineren Störungen kommen."
+  },
+  "Collection · T1119 Automated Collection — unlocks after the current alert.": {
+    "hu": "Adatgyűjtés · T1119 (automatizált adatgyűjtés). Az aktuális riasztás kezelése után nyílik meg.",
+    "de": "Datensammlung · T1119 (automatisierte Sammlung). Wird nach Bearbeitung des aktuellen Alarms freigeschaltet."
+  },
+  "Unapproved egress endpoint detected — service isolated": {
+    "hu": "Nem engedélyezett kimenő végpontot észleltünk. A szolgáltatást elkülönítettük.",
+    "de": "Nicht freigegebenes Ziel für ausgehenden Datenverkehr erkannt. Der Dienst wurde isoliert."
+  },
+  "Credential stuffing on the loyalty API:": {
+    "hu": "Kiszivárgott belépési adatok tömeges kipróbálása a hűségprogram API-ján:",
+    "de": "Automatisierte Anmeldeversuche mit gestohlenen Zugangsdaten an der Kundenbindungs-API:"
+  },
+  "API abuse / scraping of price endpoints:": {
+    "hu": "Visszaélés az API-val: az áradatok automatizált letöltése:",
+    "de": "API-Missbrauch: automatisierter Abruf von Preisdaten:"
+  },
+  "guarded": {
+    "hu": "ellenőrzött",
+    "de": "abgesichert"
+  },
+  "🛠 44 Parkside →": {
+    "hu": "🛠 44 Parkside termék →",
+    "de": "🛠 44 Parkside-Artikel →"
+  },
+  "Challenger": {
+    "hu": "Próbamodell",
+    "de": "Vergleichsmodell"
+  },
+  "Frankfurter — EUR/HUF": {
+    "hu": "Frankfurter — EUR/HUF",
+    "de": "Frankfurter — EUR/HUF"
+  },
+  "KSH consumer prices, Dec 2024 release — food +2.8% in 2024 after the 2022–23 shock (flour, eggs, milk still rising fastest) —": {
+    "hu": "KSH: fogyasztói árak, 2024. december. Az élelmiszerek ára 2024-ben 2,8%-kal nőtt a 2022–2023-as áremelkedés után. A liszt, a tojás és a tej drágulása továbbra is kiemelkedett. —",
+    "de": "KSH: Verbraucherpreise, Dezember 2024. Lebensmittel verteuerten sich 2024 nach dem Preisschub von 2022–2023 um 2,8 %. Mehl, Eier und Milch verteuerten sich weiterhin besonders stark. —"
+  },
+  "Nakamura & Steinsson (2008), Q J Economics 123(4):1415–1464 — sale prices are transient and return to the regular (reference) price; regular prices are sticky —": {
+    "hu": "Nakamura & Steinsson (2008), Q J Economics 123(4):1415–1464. Az akciók után az ár jellemzően visszatér a rendes árhoz, amely ritkábban változik. —",
+    "de": "Nakamura & Steinsson (2008), Q J Economics 123(4):1415–1464. Nach Aktionen kehrt der Preis in der Regel zum regulären Preis zurück, der sich seltener ändert. —"
+  }
+});
+window.FFL10n.pattern([
+  ["^Open-Meteo — Budapest weather RETRY (\\d+)\\s*ms — Failed to fetch$", "Open-Meteo · Budapest időjárása · Újrapróbálkozás · $1 ms · A lekérés sikertelen", "Open-Meteo · Wetter in Budapest · Neuer Versuch · $1 ms · Abruf fehlgeschlagen"],
+  ["^Frankfurter — EUR/HUF RETRY (\\d+)\\s*ms — Failed to fetch$", "Frankfurter · EUR/HUF · Újrapróbálkozás · $1 ms · A lekérés sikertelen", "Frankfurter · EUR/HUF · Neuer Versuch · $1 ms · Abruf fehlgeschlagen"]
+]);

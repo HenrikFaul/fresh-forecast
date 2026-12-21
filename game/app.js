@@ -7,7 +7,7 @@
   var params = new URLSearchParams(location.search);
   var L = window.FFL10n, tr = function(text){ return L ? L.t(text) : text; };
   var ASSET_V = '?v=20261221-locations1';
-  var FF_VERSION = '20261221-debug3';
+  var FF_VERSION = '20261221-retail1';
   /* Version check: if server has newer build than this cached app.js,
      reload once (guards against stale Samsung Internet cache). */
   try {
@@ -788,6 +788,7 @@
       '<div class="dr-head-actions"><button class="btn btn-blue" id="drPlay">▶ Try the demo</button>' +
       '<button class="btn btn-ghost" data-nav="mlops">🗼 MLOps Control Tower</button>' +
       '<button class="btn btn-ghost" data-nav="ops">🔭 API &amp; Observability</button></div></div>' +
+    '<ff-retail-evidence></ff-retail-evidence>' +
     '<section class="dr-kpis" aria-label="Pipeline headline metrics">' +
       kpis.map(function (k) {
         return '<article class="dr-kpi"><b>' + k[0] + '</b><span>' + k[1] + '</span><small>' + k[2] + '</small></article>';
@@ -1121,6 +1122,7 @@
       '</aside>' +
     '</div>' +
     ensembleCardHtml(p) +
+    '<ff-retail-workspace view="forecast"></ff-retail-workspace>' +
     '<ff-shift-panel view="forecast"></ff-shift-panel>' +
     '<ff-month-end view="forecast"></ff-month-end>' +
     '<div class="insight-banner"><div><h3>Recommendation: order <u>' + fmtNum(G.decisions[p.id].orderQty) + ' × ' + esc(pName(p)) + '</u>' +
@@ -1259,6 +1261,7 @@
         'Expected margin: <b class="num" id="sumMargin">' + fmtHUF(sum.expectedMargin) + '</b></p>' +
         '<button class="btn btn-ghost" id="aiReset" style="padding:10px 16px">Reset to AI proposal</button></section>' +
     '</div>' +
+    '<ff-retail-workspace view="decision"></ff-retail-workspace>' +
     '<ff-shift-panel view="decision"></ff-shift-panel>' +
     '<ff-assortment-pilot view="setup"></ff-assortment-pilot>' +
     '<ff-month-end view="decision"></ff-month-end>' +
@@ -3058,7 +3061,7 @@
         ctx.fillStyle = 'rgba(227,6,19,' + (0.55 * fa) + ')';
         ctx.fillRect(tx - W * 0.020, Y(tillPt.y) - H * 0.007, W * 0.040, Math.max(2, H * 0.005));
         ctx.fillStyle = 'rgba(255,255,255,.95)';
-        var label = '€' + fx.price.toFixed(2) + ' · ' + fx.scanned + '/' + fx.items;
+        var label = window.FFL10n.currency(fx.price, 'EUR', 2) + ' · ' + fx.scanned + '/' + fx.items;
         ctx.font = '800 ' + Math.max(11, W * 0.012) + 'px Archivo, system-ui, sans-serif';
         var lw = ctx.measureText(label).width + 18, lh = Math.max(20, H * 0.032);
         var ly = Y(tillPt.y) - H * 0.045 - (1 - fa) * H * 0.02;
