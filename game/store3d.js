@@ -88,7 +88,7 @@ function satisfy(a,delta){if(a.params)a.params.satisfaction=clamp(a.params.satis
   e.reputation=clamp(e.reputation+delta*0.01,0,1);}
 const matCache=new Map(),geoCache=new Map();
 function mat(color,rough=0.85,metal=0){const k=color+'/'+rough+'/'+metal;
-  if(!matCache.has(k))matCache.set(k,new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal}));
+  if(!matCache.has(k)){const _m=new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});_m.userData.shared=true;matCache.set(k,_m);}
   return matCache.get(k);}
 function box(w,h,d,color,x=0,y=0,z=0,rough=0.85){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,rough));
   m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;return m;}
@@ -149,7 +149,10 @@ const PRODUCT_SIZE={ // metres [width,height] per category
   dry:[0.20,0.30],drinks:[0.11,0.34],dairy:[0.16,0.26],meat:[0.30,0.20],
   bakery:[0.34,0.22],frozen:[0.24,0.28],snacks:[0.22,0.28],
   household:[0.16,0.33],parkside:[0.36,0.36],produce:[0.28,0.24]};
+const _shelfTexCache=new Map();
 function packShelfTexture(setName,seed,rows=5,repeatX=1,physW=3.2,physH=1.95){
+  const _ck=[setName,seed,rows,repeatX,physW,physH].join('|');
+  if(_shelfTexCache.has(_ck))return _shelfTexCache.get(_ck);
   const ids=SHELF_SETS[setName]||SHELF_SETS.dry;
   const c=document.createElement('canvas');c.width=1600;c.height=800;
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
@@ -216,6 +219,10 @@ function packShelfTexture(setName,seed,rows=5,repeatX=1,physW=3.2,physH=1.95){
   };
   draw(null);
   Promise.all(ids.map(packImg)).then(imgs=>{const ok=imgs.filter(Boolean);if(ok.length)draw(ok);});
+  tex.userData.shared=true; // cached across screen switches, never disposed per-scene
+  if(_shelfTexCache.size>48){const k=_shelfTexCache.keys().next().value;
+    const old=_shelfTexCache.get(k);_shelfTexCache.delete(k);if(old!==tex)old.dispose();}
+  _shelfTexCache.set(_ck,tex);
   return tex;
 }
 /* 3D shelf boards + uprights aligned to the texture rows, so the drawn
@@ -247,7 +254,7 @@ function photoTex(src){const t=new THREE.TextureLoader().load(src+ASSET_V);
    rel = heading - camAzimuth; cos(rel)>0 walking toward camera (front row),
    cos(rel)<0 away (back row), sin(rel) = screen-right component of heading,
    so side row must mirror=-1 when sin(rel)>0 (profile faces left). */
-const PEOPLE_TEX=[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>photoTex('assets/sprites/people/photo-'+i+'.webp'));
+const PEOPLE_TEX=[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>{const t=photoTex('assets/sprites/people/photo-'+i+'.webp');t.userData.shared=true;return t;});
 const STAFF_IDX=[3,11],SHOPPER_IDX=[0,1,2,4,5,6,7,8,9];
 function peopleView(rel,prevRow){
   const cos=Math.cos(rel),sin=Math.sin(rel);
@@ -1057,7 +1064,7 @@ function _bag(){const m=new Map();return{
    g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(1,1,1)));this.add(matKey,g);},
  build(mats){const g=new THREE.Group();for(const[k,geos]of m){
    const mesh=new THREE.Mesh(mergeGeometries(geos),mats[k]);
-   mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);}return g;}};}
+   mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData.sharedGeo=true;g.add(mesh);}return g;}};}
 const PROP_MATS={
  steel:new THREE.MeshStandardMaterial({color:0xc7d2dd,roughness:0.32,metalness:0.85}),
  blue:new THREE.MeshStandardMaterial({color:0x0b4ea2,roughness:0.5,metalness:0.1}),
@@ -1832,9 +1839,9 @@ function start(canvas,simObj,hooksObj){
   const stage=canvas.parentElement;
   labelWrap=makeLabels(stage);
   const resize=()=>{const r=stage.getBoundingClientRect();
-    const dpr=Math.min(qualityDropped?1:(window.innerWidth<700?1.4:1.6),window.devicePixelRatio||1);
+    const dpr=Math.min(qualityDropped?1:(window.innerWidth<700?1.25:1.35),window.devicePixelRatio||1);
     renderer.setPixelRatio(dpr);renderer.setSize(Math.max(300,r.width),Math.max(240,r.height),false);
-    if(postRT){const sz=new THREE.Vector2();renderer.getDrawingBufferSize(sz);postRT.setSize(sz.x,sz.y);postMat.uniforms.uRes.value.copy(sz);}
+    if(postRT){const sz=new THREE.Vector2();renderer.getDrawingBufferSize(sz);postRT.setSize(Math.max(320,sz.x*0.75|0),Math.max(200,sz.y*0.75|0));postMat.uniforms.uRes.value.set(sz.x*0.75,sz.y*0.75);}
     camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix();};
   resize();resizeObs=new ResizeObserver(resize);resizeObs.observe(stage);
   // keyboard: WASD/arrows pan, Q/E rotate, R/F zoom
@@ -1861,7 +1868,8 @@ function start(canvas,simObj,hooksObj){
     const realDt=clamp(now-clock.last,0,1000);const rawDt=clamp(realDt,0,100);clock.last=now;
     clock.frames++;
     if(now-clock.fpsAt>600){clock.fps=Math.round(clock.frames*1000/(now-clock.fpsAt));
-      if(!qualityDropped&&now-(clock.startReal||now)>3500&&clock.fps<14){qualityDropped=true;
+      if(now-(clock.startReal||now)>3500&&clock.fps<26&&postOn){postOn=false;clock.postDropped=true;}
+      if(!qualityDropped&&now-(clock.startReal||now)>6000&&clock.fps<16){qualityDropped=true;
         if(sunLight)sunLight.castShadow=false;
         renderer.shadowMap.enabled=false;renderer.setPixelRatio(1);postOn=false;
         scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});}
@@ -1920,12 +1928,40 @@ function start(canvas,simObj,hooksObj){
   }catch(e){}
   return true;
 }
+function disposeScene(){
+  if(shelf3d&&shelf3d.dispose)try{shelf3d.dispose();}catch(e){}
+  shelf3d=null;checkoutSet=null;deptStockMesh={};promoStack=null;
+  if(!scene)return;
+  const seenGeo=new Set(),seenMat=new Set(),seenTex=new Set();
+  scene.traverse(o=>{
+    if(o.geometry&&!o.userData.sharedGeo&&!seenGeo.has(o.geometry)){
+      seenGeo.add(o.geometry);o.geometry.dispose();}
+    const mats=Array.isArray(o.material)?o.material:(o.material?[o.material]:[]);
+    for(const m of mats){
+      if(m.userData&&m.userData.shared)continue;
+      if(seenMat.has(m))continue;seenMat.add(m);
+      for(const k in m){const v=m[k];
+        if(v&&v.isTexture&&!(v.userData&&v.userData.shared)&&!seenTex.has(v)){
+          seenTex.add(v);v.dispose();}}
+      m.dispose();}
+  });
+  // GLB templates + shelf/people textures stay cached for the next visit;
+  // everything scene-local (geometries, canvas textures, agent texture
+  // clones, instanced shelf atlas) is released here. This was the leak:
+  // every Live Store visit rebuilt the whole scene and kept the old GPU
+  // buffers alive until the tab stalled.
+  if(postRT){postRT.dispose();postRT=null;}
+  if(postMat){postMat.dispose();postMat=null;}
+  postScene=null;wallSegments=[];ceilingGroup=null;ceilingMats=[];
+  bubblePool=[];labelEls=[];popPool=[];debugGroup=null;
+}
 function stop(){
   if(raf)cancelAnimationFrame(raf);raf=null;
   if(resizeObs)resizeObs.disconnect();resizeObs=null;
   if(labelWrap)labelWrap.remove();labelWrap=null;
   if(compassEl)compassEl.remove();compassEl=null;compassNeedle=null;compassText=null;
   if(controls)controls.dispose();controls=null;
+  disposeScene();
   if(renderer){renderer.dispose();renderer=null;}
   scene=null;agents=[];
 }
@@ -1939,7 +1975,7 @@ window.FF3D={start,stop,preset,
     queue:agents.filter(a=>a.state==='queue').length,
     violations,worstOverlap,azimuth:Math.round(azimuthDeg()),wallOpacity:wallSegments.map(s=>Math.round(s.opacity*100)/100),
     inObstacleNow:agents.filter(a=>inObstacle(a.x,a.z,0.3)).length,
-    post:postOn,calls:renderer?renderer.info.render.calls:0,tris:renderer?renderer.info.render.triangles:0,variants:new Set(agents.map(a=>a.body.variant+'/'+a.body.hgt.toFixed(2))).size,
+    post:postOn,mem:renderer?{geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,prog:renderer.info.programs?renderer.info.programs.length:0}:null,calls:renderer?renderer.info.render.calls:0,tris:renderer?renderer.info.render.triangles:0,variants:new Set(agents.map(a=>a.body.variant+'/'+a.body.hgt.toFixed(2))).size,
     penetrationEvents,maxPenDepth:Math.round(maxPenDepth*1000)/1000,overlapPairs,
     visualOverlap:visualOverlapPairs(agents),
     talking:agents.filter(a=>a.state==='talk').length,

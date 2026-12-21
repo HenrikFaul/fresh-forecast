@@ -5,8 +5,8 @@
   var I = window.FreshForecastIntelligence;
   var app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
-  var ASSET_V = '?v=20261221y';
-  var FF_VERSION = '20261221y';
+  var ASSET_V = '?v=20261221z';
+  var FF_VERSION = '20261221z';
   /* Version check: if server has newer build than this cached app.js,
      reload once (guards against stale Samsung Internet cache). */
   try {
@@ -17,7 +17,7 @@
       }
     }).catch(function () {});
   } catch (e) {}
-  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261221y'; }
+  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261221z'; }
 
   /* ---------------- helpers ---------------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -308,13 +308,44 @@
   }
   function guidedHtml() { return ''; }
 
+  var PHASE_PURPOSE = {
+    briefing: 'Read today\'s signals and resolve the incident',
+    forecast: 'Compare models and pick the forecast',
+    decision: 'Set orders, prices and checkouts',
+    store: 'Watch the day play out in the 3D store',
+    dashboard: 'Profit, availability, waste and A/B result',
+    boardroom: 'Present the headline to leadership'
+  };
+  function phaseUnlocked(ph) {
+    var now = PHASES.indexOf(G.phase), i = PHASES.indexOf(ph);
+    if (i <= now) return true;
+    if ((ph === 'dashboard' || ph === 'boardroom') && G.dayResults[G.dayIndex]) return true;
+    return false;
+  }
+  function goPhase(ph) {
+    if (!phaseUnlocked(ph)) {
+      toast(PHASE_LABELS[ph] + ' unlocks after ' +
+        PHASE_LABELS[PHASES[Math.max(0, PHASES.indexOf(ph) - 1)]] + ' — finish the current step first.');
+      return;
+    }
+    if (ph === 'briefing') screenBriefing();
+    else if (ph === 'forecast') screenForecast();
+    else if (ph === 'decision') screenDecision();
+    else if (ph === 'store') screenStore();
+    else if (ph === 'dashboard') screenDashboard(G.dayResults[G.dayIndex]);
+    else if (ph === 'boardroom') screenBoardroom(G.dayResults[G.dayIndex]);
+  }
   function stepsHtml() {
     var now = PHASES.indexOf(G.phase);
-    return '<div class="progress-steps" aria-label="Progress">' +
+    return '<div class="progress-steps" aria-label="Pilot steps — completed steps are clickable">' +
       '<span class="day-pill">Day ' + (G.dayIndex + 1) + ' / 3 · ' + WEEKDAYS[scenario().weekday] +
       ' · ' + difficulty().label + '</span>' +
       PHASES.map(function (ph, i) {
-        return '<span class="step ' + (i < now ? 'done' : i === now ? 'now' : '') + '">' + PHASE_LABELS[ph] + '</span>';
+        var unlocked = phaseUnlocked(ph);
+        return '<button type="button" class="step ' + (i < now ? 'done' : i === now ? 'now' : 'locked') +
+          '" data-phase="' + ph + '"' + (unlocked ? '' : ' aria-disabled="true"') +
+          ' title="' + esc(PHASE_PURPOSE[ph]) + (unlocked ? '' : ' (locked — finish the previous step)') +
+          '">' + (i < now ? '✓ ' : i > now && !unlocked ? '🔒 ' : '') + PHASE_LABELS[ph] + '</button>';
       }).join('') + '</div>';
   }
 
@@ -340,6 +371,9 @@
     };
     if (nav && PURPOSE[nav]) html = '<section class="purpose-banner"><b>' + PURPOSE[nav][0] + '</b><span>' + PURPOSE[nav][1] + '</span></section>' + html;
     app.innerHTML = html;
+    app.querySelectorAll('[data-phase]').forEach(function (b) {
+      b.onclick = function () { goPhase(b.getAttribute('data-phase')); };
+    });
     if (G && ['briefing', 'forecast', 'decision', 'store', 'dashboard', 'boardroom', 'final'].indexOf(G.phase) >= 0) saveGame();
     setNav(nav || '');
     if (nav) currentView = nav;
@@ -483,7 +517,7 @@
         '</div>' +
       '</div>' +
       '<div class="hero-art">' +
-        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261221y" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
+        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261221z" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
         '<div class="float-card fc-weather"><small>☀ Budapest now · Open-Meteo live</small><b id="liveWeather">21°C</b> <span class="up" id="liveWeatherSub">seeded · updating live</span></div>' +
         '<div class="float-card fc-stock"><small>▥ Stock availability</small><b id="liveStock">92%</b> <span class="up" id="liveDemand">+18% demand signal</span><div class="mini-bar"><i id="liveStockBar" style="width:92%"></i></div></div>' +
         '<div class="float-card fc-today"><small>🧾 Today\'s sales · live</small><b id="liveSales">€12,480</b> <span class="up">counting…</span></div>' +
@@ -498,7 +532,7 @@
       '<div class="hero-ctas"><button class="btn btn-primary" id="showcaseLive">🏪 Open LÉDA Live Store</button>' +
       '<button class="btn btn-blue" id="showcasePlay">▶ Play Recruiter Mode · 3 min</button>' +
       '<button class="btn btn-ghost" id="showcaseFull">Full pilot · 3 days</button></div></div>' +
-      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261221y" alt="Fresh Forecast isometric store game">' +
+      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261221z" alt="Fresh Forecast isometric store game">' +
       '<span class="fx-burst b3" aria-hidden="true">AKCIÓ<br>-30%</span><span class="game-play-badge">▶ PLAY</span></button></section>' +
     parksideStripHtml() +
     '<section class="journey" aria-label="Recruiter journey"><h2>Start here — the recruiter journey</h2>' +
@@ -1556,7 +1590,7 @@
       hudCard('#d97706', '≡', 'Queue', 'hudQueue', '0', 'at ' + G.checkouts + ' checkouts') +
       hudCard('#b4232a', '!', 'Waste risk', 'hudWaste', 'Low', 'near-expiry lines') +
     '</div>' +
-    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261221y" alt="LÉDA store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>LÉDA Budapest pilot store — visualization</figcaption></figure>' +
+    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261221z" alt="LÉDA store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>LÉDA Budapest pilot store — visualization</figcaption></figure>' +
     '<div class="store-layout">' +
       '<div class="store-stage" id="stage"><canvas id="storeCanvas" aria-label="Isometric live store simulation"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">Day ' + (G.dayIndex + 1) + ' · 08:00</span>' +
@@ -1694,7 +1728,7 @@
        older Samsung Internet lacks importmap and silently fell back). */
     (window.FF3D ? Promise.resolve() : new Promise(function (resolve, reject) {
       var sc = document.createElement('script');
-      sc.src = 'store3d.bundle.js?v=20261221y';
+      sc.src = 'store3d.bundle.js?v=20261221z';
       sc.onload = resolve;
       sc.onerror = function () { reject(new Error('store3d.bundle.js failed to load')); };
       document.head.appendChild(sc);
@@ -4018,7 +4052,7 @@
         '<button class="btn btn-primary" id="boardNext" disabled>' +
         (G.dayIndex < 2 ? 'Start Day ' + (G.dayIndex + 2) + ' →' : 'See final evaluation →') + '</button></div>' +
       '</section>' +
-      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261221y" alt="Leadership review meeting with an analyst presenting results"></div>' +
+      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261221z" alt="Leadership review meeting with an analyst presenting results"></div>' +
         '<div class="card panel" style="margin-top:14px"><h3>What leadership is testing</h3>' +
         '<p>Can you translate MAPE, PSI and p-values into decisions about money, availability and waste — ' +
         'without hiding uncertainty? That translation is the Data &amp; AI Specialist job.</p></div></div>' +

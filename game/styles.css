@@ -1942,3 +1942,5 @@ main>*{width:100%;max-width:none;min-width:0}
 
 .driver-tag{display:inline-block;background:#eef4fc;color:#33415e;border-radius:6px;padding:3px 8px;margin:2px;font-size:12.5px}
 @media (max-width:640px){ .fab-copilot{display:none!important} }
+
+button.step{border:0;cursor:pointer;font:inherit}button.step:hover{filter:brightness(1.07)}button.step.locked{opacity:.62;cursor:not-allowed}button.step:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
