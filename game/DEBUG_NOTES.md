@@ -17,3 +17,9 @@
 - Collision recovery checks the complete shopper and prop footprint rather than the carrier alone. It tries the previous valid position before moving the pair out of a fixture.
 - The 3D arrival/recycle target no longer applies the traffic slider twice. It uses the app's already scaled target with the existing reputation adjustment; this is a concurrent shopper target, not a measured visits-per-hour rate.
 - Browser regressions drive the real staffing control during scanning and during payment (two purchases, €47.10 total); a separately seeded line gives 13 legal slots and 3 unpaid departures. The natural cart approach test starts from an existing shop-floor position, uses the real path and records no sale before the third scan. Browser checks use software WebGL; the 2D fallback has its own checkout mechanics.
+
+## Round 3: 2D checkout and restored landing
+
+- The illustrated landing from before the localization redesign is back: blue application banner, Fresh Forecast wordmark, isometric shop, yellow actions, signal cards, and tool shortcuts. The small-screen layout puts the illustration after the main actions and before optional controls. The language switch, current demo links and independent/synthetic data notice remain.
+- The 2D fallback used to book a paid order without a cashier. It now scans and charges only when the cashier is at the counter, pauses if they leave, and lets the last active order finish when a lane closes. Unserved customers move to an open lane with their priced basket. Each lane uses six distinct slots; full lanes record refused baskets as lost units, not sales.
+- The fallback uses the actual number of picks, including a one-item basket, rather than adding two placeholders back into the price. It remains a simplified reference, not the SKU-level 3D model.

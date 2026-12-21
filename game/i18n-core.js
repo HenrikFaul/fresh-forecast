@@ -499,3 +499,303 @@ window.FFL10n.pattern([
 window.FFL10n.add({
  "3D is unavailable. The 2D store is running instead.":{"hu":"A 3D nézet nem érhető el. Helyette a 2D bolti szimuláció fut.","de":"Die 3D-Ansicht ist nicht verfügbar. Stattdessen läuft die 2D-Filialsimulation."}
 });
+
+/* Restored illustrated landing and shortcuts. */
+window.FFL10n.add({
+  "Data & AI Specialist portfolio · Faul Henrik": {
+    "hu": "Data & AI Specialist portfólió · Faul Henrik",
+    "de": "Portfolio für Data & AI · Henrik Faul"
+  },
+  "▣ Unofficial portfolio concept · Budapest": {
+    "hu": "▣ Független portfólióprojekt · Budapest",
+    "de": "▣ Unabhängiges Portfolio-Projekt · Budapest"
+  },
+  "A retail Data & AI simulation set in LÉDA": {
+    "hu": "Kiskereskedelmi adat- és MI-szimuláció a LÉDA üzletében",
+    "de": "Data- und KI-Simulation für den Einzelhandel in der LÉDA-Filiale"
+  },
+  "Three days. One Budapest store.": {
+    "hu": "Három nap. Egy budapesti áruház.",
+    "de": "Drei Tage. Eine Filiale in Budapest."
+  },
+  "Start the 3-minute demo": {
+    "hu": "A 3 perces demó indítása",
+    "de": "3-Minuten-Demo starten"
+  },
+  "Full pilot · 3 days": {
+    "hu": "Teljes próba · 3 nap",
+    "de": "Vollständiger Pilot · 3 Tage"
+  },
+  "✦ Ask the AI Copilot": {
+    "hu": "✦ Döntéstámogató megnyitása",
+    "de": "✦ Entscheidungsassistent öffnen"
+  },
+  "? How it works": {
+    "hu": "? Hogyan működik?",
+    "de": "? So funktioniert’s"
+  },
+  "Guided tour": {
+    "hu": "Vezetett bemutató",
+    "de": "Geführter Rundgang"
+  },
+  "Jump to a feature": {
+    "hu": "Ugrás egy funkcióhoz",
+    "de": "Zu einer Funktion springen"
+  },
+  "📈 Forecasting →": {
+    "hu": "📈 Előrejelzés →",
+    "de": "📈 Prognose →"
+  },
+  "🧪 A/B Testing →": {
+    "hu": "🧪 A/B-teszt →",
+    "de": "🧪 A/B-Test →"
+  },
+  "🗄 SQL & Python →": {
+    "hu": "🗄 SQL és Python →",
+    "de": "🗄 SQL und Python →"
+  },
+  "🧱 Databricks architecture →": {
+    "hu": "🧱 Databricks-architektúra →",
+    "de": "🧱 Databricks-Architektur →"
+  },
+  "🌐 Live APIs & MCP →": {
+    "hu": "🌐 Élő API-k és MCP →",
+    "de": "🌐 Live-APIs und MCP →"
+  },
+  "✦ AI Copilot + optimizer →": {
+    "hu": "✦ Döntéstámogató és optimalizálás →",
+    "de": "✦ Entscheidungsassistent und Optimierung →"
+  },
+  "🗼 MLOps →": {
+    "hu": "🗼 MLOps →",
+    "de": "🗼 MLOps →"
+  },
+  "🛡 Security & incidents →": {
+    "hu": "🛡 Biztonság és incidensek →",
+    "de": "🛡 Sicherheit und Vorfälle →"
+  },
+  "🛒 501-product catalogue →": {
+    "hu": "🛒 501 termék a katalógusban →",
+    "de": "🛒 Katalog mit 501 Artikeln →"
+  },
+  "products · 13 categories": {
+    "hu": "termék · 13 kategória",
+    "de": "Artikel · 13 Kategorien"
+  },
+  "hero SKUs, deep simulation": {
+    "hu": "termék részletes modellel",
+    "de": "Artikel im Detailmodell"
+  },
+  "forecast models + risk & drift": {
+    "hu": "előrejelzés + kockázat és modellromlás",
+    "de": "Prognose + Risiko und Drift"
+  },
+  "timed security incidents": {
+    "hu": "időzített biztonsági incidens",
+    "de": "zeitgesteuerte Sicherheitsvorfälle"
+  },
+  "Parkside in catalogue": {
+    "hu": "Parkside a termékkatalógusban",
+    "de": "Parkside im Katalog"
+  },
+  "☀ Budapest weather · Open-Meteo": {
+    "hu": "☀ Budapesti időjárás · Open-Meteo",
+    "de": "☀ Wetter in Budapest · Open-Meteo"
+  },
+  "▥ Source": {
+    "hu": "▥ Adatforrás",
+    "de": "▥ Datenquelle"
+  },
+  "Simulated store": {
+    "hu": "Szimulált áruház",
+    "de": "Simulierte Filiale"
+  },
+  "No live retail feed": {
+    "hu": "Nem élő bolti adatok",
+    "de": "Keine Live-Filialdaten"
+  },
+  "💱 EUR/HUF · Frankfurter": {
+    "hu": "💱 EUR/HUF · Frankfurter",
+    "de": "💱 EUR/HUF · Frankfurter"
+  },
+  "Play the Fresh Forecast game": {
+    "hu": "A Fresh Forecast szimuláció indítása",
+    "de": "Fresh Forecast starten"
+  },
+  "🎮 The game · LÉDA Live Store": {
+    "hu": "🎮 A szimulátor · LÉDA áruház",
+    "de": "🎮 Simulation · LÉDA-Filiale"
+  },
+  "Run the Budapest store yourself": {
+    "hu": "Vezesd te a budapesti áruházat",
+    "de": "Leiten Sie die Budapester Filiale"
+  },
+  "Briefing → Forecast Lab → Decisions → LÉDA Live Store → Dashboard → Boardroom. See how stock, waiting times and waste change with your decisions.": {
+    "hu": "Eligazítás, előrejelzés, döntés, bolti szimuláció és értékelés. Nézd meg, hogyan hatnak a döntéseid a készletre, a várakozásra és a selejtre.",
+    "de": "Vom Briefing über Prognose, Entscheidung und Filialsimulation bis zur Auswertung. Sehen Sie, wie sich Ihre Entscheidungen auf Bestand, Wartezeit und Abschriften auswirken."
+  },
+  "🏪 Open LÉDA Live Store": {
+    "hu": "🏪 A LÉDA áruház megnyitása",
+    "de": "🏪 LÉDA-Filialsimulation öffnen"
+  },
+  "▶ Start the 3-minute demo": {
+    "hu": "▶ A 3 perces demó indítása",
+    "de": "▶ 3-Minuten-Demo starten"
+  },
+  "Fresh Forecast isometric store game": {
+    "hu": "A Fresh Forecast áruházának izometrikus rajza",
+    "de": "Isometrische Ansicht der Fresh-Forecast-Filiale"
+  },
+  "▶ Open the store": {
+    "hu": "▶ Áruház megnyitása",
+    "de": "▶ Filiale öffnen"
+  },
+  "Parkside corner": {
+    "hu": "Parkside sarok",
+    "de": "Parkside-Ecke"
+  },
+  "🛠 Parkside corner": {
+    "hu": "🛠 Parkside sarok",
+    "de": "🛠 Parkside-Ecke"
+  },
+  "Power tools on the promo island": {
+    "hu": "Szerszámok az akciós szigeten",
+    "de": "Elektrowerkzeuge auf der Aktionsfläche"
+  },
+  "44 Parkside tools in the catalogue — forecast their demand like any fresh line. Simulated prices, unofficial portfolio demo.": {
+    "hu": "A katalógusban 44 Parkside terméket találsz. Hasonlítsd össze a becsült keresletüket. Az árak szimuláltak.",
+    "de": "Der Katalog enthält 44 Parkside-Artikel. Vergleichen Sie die geschätzte Nachfrage. Die Preise sind simuliert."
+  },
+  "Browse all 44 Parkside →": {
+    "hu": "Mind a 44 Parkside termék →",
+    "de": "Alle 44 Parkside-Artikel →"
+  },
+  "Open Parkside catalogue": {
+    "hu": "Parkside termékek megnyitása",
+    "de": "Parkside-Katalog öffnen"
+  },
+  "Recruiter journey": {
+    "hu": "Gyors bemutató",
+    "de": "Kurzdemo"
+  },
+  "Start here — the recruiter journey": {
+    "hu": "Így próbálhatod ki a portfóliót",
+    "de": "So erkunden Sie das Portfolio"
+  },
+  "1 · Start here": {
+    "hu": "1 · Gyors bemutató",
+    "de": "1 · Kurzdemo"
+  },
+  "3-minute Recruiter path: forecast, decide, run the store, defend the numbers.": {
+    "hu": "Három percben az előrejelzéstől a bolti döntésen át az eredmény értékeléséig.",
+    "de": "In drei Minuten von der Prognose über die Filialentscheidung bis zur Auswertung."
+  },
+  "Play now →": {
+    "hu": "Bemutató indítása →",
+    "de": "Demo starten →"
+  },
+  "2 · Live Store": {
+    "hu": "2 · Bolti szimulátor",
+    "de": "2 · Filialsimulation"
+  },
+  "360° simulation. People with budgets, patience and queues.": {
+    "hu": "Nézz körül a boltban, és figyeld, hogyan változnak a kasszasorok.",
+    "de": "Sehen Sie sich in der Filiale um und beobachten Sie die Warteschlangen an den Kassen."
+  },
+  "3 · Catalogue & pricing": {
+    "hu": "3 · Katalógus és árazás",
+    "de": "3 · Katalog und Preise"
+  },
+  "Compare estimated demand and stock cover as you change prices.": {
+    "hu": "Változtass az áron, és hasonlítsd össze a becsült keresletet és a készletfedezetet.",
+    "de": "Ändern Sie den Preis und vergleichen Sie die geschätzte Nachfrage und Bestandsreichweite."
+  },
+  "Browse & reprice →": {
+    "hu": "Termékek és árak →",
+    "de": "Artikel und Preise →"
+  },
+  "4 · Data Room": {
+    "hu": "4 · Adatszoba",
+    "de": "4 · Datenraum"
+  },
+  "Lakehouse, model cards, SQL and lineage.": {
+    "hu": "Lakehouse, modelladatlapok, SQL és az adatok útja.",
+    "de": "Lakehouse, Modellkarten, SQL und Datenherkunft."
+  },
+  "Inspect the tech →": {
+    "hu": "Adatfolyamatok megnyitása →",
+    "de": "Datenflüsse ansehen →"
+  },
+  "5 · Security": {
+    "hu": "5 · Biztonság",
+    "de": "5 · Sicherheit"
+  },
+  "Practise responding to incidents and inspect the audit trail.": {
+    "hu": "Gyakorold az incidenskezelést, és nézd vissza a műveleti naplót.",
+    "de": "Üben Sie die Reaktion auf Vorfälle und prüfen Sie das Auditprotokoll."
+  },
+  "6 · Help & Guide": {
+    "hu": "6 · Súgó és útmutató",
+    "de": "6 · Hilfe und Anleitung"
+  },
+  "Searchable guide plus the magazine manual, HU and EN.": {
+    "hu": "Kereshető súgó, valamint magyar és angol kézikönyv.",
+    "de": "Durchsuchbare Hilfe sowie ein Handbuch auf Ungarisch und Englisch."
+  },
+  "Get help →": {
+    "hu": "Súgó megnyitása →",
+    "de": "Hilfe öffnen →"
+  },
+  "Recruiter Mode — 3 minutes": {
+    "hu": "3 perces bemutató",
+    "de": "3-Minuten-Demo"
+  },
+  "Guided, fast-forwarded pilot: one forecast decision, live store, A/B test, executive dashboard and a competency map. Built for busy hiring managers.": {
+    "hu": "Vezetett bemutató: előrejelzés és döntés, bolti szimuláció, A/B-teszt és vezetői összefoglaló.",
+    "de": "Geführte Demo: Prognose und Entscheidung, Filialsimulation, A/B-Test und Managementübersicht."
+  },
+  "Full pilot — 3 days": {
+    "hu": "Teljes próba, három nap",
+    "de": "Vollständiger Pilot, drei Tage"
+  },
+  "Baseline day, a Bronze/Silver/Gold data incident, then heatwave + competitor promo + model drift. Your score is graded S to D.": {
+    "hu": "Normál üzletnap, adatminőségi incidens, majd hőhullám és versenytársi akció. A végén S–D értékelést kapsz.",
+    "de": "Ein normaler Verkaufstag, ein Datenqualitätsvorfall, danach Hitzewelle und Konkurrenzaktion. Zum Schluss erhalten Sie eine Bewertung von S bis D."
+  },
+  "Live keyless APIs, a Dynatrace-style service map with real request traces, our own REST API and an MCP server. External data and demo outputs are labelled separately.": {
+    "hu": "Külső adatforrások, kérésnaplók, szolgáltatástérkép, saját REST API és MCP. A külső adat és a demó eredménye külön jelölést kap.",
+    "de": "Externe Quellen, Anfrageprotokolle, Dienstübersicht, eigene REST-API und MCP. Externe Daten und Demoergebnisse sind getrennt gekennzeichnet."
+  },
+  "AI Decision Copilot": {
+    "hu": "Döntéstámogató",
+    "de": "Entscheidungsassistent"
+  },
+  "Ask why the forecast moved, watch real tool calls with traces, then run the prescriptive optimizer and Pareto front. The assistant uses rules and tools, not a language model.": {
+    "hu": "Nézd meg, mi változtatta meg az előrejelzést, majd hasonlítsd össze a költségkeretbe férő terveket. Az asszisztens szabályokat és eszközöket használ, nem nyelvi modellt.",
+    "de": "Ermitteln Sie, warum sich die Prognose geändert hat, und vergleichen Sie Pläne im Rahmen des Budgets. Der Assistent verwendet Regeln und Werkzeuge, kein Sprachmodell."
+  },
+  "Model registry, champion/challenger shadow scoring, PSI drift with a retrain approval flow, experiment tracking and a closed-loop incident workflow.": {
+    "hu": "Modellnyilvántartás, modell-összehasonlítás, eloszlásváltozás mérése, újratanítási jóváhagyás és incidenskezelés.",
+    "de": "Modellregister, Modellvergleich, Überwachung von Verteilungsänderungen, Freigabe für erneutes Training und Vorfallmanagement."
+  },
+  "Product catalogue — 501 lines": {
+    "hu": "Termékkatalógus · 501 termék",
+    "de": "Produktkatalog · 501 Artikel"
+  },
+  "Browse 13 categories from fresh produce to 44 Parkside DIY tools, search and sort by price, stock or demand, then run a live elasticity forecast on any line. The 12 hero SKUs feed the deep simulation; catalogue prices are simulated and labelled.": {
+    "hu": "Keress és rendezz 13 kategóriában, a frissárutól a Parkside szerszámokig. Nézd meg, hogyan változhat a becsült kereslet egy árváltozás után. A részletes szimuláció 12 terméket kezel.",
+    "de": "Suchen und sortieren Sie in 13 Kategorien, von Frischware bis Parkside-Werkzeugen. Prüfen Sie die geschätzte Nachfrage nach einer Preisänderung. Das Detailmodell umfasst 12 Artikel."
+  },
+  "Security & Trust Center": {
+    "hu": "Biztonsági központ",
+    "de": "Sicherheitszentrale"
+  },
+  "Flagship: posture score by area, SIEM-style stream with MITRE labels, STRIDE model, timed incident drills, RBAC/GDPR views and a real hash-chained audit log. Simulated SOC — implemented controls, honestly labelled.": {
+    "hu": "Biztonsági állapot, MITRE-jelölésű eseményfolyam, STRIDE fenyegetésmodell, időzített gyakorlatok és ellenőrizhető műveleti napló. A biztonsági központ szimulált.",
+    "de": "Sicherheitsstatus, Ereignisse mit MITRE-Kennzeichnungen, STRIDE-Bedrohungsmodell, zeitgesteuerte Übungen und überprüfbares Auditprotokoll. Die Sicherheitszentrale ist simuliert."
+  },
+  "Bronze → Silver → Gold lakehouse diagram with row counts and DQ gates, five model cards, highlighted Spark SQL and a live Dynatrace-style service map with traces and lineage.": {
+    "hu": "Kövesd az adatokat a Bronze, Silver és Gold rétegen át. Ellenőrzési pontok, modelladatlapok, Spark SQL és a szolgáltatások kapcsolatai.",
+    "de": "Verfolgen Sie Daten durch die Bronze-, Silver- und Gold-Schichten. Dazu: Prüfpunkte, Modellkarten, Spark SQL und die Beziehungen zwischen Diensten."
+  }
+});

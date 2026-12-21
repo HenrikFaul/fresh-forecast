@@ -24,14 +24,27 @@ try {
   const language=p.locator('#ff-language');
   await go('?lang=hu');
   if(version){const info=await c.request.get(same(p,'version.json?check='+Date.now()));assert.equal((await info.json()).version,version);}
-  await p.getByRole('heading',{name:'Jobb döntések egy forgalmas üzletben'}).waitFor();
-  await p.locator('#playRecruiter').waitFor();
+  await p.getByRole('heading',{name:'Data & AI Specialist portfólió · Faul Henrik'}).waitFor();
+  await p.getByRole('button',{name:'A 3 perces demó indítása',exact:true}).waitFor();
+  await p.waitForFunction(()=>document.querySelector('.hero-art img').naturalWidth>0);
+  assert.match(await p.locator('.hero-art .frame > img').getAttribute('src'),/key-art-store/);
+  const position=await p.evaluate(()=>{
+    const art=document.querySelector('.hero-art').getBoundingClientRect();
+    const ctas=document.querySelector('.hero-leading .hero-ctas').getBoundingClientRect();
+    const options=document.querySelector('.hero-utilities').getBoundingClientRect();
+    return {art:art.top,cta:ctas.bottom,options:options.top};
+  });
+  if(name==='mobile')assert.ok(position.art>=position.cta&&position.art<position.options);
+  const huProduct=await p.locator('.ps-row .ps-name').first().textContent();
   assert.equal(await p.locator('a[href*="decision-lab"]').count(),0);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   if(output)await p.screenshot({path:output+'/'+name+'-hu-home.png',animations:'disabled'});
   await language.selectOption('de');
-  await p.getByRole('heading',{name:'Bessere Entscheidungen für eine gut besuchte Filiale'}).waitFor();
+  await p.getByRole('heading',{name:'Portfolio für Data & AI · Henrik Faul'}).waitFor();
   assert.equal(new URL(p.url()).searchParams.get('lang'),'de');
+  await p.getByRole('button',{name:'3-Minuten-Demo starten',exact:true}).waitFor();
+  assert.notEqual(await p.locator('.ps-row .ps-name').first().textContent(),huProduct);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await p.locator('.nav-more > summary').click();
   assert.equal(await p.locator('.nav-more[open] [data-nav=ops]').isVisible(),true);
   await p.locator('.nav-more[open] [data-nav=ops]').click();
