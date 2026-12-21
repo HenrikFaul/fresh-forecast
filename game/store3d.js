@@ -410,15 +410,22 @@ function attachGLB(a){
     const sc=clamp(target/nativeH,0.45,1.35);
     model.scale.setScalar(sc);
     // Only ground by box.min.y when the box itself was trusted and sane.
-    model.position.y=(trusted&&isFinite(box.min.y)&&box.min.y>=-0.35&&box.min.y<=0.35)
+    const groundY=(trusted&&isFinite(box.min.y)&&box.min.y>=-0.35&&box.min.y<=0.35)
       ?-box.min.y*sc:0;
-    a.body.glbScale=sc;a.body.glbRawH=rawH;
+    model.position.y=groundY;
+    a.body.glbScale=sc;a.body.glbRawH=rawH;a.body.glbGroundY=groundY;
     const tint=a.staff?0xffffff:[0xffffff,0xf3e2ff,0xffe9d2,0xdfeaff,0xe6ffe9][a.id%5];
     model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;
       if(o.material){o.material=o.material.clone();if(o.material.color)o.material.color.multiply(new THREE.Color(tint));}}});
     const mixer=new THREE.AnimationMixer(model);
     let action=null;
-    if(tpl.animations&&tpl.animations.length){action=mixer.clipAction(tpl.animations[0]);action.play();}
+    if(tpl.animations&&tpl.animations.length){
+      // These rigs have one walk clip and a planted-foot rest pose. A zero
+      // weight action restores that rest pose instead of freezing a raised leg.
+      action=mixer.clipAction(tpl.animations[0]);
+      action.setEffectiveTimeScale(0).setEffectiveWeight(0).play();
+      a.body.walkWeight=0;
+    }
     if(a.body.plane)a.body.plane.visible=false;
     a.body.group.rotation.y=a.heading;
     a.body.group.add(model);
@@ -1334,11 +1341,12 @@ function placeProp(a){
  if(!a.prop.visible)return;
  const wave=a.moving?Math.sin(a.stride):0;
  if(a.cart){
-   a.prop.position.set(0,0,0.34);
+   // Keep the rear handle in reach in both the planted and moving poses.
+   a.prop.position.set(0,0,0.27);
    // A taller carrier uses the high-handle cart variant. Origin remains at
    // floor level so the wheels stay grounded at every height.
    const shoulder=b.group.worldToLocal(bones.RightArm.getWorldPosition(_v1)).y;
-   a.prop.scale.y=clamp((shoulder-0.40)/1.02,1,1.18);
+   a.prop.scale.y=clamp((shoulder-0.31)/1.02,1,1.21);
  }
  else if(a.basket)a.prop.position.set(-0.33,0.81,0.12);
  else a.prop.position.set(0,0.82,0.29);
@@ -1440,8 +1448,9 @@ function joinQueue(a){
   const counts=[0,0,0,0];agents.forEach(o=>{if(o.state==='queue'&&o.till>=0)counts[o.till]++;});
   a.till=till;a.slot=counts[till];a.state='queue';a.checkoutPhase='waiting';a.scanned=0;a.scanT=0;a.paymentT=0;
   a.queueWaited=0;a.expectedWait=wait;
-  a.items=Math.max(1,a.pickedItems);
-  a.basketEur=Math.max(1.5,a.spent);
+  a.items=a.pickedItems;
+  // Charge the recorded picks, even when a small basket costs under €1.50.
+  a.basketEur=a.spent;
   decideCount('queue-choice');
   const p=queueSlot(till,a.slot);goTo(a,p.x,p.z,0);
 }
@@ -1773,6 +1782,8 @@ function stepAgents(dt){
      trapped-agent relocates. This removes sideways slide/moonwalk in crowds. */
   for(const a of agents){const dx=a.x-(a.px??a.x),dz=a.z-(a.pz??a.z),dist=Math.hypot(dx,dz);
     a.dispSpeed=dt>0?dist/dt:0;
+    // A relocation is not a step; cadence follows only actual short movement.
+    a.gaitSpeed=dist<0.5?a.dispSpeed:0;
     if(dist>0.001&&dist<0.5){a.stride+=dist*3.4;
       if(a.dispSpeed>0.14){const vh=Math.atan2(dx,dz);
         if(a.viewHeading==null)a.viewHeading=vh;
@@ -1816,7 +1827,6 @@ function stepAgents(dt){
   // animate bodies
   const now=performance.now()/1000;
   for(const a of agents){
-    const sp=Math.hypot(a.vx,a.vz);
     if(a.moving){const target=a.viewHeading??Math.atan2(a.vx,a.vz);
       let diff=target-a.heading;while(diff>Math.PI)diff-=6.283;while(diff<-Math.PI)diff+=6.283;
       a.heading+=diff*(1-Math.exp(-dt*12));}
@@ -1825,13 +1835,17 @@ function stepAgents(dt){
       a.heading+=diff*Math.min(1,dt*5);}
     const b=a.body,sw=a.moving?Math.sin(a.stride)*0.62:0;
     if(b.glb){b.group.position.set(a.x,0,a.z);b.group.rotation.y=a.heading;
-      if(b.mixer){const target=a.moving?clamp(sp/1.25,0.55,1.7):0;
-        if(b.action)b.action.timeScale+=(target-b.action.timeScale)*Math.min(1,dt*6);
-        b.mixer.update(dt);}
-      // Sims gestures: talk/compare/queue impatience via group sway
-      const gest=!a.moving&&(a.state==='shop'||a.talkWith||a.state==='queue');
-      b.glb.rotation.z=gest?Math.sin(now*2.4+a.phase)*0.045:0;
-      b.glb.position.y=gest?Math.abs(Math.sin(now*3+a.phase))*0.02:0;
+      if(b.action){
+        const speed=a.gaitSpeed||0;
+        const weight=clamp((speed-0.08)/0.28,0,1);
+        b.walkWeight=lerp(b.walkWeight,weight,1-Math.exp(-dt*12));
+        if(b.walkWeight<0.001)b.walkWeight=0;
+        b.action.setEffectiveWeight(b.walkWeight);
+        b.action.setEffectiveTimeScale(clamp(speed/(1.25*b.glbScale),0,1.8));
+        b.mixer.update(dt);
+      }
+      // The character origin remains grounded. Whole-rig idle bob and sway
+      // lifted or tilted both feet and fought the carrier's floor reference.
       placeProp(a);
       continue;}
     if(b.plane){updatePhotoPerson(a,dt,now);

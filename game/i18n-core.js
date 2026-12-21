@@ -496,3 +496,6 @@ window.FFL10n.add({
 window.FFL10n.pattern([
  ["^Reason: PSI (.+) · champion (.+) · simulated approval\\. The current model remains active in the pilot\\.$","Indok: PSI $1 · aktív verzió: $2 · szimulált jóváhagyás. A próba modellje nem változik.","Grund: PSI $1 · aktive Version: $2 · simulierte Freigabe. Das Modell im Pilotlauf bleibt unverändert."]
 ]);
+window.FFL10n.add({
+ "3D is unavailable. The 2D store is running instead.":{"hu":"A 3D nézet nem érhető el. Helyette a 2D bolti szimuláció fut.","de":"Die 3D-Ansicht ist nicht verfügbar. Stattdessen läuft die 2D-Filialsimulation."}
+});

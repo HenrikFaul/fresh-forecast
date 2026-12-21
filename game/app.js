@@ -7,7 +7,7 @@
   var params = new URLSearchParams(location.search);
   var L = window.FFL10n, tr = function(text){ return L ? L.t(text) : text; };
   var ASSET_V = '?v=20261221-locations1';
-  var FF_VERSION = '20261221-locales1';
+  var FF_VERSION = '20261221-debug1';
   /* Version check: if server has newer build than this cached app.js,
      reload once (guards against stale Samsung Internet cache). */
   try {
@@ -357,8 +357,10 @@
       if (b.closest('.topbar')) { if (active) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); }
     });
   }
+  var disposeCatalogueView = null;
   function render(html, nav) {
-    stopStoreSim();
+    if (disposeCatalogueView) { disposeCatalogueView(); disposeCatalogueView = null; }
+    releaseStoreView();
     if (typeof stopSecTimer === 'function') stopSecTimer();
     var PURPOSE = {
       briefing: ['01 · Read the briefing','Check what is different today before you forecast demand.'],
@@ -1245,7 +1247,17 @@
 
   /* ---------------- live store (canvas isometric) ---------------- */
   var sim = null;
-  function stopStoreSim() { if (sim && sim.raf) cancelAnimationFrame(sim.raf); if (window.FF3D) window.FF3D.stop(); sim = null; }
+  var releaseStoreControls = null;
+  function stopStoreSim() {
+    if (sim && sim.raf) cancelAnimationFrame(sim.raf);
+    if (sim && sim._resize) window.removeEventListener('resize', sim._resize);
+    if (window.FF3D) window.FF3D.stop();
+    sim = null; window.__ffSim = null;
+  }
+  function releaseStoreView() {
+    if (releaseStoreControls) { releaseStoreControls(); releaseStoreControls = null; }
+    stopStoreSim();
+  }
 
   // Fixtures are 2.3 x 0.8 tiles; columns/rows leave 0.7-wide vertical
   // gaps and 1.65-wide horizontal aisles so the scene reads as a store,
@@ -1266,14 +1278,16 @@
   var LS = { sandbox: false, price: 0, promo: true, cashiers: 2, restockers: 2, patience: 1, footfall: 1 };
   function lsTargetCustomers() {
     var base = (typeof window !== 'undefined' && window.innerWidth < 640) ? 13 : 17;
-    var priceFactor = 1 - LS.price * 0.018; // -20% -> +36% footfall, +20% -> -36%
-    return Math.round(clamp(base * priceFactor * (LS.promo ? 1.18 : 1), 6, 30));
+    var priceFactor = window.FF_PRICE ? 1 + window.FF_PRICE.footfallChangePct(LS.price, LS.promo) / 100
+      : (1 - LS.price * 0.018) * (LS.promo ? 1.18 : 1);
+    return Math.round(clamp(base * priceFactor * LS.footfall, 6, 30));
   }
   function lsEvent(title, body, color, ico) { pushEvent(title, body, color, ico); }
 
   function screenLiveStore() {
     if (!G) newGame('recruiter');
     LS.sandbox = true;
+    var priceBounds = window.FF_PRICE ? window.FF_PRICE.PARAMS : {levelMinPct:-50,levelMaxPct:50};
     render(
     '<div class="screen-head"><div><span class="eyebrow">LÉDA · Simulated store</span>' +
       '<h2 style="margin-top:12px">Keep the store moving</h2>' +
@@ -1282,7 +1296,7 @@
       '<button class="btn btn-ghost" data-nav="catalog">Catalogue &amp; pricing</button></div></div>' +
     '<section class="card ls-controls" aria-label="Live store controls">' +
       '<label class="ls-ctl"><span>Price level <b id="lsPriceVal">0%</b></span>' +
-        '<input type="range" id="lsPrice" min="-20" max="20" step="1" value="' + LS.price + '">' +
+        '<input type="range" id="lsPrice" min="' + priceBounds.levelMinPct + '" max="' + priceBounds.levelMaxPct + '" step="0.1" value="' + LS.price + '">' +
         '<small>Lower prices → more customers enter</small></label>' +
       '<label class="ls-ctl ls-toggle"><span>30% off on the promotion display</span>' +
         '<input type="checkbox" id="lsPromo"' + (LS.promo ? ' checked' : '') + '>' +
@@ -1343,7 +1357,7 @@
     document.getElementById('lsCamName').onclick = function () { cyclePreset(1); };
     document.getElementById('lsCamName').textContent = '📷 Overview';
     document.getElementById('lsLabels').onclick = function () {
-      var on = window.FF3D ? window.FF3D.toggleLabels() : true;
+      var on = sim && sim.plate ? (sim.labels = !sim.labels) : (window.FF3D ? window.FF3D.toggleLabels() : true);
       this.classList.toggle('off', !on);
     };
     (function () {
@@ -1365,18 +1379,27 @@
         if (window.FF3D && window.FF3D.zoomBy) window.FF3D.zoomBy(1.38);
       };
       range.addEventListener('pointerdown', function () { dragging = true; });
-      window.addEventListener('pointerup', function () { dragging = false; });
+      function endDrag() { dragging = false; }
+      window.addEventListener('pointerup', endDrag);
+      window.addEventListener('pointercancel', endDrag);
       range.addEventListener('input', function () {
         if (window.FF3D && window.FF3D.zoomTo) window.FF3D.zoomTo(sliderToDist(Number(range.value)));
       });
+      var frame;
       var sync = function () {
-        if (!document.getElementById('lsZoomRange')) return;
-        if (!dragging && window.FF3D && window.FF3D.zoomDistance) {
-          range.value = distToSlider(window.FF3D.zoomDistance());
+        if (!range.isConnected) return;
+        if (!dragging && sim && !sim.plate && window.FF3D && window.FF3D.zoomDistance) {
+          var next = String(distToSlider(window.FF3D.zoomDistance()));
+          if (range.value !== next) range.value = next;
         }
-        requestAnimationFrame(sync);
+        frame = requestAnimationFrame(sync);
       };
-      requestAnimationFrame(sync);
+      frame = requestAnimationFrame(sync);
+      releaseStoreControls = function () {
+        cancelAnimationFrame(frame);
+        window.removeEventListener('pointerup', endDrag);
+        window.removeEventListener('pointercancel', endDrag);
+      };
     })();
     document.getElementById('lsDebug').onclick = function () {
       var on = window.FF3D && window.FF3D.toggleDebug ? window.FF3D.toggleDebug() : false;
@@ -1385,9 +1408,11 @@
         on ? 'Red polygons = shelf/wall boundaries no agent may cross.' : 'Debug overlay hidden.', '#b4232a', '🧠');
     };
     var pat = document.getElementById('lsPatience');
+    setText('lsPatienceVal', LS.patience.toFixed(1) + '×');
     pat.oninput = function () { LS.patience = Number(pat.value);
       document.getElementById('lsPatienceVal').textContent = LS.patience.toFixed(1) + '×'; };
     var foot = document.getElementById('lsFootfall');
+    setText('lsFootVal', LS.footfall.toFixed(1) + '×');
     foot.oninput = function () { LS.footfall = Number(foot.value);
       document.getElementById('lsFootVal').textContent = LS.footfall.toFixed(1) + '×'; };
     (function () {
@@ -1407,7 +1432,7 @@
       });
       st.addEventListener('pointerup', function () { drag = null; });
     })();
-    document.getElementById('lsPlay').onclick = function () { LS.sandbox = false; startGame('recruiter'); };
+    document.getElementById('lsPlay').onclick = function () { LS.sandbox = false; startGame('full'); };
     var price = document.getElementById('lsPrice');
     if (window.FF_PRICE) { LS.price = window.FF_PRICE.levelPct; price.value = LS.price;
       document.getElementById('lsPriceVal').textContent = (LS.price > 0 ? '+' : '') + LS.price + '%'; }
@@ -1611,26 +1636,44 @@
       var b = document.createElement('div');
       b.id = 'ff3dError';
       b.setAttribute('role', 'alert');
-      b.style.cssText = 'position:absolute;top:8px;left:8px;right:8px;z-index:50;background:#b4232a;color:#fff;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.35)';
-      b.innerHTML = '⚠ 3D failed: ' + esc(String(err && err.message || err)) + ' — showing 2D plate fallback. ' +
-        '<button id="ff3dRetry" style="margin-left:8px;background:#fff;color:#b4232a;border:0;border-radius:6px;padding:4px 10px;font-weight:800;cursor:pointer">Retry 3D</button>';
-      stage.style.position = stage.style.position || 'relative';
-      stage.appendChild(b);
+      b.style.cssText = 'background:#fff4e8;color:#633500;border-left:4px solid #bc6e10;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:700;grid-column:1/-1';
+      b.innerHTML = '<span>3D is unavailable. The 2D store is running instead.</span> ' +
+        '<button id="ff3dRetry" class="btn btn-ghost" type="button" style="margin-left:8px;min-height:44px">Retry 3D</button>';
+      stage.before(b);
       var rb = document.getElementById('ff3dRetry');
-      if (rb) rb.onclick = function () { var retry = new URL(location.href); retry.searchParams.set('v',FF_VERSION); retry.searchParams.set('r',Date.now()); location.replace(retry.href); };
+      if (rb) rb.onclick = function () {
+        var active = document.getElementById('storeCanvas');
+        if (!active) return;
+        var speed = sim ? sim.speed : 1;
+        stopStoreSim();
+        active.replaceWith(active.cloneNode(false));
+        b.remove();
+        start3DSim(duration, Object.assign({}, opts, { retry: true, speed: speed }));
+      };
     }
-    startPlateSim(duration, opts);
+    var speed = sim ? sim.speed : 1;
+    if (window.FF3D) window.FF3D.stop();
+    setStore3DControls(false);
+    startPlateSim(duration, Object.assign({}, opts, {speed:speed}));
+  }
+  function setStore3DControls(on) {
+    ['lsDebug', 'lsZoomOut', 'lsZoomRange', 'lsZoomIn'].forEach(function (id) {
+      var element = document.getElementById(id);
+      if (element) element.disabled = !on;
+    });
   }
   function start3DSim(duration, opts) {
     var canvas = document.getElementById('storeCanvas');
-    if (!opts.sandbox) {
+    opts = opts || {};
+    var speed = opts.speed == null ? 1 : opts.speed;
+    if (!opts.sandbox && !opts.retry) {
       LS.cashiers = clamp(G.checkouts || 2, 1, 4);
       LS.restockers = 2; LS.price = 0;
       LS.promo = E.PRODUCTS.some(function (p) {
         return G.decisions[p.id] && G.decisions[p.id].discountPct > 0;
       });
     }
-    sim = { t: 0, duration: duration, speed: 1, last: performance.now(), raf: null,
+    sim = { t: 0, duration: duration, speed: speed, last: performance.now(), raf: null,
       projection: projectDay(), agents: [], eventsFired: {}, finished: false,
       metrics: null, worstOverlaps: 0, minAgentDist: Infinity,
       sandbox: !!opts.sandbox, nextId: 100, plate: false, threeD: true,
@@ -1639,6 +1682,9 @@
       scanFx: {}, history: [], _spawnAt: 0, _histAt: 0, _eventAt: {}, labels: true, camera: 0 };
     window.__ffSim = sim;
     var mySim = sim;
+    presetIdx = 0;
+    setText('lsCamName','📷 Overview');
+    setStore3DControls(false);
     pushEvent('Store opened', 'True 3D store live — drag to orbit, scroll to zoom, WASD pan, Q/E rotate.', '#0b7a55', '✓');
     pushEvent('Delivery arrived', 'Morning replenishment checked in; restockers work from the back room.', '#0b4ea2', '▣');
     if (!sim.sandbox && G.extraIncident) pushEvent('Mini-incident',
@@ -1647,9 +1693,9 @@
        older Samsung Internet lacks importmap and silently fell back). */
     (window.FF3D ? Promise.resolve() : new Promise(function (resolve, reject) {
       var sc = document.createElement('script');
-      sc.src = 'store3d.bundle.js?v=20261221-carry2';
+      sc.src = 'store3d.bundle.js?v=20261221-debug1' + (opts.retry ? '&r=' + Date.now() : '');
       sc.onload = resolve;
-      sc.onerror = function () { reject(new Error('store3d.bundle.js failed to load')); };
+      sc.onerror = function () { sc.remove(); reject(new Error('store3d.bundle.js failed to load')); };
       document.head.appendChild(sc);
     })).then(function () {
       if (sim !== mySim || !document.getElementById('storeCanvas')) return;
@@ -1670,6 +1716,7 @@
             }
           }
         });
+        setStore3DControls(true);
       } catch (err) {
         var fresh = canvas.cloneNode(false); canvas.replaceWith(fresh);
         show3DError(err, duration, opts);
@@ -1840,7 +1887,7 @@
     a.till = till; a.slot = counts[till];
     var p = FFPhysics.queueSlot(till, a.slot);
     a.tx = p.x; a.ty = p.y; a.state = 'queue'; a.pose = 'pay'; a.paid = false;
-    a.items = Math.max(2, (a.pickedItems || 0) + 2); a.scanned = 0; a.scanT = 0;
+    a.items = a.pickedItems; a.scanned = 0; a.scanT = 0;
     a.basketEur = a.items * (2.2 + (a.seed || 0.5) * 3.4) * (1 + (sim && sim.sandbox ? LS.price : 0) / 100);
   }
   function advanceQueues() {
@@ -1900,7 +1947,7 @@
     return true;
   }
   function lsPick(a, rng) {
-    if (!sim.sandbox || a.staff) return;
+    if ((!sim.sandbox && !sim.plate) || a.staff) return;
     var dept = a.currentDept || 'produce';
     if (sim.stock[dept] > 2) {
       sim.stock[dept] = Math.max(0, sim.stock[dept] - (dept === 'promo' ? 3.4 : 1.7));
@@ -2194,8 +2241,6 @@
     sim.finished = true;
     var result = projectDay();
     G.dayResults[G.dayIndex] = result;
-    if (sim._resize) window.removeEventListener('resize', sim._resize);
-    stopStoreSim();
     screenDashboard(result);
   }
 
@@ -2369,13 +2414,13 @@
   }
   var presetIdx = 0;
   function cyclePreset(dir) {
-    var nPresets = window.FF3D && window.FF3D.presetCount ? window.FF3D.presetCount() : 5;
+    if (!sim) return;
+    if (sim.plate) { setCamera((sim.camera || 0) + dir); return; }
+    if (!window.FF3D) return;
+    var nPresets = window.FF3D.presetCount();
     presetIdx = ((presetIdx + dir) % nPresets + nPresets) % nPresets;
-    var name = window.FF3D ? window.FF3D.preset(presetIdx)
-      : ['Overview','Entrance','Checkouts','Back / Bakery','Top-down'][presetIdx];
-    var el = document.getElementById('lsCamName');
-    if (el) el.textContent = '📷 ' + name;
-    if (sim) sim.camera = presetIdx;
+    setText('lsCamName', '📷 ' + window.FF3D.preset(presetIdx));
+    sim.camera = presetIdx;
   }
   // Calibrated perspective: person height vs screen depth (front/back ~2.7x).
   function personHeight(screenY, H) {
@@ -2439,6 +2484,10 @@
     plateGo(a, plateDeptSpot(a, a.currentDept));
   }
   function plateJoinQueue(a) {
+    if (!a.pickedItems) {
+      a.state = 'exit'; a.pose = 'walk'; a.till = -1; a.slot = -1;
+      plateGo(a,PLATE.entrance); return;
+    }
     var counts = [0, 0, 0, 0];
     sim.agents.forEach(function (o) {
       if (o !== a && o.state === 'queue' && o.till >= 0) counts[o.till]++;
@@ -2497,22 +2546,24 @@
     var stage = document.getElementById('stage');
     var ctx = canvas.getContext('2d');
     var rng = E.createRng ? E.createRng(G.seed + G.dayIndex * 977 + 4242) : Math.random;
-    if (!opts.sandbox) {
+    if (!opts.sandbox && !opts.retry) {
       LS.cashiers = clamp(G.checkouts || 2, 1, 4);
       LS.restockers = 2; LS.price = 0;
       LS.promo = E.PRODUCTS.some(function (p) {
         return G.decisions[p.id] && G.decisions[p.id].discountPct > 0;
       });
     }
-    sim = { t: 0, duration: duration, speed: 1, last: performance.now(), raf: null,
+    sim = { t: 0, duration: duration, speed: opts.speed == null ? 1 : opts.speed, last: performance.now(), raf: null,
       projection: projectDay(), agents: [], eventsFired: {}, finished: false,
       metrics: null, worstOverlaps: 0, minAgentDist: Infinity,
       sandbox: !!opts.sandbox, rng: rng, nextId: 100, plate: true,
       stock: { produce: 84, bakery: 78, dairy: 88, meat: 72, frozen: 90, drinks: 82, promo: 68 },
       salesEur: 0, lostSales: 0, served: 0, entered: 0, picked: 0,
       scanFx: {}, history: [], _spawnAt: 0, _histAt: 0, _eventAt: {},
-      labels: true, doorGlowAt: 0, camera: (window.__ffCamera || 0), camFrom: null, camFade: 1 };
+      labels: true, doorGlowAt: 0, camera: 0, camFrom: null, camFade: 1 };
     window.__ffSim = sim;
+    var activeSim = sim;
+    setText('lsCamName','📷 Overview');
     // Staff: 4 cashiers, 3 restockers, 1 manager.
     var staffDefs = [];
     for (var ci = 0; ci < 4; ci++) staffDefs.push({ role: 'cashier', tillIdx: ci,
@@ -2538,6 +2589,7 @@
       'One checkout is degraded — queues will build faster. Extra checkout recommended.', '#b4232a', '!');
 
     function resize() {
+      if (sim !== activeSim || !canvas.isConnected) return;
       var r = stage.getBoundingClientRect();
       var dpr = Math.min(2, window.devicePixelRatio || 1);
       var w = Math.max(320, Math.min(1920, r.width * dpr));
@@ -2551,7 +2603,7 @@
     sim.quality = I ? I.createQualityController({ targetFps: 50 }) : null;
     sim.accumulator = 0;
     function frame(now) {
-      if (!sim) return;
+      if (sim !== activeSim || !canvas.isConnected) return;
       var rawDt = now - sim.last;
       var dt = Math.min(80, rawDt); sim.last = now;
       if (sim.quality) {
@@ -2657,10 +2709,11 @@
           if (a.slot > 0) { a.wait = 0.8 + rng() * 1.4; a.pose = 'pay'; }
           else if (!a.paid) {
             a.paid = true; a.scanned = 0; a.scanT = 0;
-            if (!a.items) { a.items = 3 + Math.floor(rng() * 4); a.basketEur = a.items * 3.4; }
-            a.wait = 0.42 * (a.items || 4) + 0.7; a.pose = 'pay';
+            a.wait = 0.42 * a.items + 0.7; a.pose = 'pay';
+          } else if (a.scanned < a.items) {
+            a.wait = 0.5;
           } else {
-            sim.salesEur += a.basketEur || 0; sim.served++;
+            if (a.items > 0) { sim.salesEur += a.basketEur; sim.served++; }
             a.pickedItems = 0; a.till = -1; a.slot = -1;
             a.state = 'exit'; a.pose = 'walk';
             plateGo(a, PLATE.entrance);
@@ -6758,6 +6811,10 @@
       document.getElementById('catalogRoot').innerHTML =
         '<p class="muted">Catalogue data failed to load (catalog-data.js).</p>';
     }
+    disposeCatalogueView = function () {
+      document.removeEventListener('ff:locale', updateAnalysisLanguage);
+      if (catalogueView) catalogueView.destroy();
+    };
     bindNav();
   }
 
