@@ -350,7 +350,7 @@ function attachGLB(a){
     if(tpl.animations&&tpl.animations.length){action=mixer.clipAction(tpl.animations[0]);action.play();}
     if(a.body.plane)a.body.plane.visible=false;
     a.body.group.add(model);
-    a.body.glb=model;a.body.mixer=mixer;a.body.action=action;
+    a.body.glb=model;a.body.mixer=mixer;a.body.action=action;a.body.bones={};model.traverse(o=>{if(/^(Left|Right)(Arm|ForeArm|Hand)$/.test(o.name))a.body.bones[o.name]=o;});
   }catch(e){}
 }
 function placeCheckoutGLBs(){
@@ -821,14 +821,9 @@ function buildStore(){
 
   // Checkouts: detailed set + Meshy GLB added at end of buildStore
   // Cart corral: simplified instanced carts
-  {const cartGeo=new THREE.BoxGeometry(0.95,0.62,0.62);
-   const carts=new THREE.InstancedMesh(cartGeo,
-     new THREE.MeshStandardMaterial({color:0xb9c6d4,roughness:0.35,metalness:0.75,wireframe:true}),18);
-   const m4=new THREE.Matrix4();let idx=0;
-   for(let row=0;row<3;row++)for(let i=0;i<6;i++){
-     m4.makeRotationY(0.06*(i%2?1:-1));m4.setPosition(19.6+row*1.05,0.55,9.2+i*0.85);
-     carts.setMatrixAt(idx++,m4);}
-   scene.add(carts);
+  {for(let row=0;row<3;row++)for(let i=0;i<5;i++){ // nested real 3D carts
+     const c=buildCart();c.position.set(19.7+row*1.0,0,8.9+i*0.62);
+     c.rotation.y=Math.PI+(i%2?0.05:-0.05);scene.add(c);}
    scene.add(box(0.08,1.1,6.8,0x5d6f87,18.9,0.55,11.5));}
 
   // Backroom crates + dock
@@ -1038,9 +1033,196 @@ function buildPerson(staff){
     mat(hairC,0.95));beard.position.set(0,0.08,0.05);headG.add(beard);}
   return{group:g,legL,legR,armL,armR,torso,headG,hgt,width};
 }
-function buildCart(){return photoProp('assets/sprites/meshy/prop_shopping_cart_45.webp',0.95,0.92,0.46);}
-function buildBasket(){return photoProp('assets/sprites/meshy/prop_shopping_basket_45.webp',0.55,0.5,0.28);}
-function buildCrate(){return photoProp('assets/sprites/meshy/prop_vegetable_crate_45.webp',0.72,0.55,0.28);}
+
+/* ---- REAL 3D carried/pushed props (no photo planes) ----
+ * Local axes for every prop: +Z = agent facing, +X = agent right, origin at
+ * the HAND ANCHOR (cart handle centre / basket grip / crate centre-bottom).
+ * Geometry is merged per material once and shared by all clones, so a wire
+ * cart costs ~6 draw calls, not 60. Dimensions are real metres: cart
+ * 0.60w x 1.02h x 0.95 long, basket 0.46x0.32, crate 0.58x0.40x0.30.
+ * brain.js visualCircles() mirrors these exact extents for collision. */
+const _propCache={};
+function _bag(){const m=new Map();return{
+ add(matKey,geo){if(!m.has(matKey))m.set(matKey,[]);m.get(matKey).push(geo);},
+ box(matKey,w,h,d,x,y,z,ry=0,rx=0,rz=0){const g=new THREE.BoxGeometry(w,h,d);
+   const e=new THREE.Euler(rx,ry,rz),q=new THREE.Quaternion().setFromEuler(e);
+   g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(1,1,1)));this.add(matKey,g);},
+ bar(matKey,x1,y1,z1,x2,y2,z2,r=0.011){const a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2);
+   const d=b.clone().sub(a),len=d.length();const g=new THREE.CylinderGeometry(r,r,len,6);
+   const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
+   g.applyMatrix4(new THREE.Matrix4().compose(a.add(b).multiplyScalar(0.5),q,new THREE.Vector3(1,1,1)));this.add(matKey,g);},
+ ball(matKey,r,x,y,z,sy=0.92){const g=new THREE.SphereGeometry(r,10,8);g.scale(1,sy,1);g.translate(x,y,z);this.add(matKey,g);},
+ cyl(matKey,r,h,x,y,z,rz=0,rx=0){const g=new THREE.CylinderGeometry(r,r,h,12);
+   const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,0,rz));
+   g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(1,1,1)));this.add(matKey,g);},
+ build(mats){const g=new THREE.Group();for(const[k,geos]of m){
+   const mesh=new THREE.Mesh(mergeGeometries(geos),mats[k]);
+   mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);}return g;}};}
+const PROP_MATS={
+ steel:new THREE.MeshStandardMaterial({color:0xc7d2dd,roughness:0.32,metalness:0.85}),
+ blue:new THREE.MeshStandardMaterial({color:0x0b4ea2,roughness:0.5,metalness:0.1}),
+ dark:new THREE.MeshStandardMaterial({color:0x23272e,roughness:0.85}),
+ wood:new THREE.MeshStandardMaterial({color:0xa87c4f,roughness:0.92}),
+ woodDark:new THREE.MeshStandardMaterial({color:0x7d5a36,roughness:0.95}),
+ green:new THREE.MeshStandardMaterial({color:0x1e7a46,roughness:0.65}),
+ red:new THREE.MeshStandardMaterial({color:0xd92b20,roughness:0.55}),
+ orange:new THREE.MeshStandardMaterial({color:0xf07d18,roughness:0.6}),
+ leaf:new THREE.MeshStandardMaterial({color:0x58a83c,roughness:0.8}),
+ yellow:new THREE.MeshStandardMaterial({color:0xf6c90e,roughness:0.6}),
+ white:new THREE.MeshStandardMaterial({color:0xf4f1e8,roughness:0.7}),
+};
+function _groceries(b,seed,cx,cy,cz,spread){
+ const r=mulberry(seed),cols=['red','yellow','leaf','white','orange','blue'];
+ for(let i=0;i<7;i++){const x=cx+(r()-0.5)*spread,z=cz+(r()-0.5)*spread*1.5;
+   if(r()<0.5)b.box(cols[(r()*cols.length)|0],0.13,0.2,0.09,x,cy+0.08,z,r()*0.7-0.35);
+   else b.cyl(cols[(r()*cols.length)|0],0.04,0.24,x,cy+0.1,z);}}
+function buildCart(){
+ if(_propCache.cart)return _propCache.cart.clone(true);
+ const b=_bag();
+ // wire basket: trapezoid, wide/high at handle (z=0.06), narrow/low front (z=0.88)
+ const top={z0:0.06,z1:0.88,w0:0.30,w1:0.25,y0:0.97,y1:0.86};
+ const bot={z0:0.16,z1:0.78,w0:0.24,w1:0.20,y:0.56};
+ const lerpN=(a,c,t)=>a+(c-a)*t;
+ for(const sx of[-1,1]){
+   b.bar('steel',sx*top.w0,top.y0,top.z0,sx*top.w1,top.y1,top.z1,0.016); // top side rail
+   b.bar('steel',sx*bot.w0,bot.y,bot.z0,sx*bot.w1,bot.y,bot.z1,0.013);   // bottom side rail
+   for(let i=0;i<=9;i++){const t=i/9; // vertical side wires following taper
+     b.bar('steel',sx*lerpN(bot.w0,bot.w1,t),bot.y,lerpN(bot.z0,bot.z1,t),
+       sx*lerpN(top.w0,top.w1,t),lerpN(top.y0,top.y1,t),lerpN(top.z0,top.z1,t),0.007);}
+   for(const t of[0.33,0.66]) // horizontal side wires
+     b.bar('steel',sx*lerpN(bot.w0,top.w0,t),lerpN(bot.y,top.y0,t),lerpN(bot.z0,top.z0,t),
+       sx*lerpN(bot.w1,top.w1,t),lerpN(bot.y,top.y1,t),lerpN(bot.z1,top.z1,t),0.007);
+   // chassis leg + caster fork + wheel
+   b.bar('steel',sx*0.24,0.56,0.20,sx*0.26,0.14,0.14,0.015);
+   b.bar('steel',sx*0.21,0.56,0.74,sx*0.25,0.14,0.82,0.015);
+   b.cyl('dark',0.085,0.045,sx*0.26,0.085,0.14,Math.PI/2);
+   b.cyl('dark',0.085,0.045,sx*0.25,0.085,0.82,Math.PI/2);
+   b.cyl('steel',0.03,0.055,sx*0.26,0.085,0.14,Math.PI/2);
+   b.cyl('steel',0.03,0.055,sx*0.25,0.085,0.82,Math.PI/2);
+   // handle uprights from basket back corners to grip ends
+   b.bar('steel',sx*0.30,0.97,0.06,sx*0.29,1.02,0.0,0.014);
+   b.box('blue',0.07,0.09,0.07,sx*0.26,0.88,0.87); // front corner bumpers
+ }
+ // front + back wire faces
+ for(let i=0;i<=7;i++){const t=i/7,x0=lerpN(-bot.w1,bot.w1,t),x1=lerpN(-top.w1,top.w1,t);
+   b.bar('steel',x0,bot.y,bot.z1,x1,top.y1,top.z1,0.007);}
+ for(let i=0;i<=7;i++){const t=i/7,x0=lerpN(-bot.w0,bot.w0,t),x1=lerpN(-top.w0,top.w0,t);
+   b.bar('steel',x0,bot.y,bot.z0,x1,top.y0,top.z0,0.007);}
+ b.bar('steel',-top.w1,top.y1,top.z1,top.w1,top.y1,top.z1,0.016);
+ b.bar('steel',-top.w0,top.y0,top.z0,top.w0,top.y0,top.z0,0.016);
+ b.bar('steel',-bot.w1,bot.y,bot.z1,bot.w1,bot.y,bot.z1,0.012);
+ b.bar('steel',-bot.w0,bot.y,bot.z0,bot.w0,bot.y,bot.z0,0.012);
+ for(let i=0;i<=6;i++){const z=lerpN(bot.z0,bot.z1,i/6),w=lerpN(bot.w0,bot.w1,i/6);
+   b.bar('steel',-w,bot.y,z,w,bot.y,z,0.007);} // bottom grid
+ b.bar('steel',-0.26,0.30,0.17,0.26,0.30,0.17,0.012); // lower rack rails
+ b.bar('steel',-0.25,0.30,0.81,0.25,0.30,0.81,0.012);
+ b.bar('steel',-0.26,0.30,0.17,-0.25,0.30,0.81,0.012);
+ b.bar('steel',0.26,0.30,0.17,0.25,0.30,0.81,0.012);
+ // THE GRIP: blue handle bar exactly at local origin height, hands land here
+ b.cyl('blue',0.024,0.58,0,1.02,0,Math.PI/2);
+ b.box('blue',0.34,0.30,0.03,0,0.82,0.10); // child-seat flap inside back face
+ _groceries(b,41,0,0.58,0.48,0.34);
+ const g=b.build(PROP_MATS);g.userData.kind='cart';
+ const sh=new THREE.Mesh(new THREE.PlaneGeometry(0.78,1.15),
+   new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));
+ sh.rotation.x=-Math.PI/2;sh.position.set(0.05,0.015,0.48);sh.renderOrder=1;g.add(sh);
+ _propCache.cart=g;return g.clone(true);
+}
+function buildBasket(){
+ if(_propCache.basket)return _propCache.basket.clone(true);
+ const b=_bag();
+ // origin = grip centre in the right hand; body hangs below it
+ const topY=-0.14,botY=-0.42,tw=0.23,bw=0.17,td=0.16,bd=0.12;
+ for(const sx of[-1,1]){
+   b.bar('green',sx*tw,topY,-td,sx*tw,topY,td,0.014);
+   b.bar('green',sx*bw,botY,-bd,sx*bw,botY,bd,0.012);
+   for(let i=0;i<=5;i++){const t=i/5;
+     b.bar('green',sx*bw,botY,lerpN2(-bd,bd,t),sx*tw,topY,lerpN2(-td,td,t),0.008);}
+   // handle arms rising from the long sides to the grip
+   b.bar('dark',sx*tw,topY,0,sx*0.10,-0.02,0,0.011);
+ }
+ function lerpN2(a,c,t){return a+(c-a)*t;}
+ for(const sz of[-1,1]){
+   b.bar('green',-tw,topY,sz*td,tw,topY,sz*td,0.014);
+   b.bar('green',-bw,botY,sz*bd,bw,botY,sz*bd,0.012);
+   for(let i=0;i<=6;i++){const t=i/6;
+     b.bar('green',lerpN2(-bw,bw,t),botY,sz*bd,lerpN2(-tw,tw,t),topY,sz*td,0.008);}
+ }
+ for(let i=0;i<=4;i++)b.bar('green',-bw,botY,lerpN2(-bd,bd,i/4),bw,botY,lerpN2(-bd,bd,i/4),0.008);
+ b.cyl('dark',0.02,0.24,0,0,0,Math.PI/2); // grip in hand
+ _groceries(b,97,0,botY+0.02,0,0.17);
+ const g=b.build(PROP_MATS);g.userData.kind='basket';_propCache.basket=g;return g.clone(true);
+}
+function buildCrate(){
+ if(_propCache.crate)return _propCache.crate.clone(true);
+ const b=_bag();
+ // origin = centre of crate bottom; carried against the belly, hands on sides
+ const W=0.58,D=0.40,H=0.30;
+ for(const sx of[-1,1])for(const sz of[-1,1])
+   b.box('woodDark',0.045,H,0.045,sx*(W/2-0.022),H/2,sz*(D/2-0.022)); // corner posts
+ for(const y of[0.05,0.15,0.25]){ // horizontal slats with gaps (real depth)
+   b.box('wood',W,0.07,0.025,0,y,D/2-0.012);b.box('wood',W,0.07,0.025,0,y,-D/2+0.012);
+   b.box('wood',0.025,0.07,D,W/2-0.012,y,0);b.box('wood',0.025,0.07,D,-W/2+0.012,y,0);}
+ b.box('woodDark',W-0.04,0.03,D-0.04,0,0.025,0); // base
+ b.box('woodDark',0.03,0.05,0.16,W/2+0.008,H-0.06,0); // hand-hold lips
+ b.box('woodDark',0.03,0.05,0.16,-W/2-0.008,H-0.06,0);
+ // produce heaped above the rim: tomatoes / peppers / greens in rows
+ const cols=['red','orange','leaf','red','yellow','leaf'];
+ const r=mulberry(13);
+ for(let i=0;i<4;i++)for(let j=0;j<3;j++){
+   const x=-0.20+i*0.135,z=-0.12+j*0.12;
+   b.ball(cols[(i+j*2)%cols.length],0.062+r()*0.014,x,H+0.035+((i+j)%2)*0.03,z);}
+ for(let i=0;i<5;i++)b.ball('leaf',0.055,-0.22+i*0.11,H+0.10,(r()-0.5)*0.16,0.75);
+ const g=b.build(PROP_MATS);g.userData.kind='crate';_propCache.crate=g;return g.clone(true);
+}
+/* Anchor a prop to its agent in world space from heading + hand anchor.
+ * Cart handle sits 0.34m ahead of the torso centre at grip height 1.02m;
+ * basket grip in the right hand (0.40 right, 0.16 ahead, 0.82 high);
+ * crate centre 0.40 ahead, base at 0.66 (belly height, hands on its sides).
+ * Rotation always = heading: the prop is part of the body, never a
+ * camera-facing plane pushed in front. */
+function placeProp(a,now){
+ if(!a.prop)return;
+ const fx=Math.sin(a.heading),fz=Math.cos(a.heading),rx=fz,rz=-fx;
+ const bob=a.moving?Math.abs(Math.sin(a.stride))*0.02:0;
+ if(a.cart){a.prop.position.set(a.x+fx*0.34,0,a.z+fz*0.34);a.prop.rotation.set(0,a.heading,0);}
+ else if(a.basket){a.prop.position.set(a.x+rx*0.40+fx*0.16,0.82+bob*0.6,a.z+rz*0.40+fz*0.16);
+   a.prop.rotation.set(a.moving?Math.sin(a.stride)*0.05:0,a.heading,a.moving?Math.sin(a.stride)*0.07:0);}
+ else{ // crate (restocker / cashier helping out)
+   a.prop.position.set(a.x+fx*0.40,0.66+bob,a.z+fz*0.40);
+   a.prop.rotation.set(a.moving?-0.04:0,a.heading,0);}
+}
+/* Aim a GLB shoulder bone so the hand lands on its grip target.
+ * Runs AFTER mixer.update each frame, blending the walk swing into a
+ * carrying pose: both hands on cart handle / crate sides, right hand
+ * on basket grip. Target is agent-local (right, up, forward). */
+const _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3(),_q1=new THREE.Quaternion(),_q2=new THREE.Quaternion();
+function aimHand(a,side,lx,ly,lz,blend=0.88){
+ const bones=a.body.bones;if(!bones)return;
+ const sh=bones[side+'Arm'],hand=bones[side+'Hand'];if(!sh||!hand)return;
+ const fx=Math.sin(a.heading),fz=Math.cos(a.heading),rx=fz,rz=-fx;
+ _v3.set(a.x+rx*lx+fx*lz,ly,a.z+rz*lx+fz*lz); // desired hand world pos
+ sh.getWorldPosition(_v1);hand.getWorldPosition(_v2);
+ const cur=_v2.sub(_v1),des=_v3.sub(_v1);
+ if(cur.lengthSq()<1e-6||des.lengthSq()<1e-6)return;
+ cur.normalize();des.normalize();
+ const axis=new THREE.Vector3().crossVectors(cur,des);
+ const sin=axis.length();if(sin<1e-4)return;
+ axis.normalize();
+ const ang=Math.atan2(sin,clamp(cur.dot(des),-1,1))*blend;
+ _q1.setFromAxisAngle(axis,ang); // world-space rotation
+ sh.parent.getWorldQuaternion(_q2);
+ const local=_q2.clone().invert().multiply(_q1).multiply(_q2);
+ sh.quaternion.premultiply(local);
+ sh.updateMatrixWorld(true);
+}
+function poseArmsForProp(a){
+ if(!a.body.glb||!a.prop||!a.prop.visible)return;
+ if(a.cart){aimHand(a,'Left',-0.23,1.02,0.34);aimHand(a,'Right',0.23,1.02,0.34);}
+ else if(a.basket){aimHand(a,'Right',0.40,0.82,0.16);}
+ else{aimHand(a,'Left',-0.30,0.90,0.40);aimHand(a,'Right',0.30,0.90,0.40);}
+}
+
 
 /* ---------- agents & simulation ---------- */
 let nextId=1;
@@ -1059,11 +1241,11 @@ function spawnAgent(kind,role,idx,x,z){
     a.radius=a.cart?AGENT_RADIUS.cart:(a.basket?AGENT_RADIUS.basket:AGENT_RADIUS.customer);
     if(a.cart){a.prop=buildCart();scene.add(a.prop);}
     else if(a.basket){a.prop=buildBasket();scene.add(a.prop);}}
-  if(role==='restocker'){a.radius=AGENT_RADIUS.crate;a.prop=buildCrate();a.prop.visible=false;scene.add(a.prop);}
+  if(role==='restocker'){a.radius=AGENT_RADIUS.crate;a.crate=true;a.prop=buildCrate();a.prop.visible=false;scene.add(a.prop);}
   agents.push(a);sim.agents=agents;attachGLB(a);return a;
 }
 function goTo(a,x,z,face){a.path=findPath(a.x,a.z,x,z);a.tx=x;a.tz=z;a.faceTarget=face??null;}
-function queueSlot(till,slot){return{x:TILLS[till]-0.55,z:8.45-slot*1.18};}
+function queueSlot(till,slot){return{x:TILLS[till]-0.55,z:8.45-slot*1.62};}
 function expectedWaits(){
   const waits=[0,0,0,0];
   agents.forEach(o=>{if(o.state==='queue'&&o.till>=0){
@@ -1162,7 +1344,7 @@ function decide(a,dt){
         if(a.idleAt>6&&hooks.openTills()>1){a.mode='restock';a.phase=null;decideCount('cashier-restock');}}
       else a.idleAt=0;
       if(active&&myQueue>0&&a.mode!=='till'){a.mode='till';a.phase=null;decideCount('cashier-return');
-        if(a.prop)a.prop.visible=false;}
+        if(a.prop){a.prop.visible=false;a.crate=false;}}
       if(!active&&a.mode==='till')a.mode='restock';
       if(a.fatigue>0.92&&myQueue===0)a.mode='break';
       if(a.mode==='break'){
@@ -1303,7 +1485,7 @@ function restockBrain(a,dt,arrived){
     if(d==='promo')goTo(a,9.6+(a.restIdx||a.tillIdx)*1.2,5.5,0);
     else{const s=deptById(d).spot();goTo(a,s.x,s.z,s.face);}
     if(a.prop)a.prop.visible=true;
-    else if(a.role==='cashier'){a.prop=buildCrate();scene.add(a.prop);a.prop.visible=true;}
+    else if(a.role==='cashier'){a.crate=true;a.prop=buildCrate();scene.add(a.prop);a.prop.visible=true;}
     return;}
   a.restockDept=restockPriority(sim.stock,p.promo);
   if(sim.stock[a.restockDept]>88){ // shelves full: face shelves / patrol aisle
@@ -1397,18 +1579,10 @@ function stepAgents(dt){
       const gest=!a.moving&&(a.state==='shop'||a.talkWith||a.state==='queue');
       b.glb.rotation.z=gest?Math.sin(now*2.4+a.phase)*0.045:0;
       b.glb.position.y=gest?Math.abs(Math.sin(now*3+a.phase))*0.02:0;
-      if(a.prop){const fx=Math.sin(a.heading),fz=Math.cos(a.heading);
-        if(a.staff)a.prop.position.set(a.x+fx*0.5,0.55,a.z+fz*0.5);
-        else if(a.cart)a.prop.position.set(a.x+fx*0.72,0,a.z+fz*0.72);
-        else a.prop.position.set(a.x+fx*0.3-Math.cos(a.heading)*0.36,0.32,a.z+fz*0.3+Math.sin(a.heading)*0.36);
-        a.prop.rotation.y=a.heading;}
+      placeProp(a,now);poseArmsForProp(a);
       continue;}
     if(b.plane){updatePhotoPerson(a,dt,now);
-      if(a.prop){const fx=Math.sin(a.heading),fz=Math.cos(a.heading);
-        if(a.staff)a.prop.position.set(a.x+fx*0.5,0.55,a.z+fz*0.5);
-        else if(a.cart)a.prop.position.set(a.x+fx*0.62,0,a.z+fz*0.62);
-        else a.prop.position.set(a.x+fx*0.3-Math.cos(a.heading)*0.36,0.32,a.z+fz*0.3+Math.sin(a.heading)*0.36);
-        a.prop.rotation.y=Math.atan2(camera.position.x-a.prop.position.x,camera.position.z-a.prop.position.z);}
+      placeProp(a,now);
       continue;}
     b.legL.rotation.x=sw;b.legR.rotation.x=-sw;
     const browsing=!a.moving&&a.state==='shop'&&a.wait>0;
@@ -1425,11 +1599,7 @@ function stepAgents(dt){
     b.group.position.set(a.x,bob,a.z);b.group.rotation.y=a.heading;
     b.torso.rotation.x=a.moving?0.07:(browsing?0.16:0.02);
     b.headG.rotation.y=a.moving?0:Math.sin(now*0.7+a.phase)*0.28;
-    if(a.prop){const fx=Math.sin(a.heading),fz=Math.cos(a.heading);
-      if(a.role==='restocker')a.prop.position.set(a.x+fx*0.52,0.72,a.z+fz*0.52);
-      else if(a.cart)a.prop.position.set(a.x+fx*0.85,0,a.z+fz*0.85);
-      else a.prop.position.set(a.x+fx*0.42-Math.cos(a.heading)*0.34,0.28,a.z+fz*0.42+Math.sin(a.heading)*0.34);
-      a.prop.rotation.y=a.heading;}
+    placeProp(a,now);
   }
   // checkout FX: belt items, scanner flash, bag fill
   TILLS.forEach((tx,ti)=>{
