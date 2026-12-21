@@ -1399,12 +1399,8 @@
         '<h3 style="font-size:14px;margin:12px 0 6px">Event ticker</h3>' +
         '<div class="event-feed" id="eventFeed" aria-live="polite"></div></aside>' +
     '</div>' +
-    '<section class="card panel" style="margin-top:14px"><h3>What you are watching</h3>' +
-      '<p>True real-time 3D store (Three.js, Diablo-style architecture): FULL 360° orbit camera like Google Earth with mouse/touch/keyboard (drag rotate any direction, WASD pan, Q/E rotate, R/F zoom, compass resets north, walls fade Diablo-style), ' +
-      'collision polygons on every shelf/wall with swept movement and hard agent separation, a decision brain per person (budget, price sensitivity, patience, shopping list, talking, queue abandonment), cashiers who restock when tills are empty and return when queues form, and causal economy feedback (price/promo/stock/queue/reputation all affect each other), ' +
-      'price-elastic footfall, promo-driven stock depletion, Erlang-style queueing at 1–4 tills, item-by-item ' +
-      'scanning with bag packing, and restockers who fetch the emptiest department first. ' +
-      'Honest label: procedural low-poly 3D, not photorealism — but every movement, queue and shelf number is really simulated.</p></section>',
+    '<section class="card panel" style="margin-top:14px"><h3>Test a store decision</h3>' +
+      '<p>Change prices, run a promotion, or adjust the number of open checkouts and restockers. Watch how queues, shelf stock and sales respond, then compare the trade-offs in the live metrics. The store uses simulated shoppers and stock, not live retail data.</p></section>',
     'livestore');
     startStoreSim(Infinity, { sandbox: true });
     document.getElementById('lsCamPrev').onclick = function () { cyclePreset(-1); };
@@ -1716,7 +1712,7 @@
        older Samsung Internet lacks importmap and silently fell back). */
     (window.FF3D ? Promise.resolve() : new Promise(function (resolve, reject) {
       var sc = document.createElement('script');
-      sc.src = 'store3d.bundle.js?v=20261221-locations1';
+      sc.src = 'store3d.bundle.js?v=20261221-carry1';
       sc.onload = resolve;
       sc.onerror = function () { reject(new Error('store3d.bundle.js failed to load')); };
       document.head.appendChild(sc);

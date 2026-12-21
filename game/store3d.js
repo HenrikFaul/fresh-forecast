@@ -1,4 +1,4 @@
-/* Fresh Forecast Live Store — true 3D (Diablo-style architecture)
+/* Fresh Forecast Live Store — 3D retail simulation
  * Three.js scene graph + OrbitControls camera + grid navmesh/A* agents.
  * Procedural store + instancing; varied articulated low-poly people.
  * Exposes window.FF3D { start(canvas, sim, hooks), stop(), preset(i),
@@ -420,6 +420,7 @@ function attachGLB(a){
     let action=null;
     if(tpl.animations&&tpl.animations.length){action=mixer.clipAction(tpl.animations[0]);action.play();}
     if(a.body.plane)a.body.plane.visible=false;
+    a.body.group.rotation.y=a.heading;
     a.body.group.add(model);
     a.body.glb=model;a.body.mixer=mixer;a.body.action=action;a.body.bones={};model.traverse(o=>{if(/^(Left|Right)(Arm|ForeArm|Hand)$/.test(o.name))a.body.bones[o.name]=o;});
   }catch(e){}
@@ -1201,11 +1202,34 @@ const PROP_MATS={
  yellow:new THREE.MeshStandardMaterial({color:0xf6c90e,roughness:0.6}),
  white:new THREE.MeshStandardMaterial({color:0xf4f1e8,roughness:0.7}),
 };
-function _groceries(b,seed,cx,cy,cz,spread){
- const r=mulberry(seed),cols=['red','yellow','leaf','white','orange','blue'];
- for(let i=0;i<7;i++){const x=cx+(r()-0.5)*spread,z=cz+(r()-0.5)*spread*1.5;
-   if(r()<0.5)b.box(cols[(r()*cols.length)|0],0.13,0.2,0.09,x,cy+0.08,z,r()*0.7-0.35);
-   else b.cyl(cols[(r()*cols.length)|0],0.04,0.24,x,cy+0.1,z);}}
+const CARGO_STYLE={produce:'leaf',bakery:'yellow',dairy:'white',meat:'red',frozen:'blue',drinks:'orange',promo:'red'};
+const cargoBox=new THREE.BoxGeometry(1,1,1),cargoBottle=new THREE.CylinderGeometry(0.5,0.5,1,8);
+function addCargoSlots(g,kind){
+ const cart=kind==='cart',crate=kind==='crate';
+ const cargo=new THREE.Group();cargo.name='cargo';
+ for(let i=0;i<6;i++){
+   const mesh=new THREE.Mesh(i%3===2?cargoBottle:cargoBox,PROP_MATS.white);
+   mesh.position.set((i%3-1)*(cart?0.133:0.105),cart?0.66:crate?0.27:-0.33,
+     (cart?0.42:0)+(i<3?-1:1)*(cart?0.13:0.065));
+   mesh.scale.set(crate?0.102:0.084,cart?0.19:crate?0.18:0.14,crate?0.108:0.087);
+   mesh.rotation.y=(i%3-1)*0.11;
+   mesh.visible=false;mesh.userData.sharedGeo=true;cargo.add(mesh);
+ }
+ g.add(cargo);
+}
+function cargoState(a){
+ if(a.crate)return Array(a.refillVisualCount||0).fill(a.restockDept);
+ const items=a.cargoItems||[];
+ return a.state==='queue'?items.slice(a.scanned||0):items;
+}
+function syncCargo(a){
+ const slots=a.prop.getObjectByName('cargo').children;
+ const load=cargoState(a);
+ for(let i=0;i<slots.length;i++){
+   slots[i].visible=i<load.length;
+   if(slots[i].visible)slots[i].material=PROP_MATS[CARGO_STYLE[load[i]]||'white'];
+ }
+}
 function buildCart(){
  if(_propCache.cart)return _propCache.cart.clone(true);
  const b=_bag();
@@ -1251,8 +1275,7 @@ function buildCart(){
  // THE GRIP: blue handle bar exactly at local origin height, hands land here
  b.cyl('blue',0.024,0.58,0,1.02,0,Math.PI/2);
  b.box('blue',0.34,0.30,0.03,0,0.82,0.10); // child-seat flap inside back face
- _groceries(b,41,0,0.58,0.48,0.34);
- const g=b.build(PROP_MATS);g.userData.kind='cart';
+ const g=b.build(PROP_MATS);g.userData.kind='cart';addCargoSlots(g,'cart');
  const sh=new THREE.Mesh(new THREE.PlaneGeometry(0.78,1.15),
    new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));
  sh.rotation.x=-Math.PI/2;sh.position.set(0.05,0.015,0.48);sh.renderOrder=1;g.add(sh);
@@ -1280,8 +1303,7 @@ function buildBasket(){
  }
  for(let i=0;i<=4;i++)b.bar('green',-bw,botY,lerpN2(-bd,bd,i/4),bw,botY,lerpN2(-bd,bd,i/4),0.008);
  b.cyl('dark',0.02,0.24,0,0,0,Math.PI/2); // grip in hand
- _groceries(b,97,0,botY+0.02,0,0.17);
- const g=b.build(PROP_MATS);g.userData.kind='basket';_propCache.basket=g;return g.clone(true);
+ const g=b.build(PROP_MATS);g.userData.kind='basket';addCargoSlots(g,'basket');_propCache.basket=g;return g.clone(true);
 }
 function buildCrate(){
  if(_propCache.crate)return _propCache.crate.clone(true);
@@ -1296,74 +1318,86 @@ function buildCrate(){
  b.box('woodDark',W-0.04,0.03,D-0.04,0,0.025,0); // base
  b.box('woodDark',0.03,0.05,0.16,W/2+0.008,H-0.06,0); // hand-hold lips
  b.box('woodDark',0.03,0.05,0.16,-W/2-0.008,H-0.06,0);
- // produce heaped above the rim: tomatoes / peppers / greens in rows
- const cols=['red','orange','leaf','red','yellow','leaf'];
- const r=mulberry(13);
- for(let i=0;i<4;i++)for(let j=0;j<3;j++){
-   const x=-0.20+i*0.135,z=-0.12+j*0.12;
-   b.ball(cols[(i+j*2)%cols.length],0.062+r()*0.014,x,H+0.035+((i+j)%2)*0.03,z);}
- for(let i=0;i<5;i++)b.ball('leaf',0.055,-0.22+i*0.11,H+0.10,(r()-0.5)*0.16,0.75);
- const g=b.build(PROP_MATS);g.userData.kind='crate';_propCache.crate=g;return g.clone(true);
+ const g=b.build(PROP_MATS);g.userData.kind='crate';addCargoSlots(g,'crate');_propCache.crate=g;return g.clone(true);
 }
-/* Anchor a prop to its agent in world space from heading + hand anchor.
- * Cart handle sits 0.34m ahead of the torso centre at grip height 1.02m;
- * basket grip in the right hand (0.40 right, 0.16 ahead, 0.82 high);
- * crate centre 0.40 ahead, base at 0.66 (belly height, hands on its sides).
- * Rotation always = heading: the prop is part of the body, never a
- * camera-facing plane pushed in front. */
-function placeProp(a,now){
+// Owned props inherit the character transform and lifetime. Photo sprites
+// have no hands to attach to; never show a detached foreground prop for them.
+function ownProp(a,prop){
+ a.prop=prop;a.prop.visible=false;
+ a.prop.name='owned-'+prop.userData.kind;a.body.group.add(prop);
+}
+function placeProp(a){
  if(!a.prop)return;
- const fx=Math.sin(a.heading),fz=Math.cos(a.heading),rx=-fz,rz=fx; // true right = forward x up
- const bob=a.moving?Math.abs(Math.sin(a.stride))*0.02:0;
- if(a.cart){a.prop.position.set(a.x+fx*0.34,0,a.z+fz*0.34);a.prop.rotation.set(0,a.heading,0);}
- else if(a.basket){a.prop.position.set(a.x+rx*0.40+fx*0.16,0.82+bob*0.6,a.z+rz*0.40+fz*0.16);
-   a.prop.rotation.set(a.moving?Math.sin(a.stride)*0.05:0,a.heading,a.moving?Math.sin(a.stride)*0.07:0);}
- else{ // crate (restocker / cashier helping out)
-   a.prop.position.set(a.x+fx*0.40,0.66+bob,a.z+fz*0.40);
-   a.prop.rotation.set(a.moving?-0.04:0,a.heading,0);}
+ const b=a.body,bones=b.bones;
+ a.prop.visible=!!(b.glb&&bones?.RightHand&&bones.RightArm&&
+   (a.basket||(bones.LeftHand&&bones.LeftArm))&&(a.cart||a.basket||a.crate));
+ if(!a.prop.visible)return;
+ const wave=a.moving?Math.sin(a.stride):0;
+ if(a.cart){
+   a.prop.position.set(0,0,0.34);
+   // A taller carrier uses the high-handle cart variant. Origin remains at
+   // floor level so the wheels stay grounded at every height.
+   const shoulder=b.group.worldToLocal(bones.RightArm.getWorldPosition(_v1)).y;
+   a.prop.scale.y=clamp((shoulder-0.40)/1.02,1,1.18);
+ }
+ else if(a.basket)a.prop.position.set(-0.33,0.81,0.12);
+ else a.prop.position.set(0,0.82,0.29);
+ a.prop.rotation.set(0,0,0);
+ poseArmsForProp(a);
+ if(a.basket){
+   // Anchor at the actual posed wrist, not an estimated world coordinate.
+   const grip=b.group.worldToLocal(bones.RightHand.getWorldPosition(_v1));
+   a.prop.position.copy(grip);
+   a.prop.rotation.set(wave*0.04,0,wave*0.045);
+ }
+ syncCargo(a);
 }
 /* Aim a GLB shoulder bone so the hand lands on its grip target.
  * Runs AFTER mixer.update each frame, blending the walk swing into a
  * carrying pose: both hands on cart handle / crate sides, right hand
  * on basket grip. Target is agent-local (right, up, forward). */
-const _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3(),_q1=new THREE.Quaternion(),_q2=new THREE.Quaternion();
-function aimBoneToward(bone,hand,target,blend){
- const cur=new THREE.Vector3(),des=new THREE.Vector3(),bp=new THREE.Vector3();
- bone.getWorldPosition(bp);hand.getWorldPosition(cur);cur.sub(bp);
- des.copy(target).sub(bp);
- if(cur.lengthSq()<1e-6||des.lengthSq()<1e-6)return;
- cur.normalize();des.normalize();
- const axis=new THREE.Vector3().crossVectors(cur,des);
- const sin=axis.length();if(sin<1e-4)return;
- axis.normalize();
- const ang=Math.atan2(sin,clamp(cur.dot(des),-1,1))*blend;
- const q=new THREE.Quaternion().setFromAxisAngle(axis,ang);
- const pq=new THREE.Quaternion();bone.parent.getWorldQuaternion(pq);
- bone.quaternion.premultiply(pq.clone().invert().multiply(q).multiply(pq));
- bone.updateMatrixWorld(true);
+const _v1=new THREE.Vector3();
+const _cur=new THREE.Vector3(),_des=new THREE.Vector3(),_bp=new THREE.Vector3(),_goal=new THREE.Vector3();
+const _shoulder=new THREE.Vector3(),_elbow=new THREE.Vector3(),_wrist=new THREE.Vector3();
+const _ray=new THREE.Vector3(),_pole=new THREE.Vector3();
+const _rot=new THREE.Quaternion(),_parentRot=new THREE.Quaternion(),_invRot=new THREE.Quaternion();
+function aimBoneToward(bone,joint,target){
+ const bp=bone.getWorldPosition(_bp);
+ const cur=joint.getWorldPosition(_cur).sub(bp),des=_des.copy(target).sub(bp);
+ if(cur.lengthSq()<1e-8||des.lengthSq()<1e-8)return;
+ const q=_rot.setFromUnitVectors(cur.normalize(),des.normalize());
+ const pq=bone.parent.getWorldQuaternion(_parentRot);
+ bone.quaternion.premultiply(_invRot.copy(pq).invert().multiply(q).multiply(pq));
 }
-function aimHand(a,side,lx,ly,lz,blend=0.94){
- const bones=a.body.bones;if(!bones)return;
- const sh=bones[side+'Arm'],fore=bones[side+'ForeArm'],hand=bones[side+'Hand'];
- if(!sh||!hand)return;
- // Anti-crossing guard: a left hand may only target the left half
- // (lx = right-coordinate, so left is negative), right hand the right half.
- lx=side==='Left'?Math.min(lx,-0.08):Math.max(lx,0.08);
- const fx=Math.sin(a.heading),fz=Math.cos(a.heading),rx=-fz,rz=fx; // true right = forward x up
- const target=new THREE.Vector3(a.x+rx*lx+fx*lz,ly,a.z+rz*lx+fz*lz);
- // Two-bone IK: shoulder aims the whole arm, then the forearm corrects
- // the remaining elbow bend from the walk clip so the HAND (not just the
- // arm direction) lands on the grip. One shoulder-only rotation left the
- // walk-cycle elbow bend in place and hands crossed over the handle.
- aimBoneToward(sh,hand,target,blend);
- if(fore)aimBoneToward(fore,hand,target,0.96);
- aimBoneToward(sh,hand,target,0.55); // final settle pass
+function aimHand(a,side,lx,ly,lz){
+ const bones=a.body.bones,sh=bones[side+'Arm'],fore=bones[side+'ForeArm'],hand=bones[side+'Hand'];
+ const target=a.prop.localToWorld(_goal.set(lx,ly,lz));
+ if(!fore){aimBoneToward(sh,hand,target);return;}
+ const start=sh.getWorldPosition(_shoulder),elbow=fore.getWorldPosition(_elbow),wrist=hand.getWorldPosition(_wrist);
+ const upper=start.distanceTo(elbow),lower=elbow.distanceTo(wrist);
+ const ray=_ray.copy(target).sub(start);
+ if(!upper||!lower||ray.lengthSq()<1e-8)return;
+ const d=clamp(ray.length(),Math.abs(upper-lower)+1e-4,upper+lower-1e-4);
+ ray.normalize();
+ // Elbows bend down and outward, without crossing the torso. Solve a
+ // two-link triangle at the actual model's arm lengths after animation.
+ const pole=_pole.set(side==='Left'?0.45:-0.45,-1,-0.27)
+   .transformDirection(a.body.group.matrixWorld);
+ pole.addScaledVector(ray,-pole.dot(ray)).normalize();
+ if(pole.lengthSq()<1e-8)pole.set(ray.z,0,-ray.x).normalize();
+ const reach=(upper*upper-lower*lower+d*d)/(2*d);
+ elbow.copy(start).addScaledVector(ray,reach).addScaledVector(pole,Math.sqrt(Math.max(0,upper*upper-reach*reach)));
+ aimBoneToward(sh,fore,elbow);
+ aimBoneToward(fore,hand,target);
 }
 function poseArmsForProp(a){
- if(!a.body.glb||!a.prop||!a.prop.visible)return;
- if(a.cart){aimHand(a,'Left',-0.23,1.02,0.34);aimHand(a,'Right',0.23,1.02,0.34);}
- else if(a.basket){aimHand(a,'Right',0.40,0.82,0.16);}
- else{aimHand(a,'Left',-0.30,0.90,0.40);aimHand(a,'Right',0.30,0.90,0.40);}
+ if(a.cart){aimHand(a,'Left',0.23,1.02,0);aimHand(a,'Right',-0.23,1.02,0);}
+ else if(a.basket){aimHand(a,'Right',0,0,0);}
+ else{aimHand(a,'Left',0.30,0.24,0);aimHand(a,'Right',-0.30,0.24,0);}
+}
+function releaseRestock(a){
+ a.phase=null;a.crate=false;a.refillVisualCount=0;
+ if(a.prop)a.prop.visible=false;
 }
 
 
@@ -1377,14 +1411,14 @@ function spawnAgent(kind,role,idx,x,z){
   const a={id:nextId++,staff,role:role||'customer',tillIdx:idx,restIdx:idx,params,
     x,z,vx:0,vz:0,heading:rng()*6.28,path:[],state:'enter',wait:rng()*0.8,
     speed:staff?1.15+rng()*0.3:params.speed,stride:rng()*6.28,body,visits:0,pickedItems:0,
-    cart:false,basket:false,prop:null,till:-1,slot:-1,faceTarget:null,phase:rng()*6.28,
+    cart:false,basket:false,prop:null,cargoItems:[],till:-1,slot:-1,faceTarget:null,phase:rng()*6.28,
     radius:AGENT_RADIUS.staff,fixed:false,visualHalfWidth:body.visualHalfWidth,spent:0,queueWaited:0,talkWith:null,bubble:null,bubbleUntil:0,
     mode:staff?(role==='cashier'?'till':'work'):'shop',idleAt:0,fatigue:params.fatigue||0};
   if(!staff){a.cart=params.basketTarget>=8?rng()<0.75:rng()<0.35;a.basket=!a.cart&&rng()<0.6;
     a.radius=a.cart?AGENT_RADIUS.cart:(a.basket?AGENT_RADIUS.basket:AGENT_RADIUS.customer);
-    if(a.cart){a.prop=buildCart();scene.add(a.prop);}
-    else if(a.basket){a.prop=buildBasket();scene.add(a.prop);}}
-  if(role==='restocker'){a.radius=AGENT_RADIUS.crate;a.crate=true;a.prop=buildCrate();a.prop.visible=false;scene.add(a.prop);}
+    if(a.cart)ownProp(a,buildCart());
+    else if(a.basket)ownProp(a,buildBasket());}
+  if(role==='restocker'){a.radius=AGENT_RADIUS.crate;ownProp(a,buildCrate());}
   agents.push(a);sim.agents=agents;attachGLB(a);return a;
 }
 function goTo(a,x,z,face){a.path=findPath(a.x,a.z,x,z);a.tx=x;a.tz=z;a.faceTarget=face??null;a.stuck=0;}
@@ -1441,7 +1475,7 @@ function pick(a){
     return false;}
   if(sim.stock[dept]>2){
     sim.stock[dept]=Math.max(0,sim.stock[dept]-(dept==='promo'?3.2:1.6));
-    a.pickedItems++;a.spent+=dec.shelfPrice;sim.picked++;
+    a.pickedItems++;a.cargoItems.push(dept);a.spent+=dec.shelfPrice;sim.picked++;
     if(dept==='promo')e.promoItems++;
     satisfy(a,dept==='promo'?0.03:0.012);decideCount('pick');
     if(sim.stock[dept]<22&&sim.t-(sim._eventAt[dept]||-99999)>20000){sim._eventAt[dept]=sim.t;
@@ -1507,10 +1541,11 @@ function decide(a,dt){
         if(a.idleAt>6&&hooks.openTills()>1){a.mode='restock';a.phase=null;decideCount('cashier-restock');}}
       else a.idleAt=0;
       if(active&&myQueue>0&&a.mode!=='till'){a.mode='till';a.phase=null;decideCount('cashier-return');
-        if(a.prop){a.prop.visible=false;a.crate=false;}}
+        releaseRestock(a);a.path=[];a.wait=0;}
       if(!active&&a.mode==='till')a.mode='restock';
       if(a.fatigue>0.92&&myQueue===0)a.mode='break';
       if(a.mode==='break'){
+        if(a.phase==='fetch'||a.phase==='refill'){releaseRestock(a);a.path=[];a.wait=0;}
         if(Math.hypot(a.x+20.5,a.z-6.5)>0.4&&arrived)goTo(a,-20.5+a.tillIdx,-6.5);
         if(a.fatigue<0.35)a.mode=active?'till':'restock';
         a.scanning=false;return;}
@@ -1541,11 +1576,14 @@ function decide(a,dt){
       return;
     }
     if(a.role==='restocker'){
-      if(a.restIdx>=p.restockers){a.mode='off';if(a.prop)a.prop.visible=false;
-        if(Math.hypot(a.x+20.5,a.z+10.5)>0.4&&arrived)goTo(a,-20.5+a.restIdx*1.2,-10.5);
+      if(a.restIdx>=p.restockers){
+        const wasWorking=a.mode!=='off';a.mode='off';releaseRestock(a);
+        const parkX=-20.5+a.restIdx*1.2;
+        if(wasWorking){a.path=[];a.wait=0;}
+        if(Math.hypot(a.x-parkX,a.z+10.5)>0.5&&(wasWorking||arrived))goTo(a,parkX,-10.5);
         return;}
       a.mode='work';
-      if(a.fatigue>0.92&&a.phase!=='refill'){a.mode='break';
+      if(a.fatigue>0.92&&a.phase!=='refill'){a.mode='break';releaseRestock(a);
         if(Math.hypot(a.x+20.5,a.z-6.5)>0.4&&arrived)goTo(a,-20.5+a.restIdx,-6.5);
         if(a.fatigue<0.35)a.mode='work';
         return;}
@@ -1572,7 +1610,7 @@ function decide(a,dt){
         sim.lostSales+=Math.max(1,a.pickedItems);
         if(sim.t-(sim._eventAt.abandon||-99999)>20000){sim._eventAt.abandon=sim.t;
           hooks.event('Queue abandoned','A '+a.params.segment+' customer left after '+Math.round(a.queueWaited)+'s wait with €'+a.spent.toFixed(0)+' basket.','#b4232a','↩');}
-        a.till=-1;a.slot=-1;a.state='exit';a.pickedItems=0;a.spent=0;
+        a.till=-1;a.slot=-1;a.state='exit';a.pickedItems=0;a.spent=0;a.cargoItems=[];
         goTo(a,17+rng()*2-1,14.6);return;}}
   }
   if(a.wait>0){a.wait-=dt;return;}
@@ -1622,7 +1660,7 @@ function decide(a,dt){
       e.basketSum+=a.basketEur||0;e.basketN++;}
     satisfy(a,a.queueWaited<a.params.patience*0.4?0.06:-0.04);
     decideCount('checkout');
-    a.pickedItems=0;a.spent=0;a.till=-1;a.slot=-1;a.state='pack';a.wait=0.9;
+    a.pickedItems=0;a.spent=0;a.cargoItems=[];a.till=-1;a.slot=-1;a.state='pack';a.wait=0.9;
     return;
   }
   if(a.state==='pack'){a.state='exit';goTo(a,17+rng()*2-1,14.6);return;}
@@ -1636,7 +1674,7 @@ function decide(a,dt){
     // recycle as a fresh customer with fresh parameters (new person)
     a.params=customerParams(rng);a.speed=a.params.speed;
     a.x=slot;a.z=14.7;a.vx=a.vz=0;a.state='enter';a.visits=0;
-    a.pickedItems=0;a.spent=0;resolvePolygons(a);
+    a.pickedItems=0;a.spent=0;a.cargoItems=[];resolvePolygons(a);
     if(sim.sandbox)sim.entered++;
     shopTarget(a);a.state='enter';a.wait=rng()*0.7;
   }
@@ -1649,20 +1687,21 @@ function restockBrain(a,dt,arrived){
     const rate=7*a.params.skill*(1-a.fatigue*0.4);
     if(sim.stock[a.restockDept]<97){
       sim.stock[a.restockDept]=Math.min(100,sim.stock[a.restockDept]+rate*0.5);
+      a.refillVisualCount=Math.max(1,Math.ceil(6*(97-sim.stock[a.restockDept])/a.refillVisualNeed));
       a.wait=0.55;return;}
     if(sim.t-(sim._eventAt['refill'+a.restockDept]||-99999)>25000){
       sim._eventAt['refill'+a.restockDept]=sim.t;
       hooks.event('Restocked '+(a.restockDept==='promo'?'promo island':deptById(a.restockDept).name),
         'Shelf back to '+Math.round(sim.stock[a.restockDept])+'% by '+(a.role==='cashier'?'cashier helping out':'restocker')+'.','#0b7a55','▣');}
     decideCount('restock');
-    a.phase=null;a.wait=0.5;if(a.prop)a.prop.visible=false;return;}
+    releaseRestock(a);a.wait=0.5;return;}
   if(a.phase==='fetch'){a.phase='refill';
     const d=a.restockDept;
     if(d==='promo')goTo(a,9.6+(a.restIdx||a.tillIdx)*1.2,5.35,0);
     else{const cs=[];for(let i=0;i<7;i++)cs.push(deptById(d).spot());
       const s=chooseBrowseSpot(cs,agents,a);goTo(a,s.x,s.z,s.face);}
-    if(a.prop)a.prop.visible=true;
-    else if(a.role==='cashier'){a.crate=true;a.prop=buildCrate();scene.add(a.prop);a.prop.visible=true;}
+    if(!a.prop)ownProp(a,buildCrate());
+    a.crate=true;a.refillVisualCount=6;a.refillVisualNeed=Math.max(1,97-sim.stock[d]);
     return;}
   a.restockDept=restockPriority(sim.stock,p.promo);
   if(sim.stock[a.restockDept]>88){ // shelves full: face shelves / patrol aisle
@@ -1772,7 +1811,7 @@ function stepAgents(dt){
   sim.penetrationEvents=penetrationEvents;sim.maxPenDepth=maxPenDepth;
   sim.overlapPairs=sep.pairs;
   if(agents.some(a=>a.dead)){agents.filter(a=>a.dead).forEach(a=>{
-      scene.remove(a.body.group);if(a.prop)scene.remove(a.prop);});
+      scene.remove(a.body.group);});
     agents=agents.filter(a=>!a.dead);sim.agents=agents;}
   // animate bodies
   const now=performance.now()/1000;
@@ -1793,10 +1832,10 @@ function stepAgents(dt){
       const gest=!a.moving&&(a.state==='shop'||a.talkWith||a.state==='queue');
       b.glb.rotation.z=gest?Math.sin(now*2.4+a.phase)*0.045:0;
       b.glb.position.y=gest?Math.abs(Math.sin(now*3+a.phase))*0.02:0;
-      placeProp(a,now);poseArmsForProp(a);
+      placeProp(a);
       continue;}
     if(b.plane){updatePhotoPerson(a,dt,now);
-      placeProp(a,now);
+      placeProp(a);
       continue;}
     b.legL.rotation.x=sw;b.legR.rotation.x=-sw;
     const browsing=!a.moving&&a.state==='shop'&&a.wait>0;
@@ -1813,7 +1852,7 @@ function stepAgents(dt){
     b.group.position.set(a.x,bob,a.z);b.group.rotation.y=a.heading;
     b.torso.rotation.x=a.moving?0.07:(browsing?0.16:0.02);
     b.headG.rotation.y=a.moving?0:Math.sin(now*0.7+a.phase)*0.28;
-    placeProp(a,now);
+    placeProp(a);
   }
   // checkout FX: belt items, scanner flash, bag fill
   TILLS.forEach((tx,ti)=>{

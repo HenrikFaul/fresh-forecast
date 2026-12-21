@@ -159,8 +159,8 @@ export const AGENT_RADIUS = { staff: 0.38, customer: 0.38, basket: 0.44, cart: 0
 export function visualCircles(a) {
   // Mirrors the real 3D prop extents in store3d.js placeProp():
   // cart handle 0.34 ahead, body to 1.29 ahead, 0.60 wide;
-  // basket grip 0.40 right / 0.16 ahead, 0.46x0.32 body;
-  // crate centre 0.40 ahead, 0.58x0.40 body.
+  // basket grip 0.33 right / 0.12 ahead, 0.46x0.32 body;
+  // crate centre 0.29 ahead, 0.58x0.40 body.
   const fx = Math.sin(a.heading || 0), fz = Math.cos(a.heading || 0);
   const rx = -fz, rz = fx; // true right = forward x up (was mirrored: basket/collision on left, right arm crossed over)
   const cs = [{ x: a.x, z: a.z, r: a.visualHalfWidth || 0.32 }];
@@ -168,9 +168,9 @@ export function visualCircles(a) {
     cs.push({ x: a.x + fx * 0.52, z: a.z + fz * 0.52, r: 0.34 });
     cs.push({ x: a.x + fx * 0.95, z: a.z + fz * 0.95, r: 0.38 });
   } else if (a.basket) {
-    cs.push({ x: a.x + rx * 0.40 + fx * 0.16, z: a.z + rz * 0.40 + fz * 0.16, r: 0.28 });
+    cs.push({ x: a.x + rx * 0.33 + fx * 0.12, z: a.z + rz * 0.33 + fz * 0.12, r: 0.28 });
   } else if (a.crate) {
-    cs.push({ x: a.x + fx * 0.40, z: a.z + fz * 0.40, r: 0.37 });
+    cs.push({ x: a.x + fx * 0.29, z: a.z + fz * 0.29, r: 0.37 });
   }
   return cs;
 }
