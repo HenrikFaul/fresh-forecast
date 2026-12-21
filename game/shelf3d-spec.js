@@ -1297,22 +1297,25 @@ export function buildCheckout(THREE, opts = {}) {
   group.add(sign);
 
   // cashier screen (dynamic canvas, redrawn only on content change)
-  let screenState = { lines: [], total: 0, open: true };
+  let screenState = { lines: [], total: 0, open: true, draining: false, locale: null };
+  const panelText=(hu,en,de)=>screenState.locale==='de'?de:screenState.locale==='en'?en:hu;
+  const panelMoney=n=>opts.money?opts.money(n):(Number(n).toLocaleString('hu-HU')+' Ft');
   const screenTex = canvasTexture(THREE, 512, 384, (g, w, h) => {
     g.fillStyle = '#0b2a52'; g.fillRect(0, 0, w, h);
     g.fillStyle = '#ffd21a'; g.fillRect(0, 0, w, 52);
     g.fillStyle = '#0b2a52'; g.font = '900 34px system-ui'; g.textAlign = 'left';
     g.fillText('LÉDA', 18, 38);
     g.textAlign = 'right'; g.font = '800 26px system-ui';
-    g.fillText(screenState.open ? (index + 1) + '. kassza' : 'ZÁRVA', w - 18, 37);
+    g.fillText(screenState.draining?panelText('UTOLSÓ KOSÁR','LAST BASKET','LETZTER EINKAUF'):
+      screenState.open?panelText((index+1)+'. kassza','Till '+(index+1),'Kasse '+(index+1)):panelText('ZÁRVA','CLOSED','GESCHLOSSEN'), w - 18, 37);
     g.fillStyle = '#fff'; g.font = '600 25px system-ui'; g.textAlign = 'left';
     screenState.lines.slice(-7).forEach((ln, i) => {
       g.fillText(ln.name, 18, 96 + i * 34, 330);
-      g.textAlign = 'right'; g.fillText(ln.price + ' Ft', w - 18, 96 + i * 34);
+      g.textAlign = 'right'; g.fillText(panelMoney(ln.price), w - 18, 96 + i * 34);
       g.textAlign = 'left';
     });
     g.fillStyle = '#2eff7a'; g.font = '900 46px system-ui'; g.textAlign = 'right';
-    g.fillText(screenState.total.toLocaleString('hu-HU') + ' Ft', w - 18, h - 24);
+    g.fillText(panelMoney(screenState.total), w - 18, h - 24);
   });
   const screenGroup = new THREE.Group();
   screenGroup.position.set(0.66, 1.64, 0.70); screenGroup.rotation.y = Math.PI / 2;
@@ -1324,9 +1327,9 @@ export function buildCheckout(THREE, opts = {}) {
   const custTex = canvasTexture(THREE, 384, 192, (g, w, h) => {
     g.fillStyle = '#0b2a52'; g.fillRect(0, 0, w, h);
     g.fillStyle = '#ffd21a'; g.font = '800 30px system-ui'; g.textAlign = 'left';
-    g.fillText(screenState.open ? 'Fizetendő' : 'Kassza zárva', 16, 44);
+    g.fillText(screenState.open ? panelText('Fizetendő','Amount due','Zu zahlen') : panelText('Kassza zárva','Till closed','Kasse geschlossen'), 16, 44);
     g.fillStyle = '#2eff7a'; g.font = '900 64px system-ui';
-    g.fillText(screenState.total.toLocaleString('hu-HU') + ' Ft', 16, 128);
+    g.fillText(panelMoney(screenState.total), 16, 128);
   });
   const custDisplay = new THREE.Mesh(new THREE.PlaneGeometry(0.50, 0.28),
     new THREE.MeshStandardMaterial({ map: custTex.tex, emissive: 0xffffff,
@@ -1338,7 +1341,7 @@ export function buildCheckout(THREE, opts = {}) {
     g.fillStyle = '#14202e'; g.fillRect(0, 0, w, h);
     g.fillStyle = '#bfe6ff'; g.fillRect(12, 12, w - 24, 62);
     g.fillStyle = '#0b2a52'; g.font = '900 22px system-ui'; g.textAlign = 'center';
-    g.fillText(screenState.total + ' Ft', w / 2, 52);
+    g.fillText(panelMoney(screenState.total), w / 2, 52);
     g.strokeStyle = '#2eff7a'; g.lineWidth = 5;
     for (let r = 12; r <= 30; r += 9) {
       g.beginPath(); g.arc(w / 2 - 18, 118, r, -0.7, 0.7); g.stroke(); }
@@ -1423,16 +1426,17 @@ export function buildCheckout(THREE, opts = {}) {
     group, source: 'procedural',
     parts: { belt, scanner, beam, lamp, sign, screen: screenGroup,
       custDisplay, cardTerminal, divider, bag, bagItems, beltItems },
-    setOpen(open) {
-      state.open = open; screenState.open = open;
-      lampMat.color.set(open ? 0x2eff7a : 0xff4455);
-      lampMat.emissive.set(open ? 0x2eff7a : 0xff4455);
+    setOpen(open, draining=false) {
+      state.open = open; screenState.open = open; screenState.draining=draining;
+      const light=draining?0xffb020:open?0x2eff7a:0xff4455;
+      lampMat.color.set(light);lampMat.emissive.set(light);
       refreshScreens();
     },
     setHelp(on) { state.help = on; },
+    setLocale(locale){screenState.locale=locale;refreshScreens();},
     setScreen(lines, totalFt) {
       screenState.lines = lines || [];
-      screenState.total = Math.round(totalFt || 0);
+      screenState.total = opts.money?Number(totalFt||0):Math.round(totalFt||0);
       refreshScreens();
     },
     setBagFill(frac) {
@@ -1441,6 +1445,25 @@ export function buildCheckout(THREE, opts = {}) {
       bagItems.visible = state.bagFill > 0.55;
     },
     scanPulse() { state.scanFlash = 1; },
+    setLiveService(head,fx) {
+      const active=!!head, prior=state.serviceHead;
+      if(prior!==head||!active){
+        state.scanFlash=0;
+        state.lastLiveFx=null;
+      }
+      state.serviceHead=head;
+      if(fx&&active&&fx!==state.lastLiveFx)handle.scanPulse();
+      state.lastLiveFx=active?fx:null;
+      handle.setBagFill(active?(head.scanned||0)/Math.max(1,head.items):0);
+      if(!active||!fx)handle.setScreen([],0);
+      else {
+        const name=panelText('Tétel','Item','Artikel')+' '+fx.scanned+'/'+fx.items;
+        handle.setScreen([{name,price:fx.price}],fx.total);
+      }
+    },
+    visualState(){return {active:!!state.serviceHead,total:screenState.total,
+      bagFill:state.bagFill,beltItems:beltItems.filter(m=>m.visible).length,
+      flash:state.scanFlash,draining:screenState.draining};},
     /* state: { running, dividerZ } — running drives belt + item flow;
      * onScan callback fires as each pooled item crosses the scanner. */
     update(dt, st = {}) {
@@ -1460,6 +1483,19 @@ export function buildCheckout(THREE, opts = {}) {
       const divTarget = st.dividerZ ?? (state.beltRunning ? -0.2 : -1.25);
       divider.position.z += clamp(divTarget - divider.position.z, -dt * 0.5, dt * 0.5);
       // belt items: spawn -> travel -> scan flash -> slide to bagging -> sink
+      if(st.live){
+        // Paint just the unscanned items; decoration never produces a second scan.
+        const remaining=Math.max(0,(state.serviceHead?.items||0)-(state.serviceHead?.scanned||0));
+        beltItems.forEach((m,i)=>{
+          m.visible=i<Math.min(remaining,4);
+          m.userData.phase='idle';m.userData.t=0;
+          if(m.visible){
+            m.position.set(-0.55+(i%2===0?-0.14:0.14),1.055,-0.10-i*0.39);
+            m.rotation.y=(i%2===0?0.12:-0.08);
+          }
+        });
+        return;
+      }
       if (state.beltRunning) {
         state.spawnT -= dt;
         if (state.spawnT <= 0) {
@@ -1730,6 +1766,15 @@ export function buildCheckoutSet(THREE, opts = {}) {
       const openTills = st.openTills ?? tills.length;
       tills.forEach((h, ti) => {
         const fx = st.scanFx?.[ti];
+        if(st.heads){
+          const head=st.heads[ti];
+          h.setLocale(st.locale);
+          h.setOpen(ti<openTills||!!head,ti>=openTills&&!!head);
+          h.setHelp(!!st.help?.[ti]);
+          h.setLiveService(head,fx);
+          h.update(dt,{live:true,running:head?.checkoutPhase==='scanning'});
+          return;
+        }
         h.setOpen(ti < openTills);
         h.setHelp(!!st.help?.[ti]);
         const running = !!fx && performance.now() - fx.at < 4000 && ti < openTills;

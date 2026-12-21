@@ -23,3 +23,10 @@
 - The illustrated landing from before the localization redesign is back: blue application banner, Fresh Forecast wordmark, isometric shop, yellow actions, signal cards, and tool shortcuts. The small-screen layout puts the illustration after the main actions and before optional controls. The language switch, current demo links and independent/synthetic data notice remain.
 - The 2D fallback used to book a paid order without a cashier. It now scans and charges only when the cashier is at the counter, pauses if they leave, and lets the last active order finish when a lane closes. Unserved customers move to an open lane with their priced basket. Each lane uses six distinct slots; full lanes record refused baskets as lost units, not sales.
 - The fallback uses the actual number of picks, including a one-item basket, rather than adding two placeholders back into the price. It remains a simplified reference, not the SKU-level 3D model.
+
+## 3D checkout visuals: scanning, closing and reuse
+
+- The GLB cashier previously skipped scan posing entirely. The working cashier now performs a short reach using their rig's actual arm lengths while the register scans, and returns to their previous animation/stance when scanning ends. Props and feet retain their existing placement.
+- The active till's visible products now come from unscanned basket quantities rather than a repeating decorative loop that emitted false scanner flashes. The display, bag, belt and scanner clear together after payment; a closed lane that is finishing a transaction has its own amber state.
+- Register flashes and screen amounts use known picked item prices and their running total, with live EUR formatting for the selected locale. The paid ledger remains unchanged and is still booked once after all scans and the payment delay.
+- Browser checks use actual GLB staff in software WebGL. Shoppers are positioned at the counter for the test so it isolates visuals, payment and reuse. Normal cart navigation is checked separately.

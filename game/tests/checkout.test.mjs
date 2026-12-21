@@ -99,3 +99,19 @@ test('non-sandbox journey checks out but does not book sandbox ledger', () => {
   f.until(() => f.agent.state === 'pack');
   assert.deepEqual([f.agent.scanned, f.sim.salesEur, f.sim.served, f.e.marginEur, f.e.basketN, f.checkoutEvents], [8, 0, 0, 0, 0, 1]);
 });
+
+test('checkout visual totals follow exact line prices and clear on payment',()=>{
+  const f=fixture();
+  f.agent.checkoutPrices=[1,2.75,3.25,4,5,6,8,10];
+  f.until(()=>f.agent.scanned===2);
+  assert.equal(f.scanFx[0].price,2.75);
+  assert.equal(f.scanFx[0].total,3.75);
+  assertUnpaid(f);
+  f.until(()=>f.agent.checkoutPhase==='payment');
+  assert.equal(f.scanFx[0].total,40);
+  assertUnpaid(f);
+  f.until(()=>f.sim.served===1);
+  assert.equal(f.scanFx[0],undefined);
+  assert.equal(f.sim.salesEur,40);
+  assert.equal(f.checkoutEvents,1);
+});

@@ -1109,7 +1109,7 @@ function buildStore(){
     if(shelf3d&&shelf3d.group)scene.add(shelf3d.group);
   }catch(e){shelf3d=null;}
   try{
-    checkoutSet=buildCheckoutSet(THREE,{});
+    checkoutSet=buildCheckoutSet(THREE,{money:saleCurrency});
     if(checkoutSet&&checkoutSet.group)scene.add(checkoutSet.group);
   }catch(e){checkoutSet=null;}
   loadGLBs();
@@ -1378,8 +1378,12 @@ function aimBoneToward(bone,joint,target){
  bone.quaternion.premultiply(_invRot.copy(pq).invert().multiply(q).multiply(pq));
 }
 function aimHand(a,side,lx,ly,lz){
- const bones=a.body.bones,sh=bones[side+'Arm'],fore=bones[side+'ForeArm'],hand=bones[side+'Hand'];
  const target=a.prop.localToWorld(_goal.set(lx,ly,lz));
+ aimHandAt(a,side,target);
+}
+function aimHandAt(a,side,target){
+ const bones=a.body.bones,sh=bones[side+'Arm'],fore=bones[side+'ForeArm'],hand=bones[side+'Hand'];
+ if(!sh||!hand)return;
  if(!fore){aimBoneToward(sh,hand,target);return;}
  const start=sh.getWorldPosition(_shoulder),elbow=fore.getWorldPosition(_elbow),wrist=hand.getWorldPosition(_wrist);
  const upper=start.distanceTo(elbow),lower=elbow.distanceTo(wrist);
@@ -1403,6 +1407,25 @@ function poseArmsForProp(a){
  else if(a.basket){aimHand(a,'Right',0,0,0);}
  else{aimHand(a,'Left',0.30,0.24,0);aimHand(a,'Right',-0.30,0.24,0);}
 }
+// A short handheld scan gesture, constrained to the clerk's own reach.
+function poseCashierScan(c,customer){
+ const b=c.body,upper=b.bones.RightArm,fore=b.bones.RightForeArm;
+ if(!upper||!fore||!b.bones.RightHand)return;
+ if(!b.scanArmRest)b.scanArmRest=[upper.quaternion.clone(),fore.quaternion.clone()];
+ else {b.scanArmRest[0].copy(upper.quaternion);b.scanArmRest[1].copy(fore.quaternion);}
+ b.scanArmOverride=true;
+ const phase=clamp(customer.scanT/scanIntervalSec(c.params),0,1);
+ const stroke=(1-Math.cos(phase*Math.PI*2))/2;
+ b.group.localToWorld(_goal.set(lerp(-0.43,-0.23,stroke),lerp(1.05,1.16,stroke),lerp(0.31,0.51,stroke)));
+ aimHandAt(c,'Right',_goal);
+}
+function restoreCashierArm(b){
+ if(!b.scanArmOverride)return;
+ b.bones.RightArm.quaternion.copy(b.scanArmRest[0]);
+ b.bones.RightForeArm.quaternion.copy(b.scanArmRest[1]);
+ b.scanArmOverride=false;
+}
+const saleCurrency=value=>window.FFL10n?.currency(value,'EUR',2)??('€'+Number(value).toFixed(2));
 function releaseRestock(a){
  a.phase=null;a.crate=false;a.refillVisualCount=0;
  if(a.prop)a.prop.visible=false;
@@ -1420,7 +1443,7 @@ function spawnAgent(kind,role,idx,x,z){
     x,z,vx:0,vz:0,heading:rng()*6.28,path:[],state:'enter',wait:rng()*0.8,
     speed:staff?1.15+rng()*0.3:params.speed,stride:rng()*6.28,body,visits:0,pickedItems:0,
     cart:false,basket:false,prop:null,cargoItems:[],till:-1,slot:-1,faceTarget:null,phase:rng()*6.28,
-    radius:AGENT_RADIUS.staff,fixed:false,visualHalfWidth:body.visualHalfWidth,spent:0,queueWaited:0,talkWith:null,bubble:null,bubbleUntil:0,
+    radius:AGENT_RADIUS.staff,fixed:false,visualHalfWidth:body.visualHalfWidth,spent:0,checkoutPrices:[],queueWaited:0,talkWith:null,bubble:null,bubbleUntil:0,
     mode:staff?(role==='cashier'?'till':'work'):'shop',idleAt:0,fatigue:params.fatigue||0};
   if(!staff){a.cart=params.basketTarget>=8?rng()<0.75:rng()<0.35;a.basket=!a.cart&&rng()<0.6;
     a.radius=a.cart?AGENT_RADIUS.cart:(a.basket?AGENT_RADIUS.basket:AGENT_RADIUS.customer);
@@ -1446,7 +1469,7 @@ function sendUnserved(a){
   econ().abandoned++;decideCount('queue-full');satisfy(a,-0.22);
   sim.lostSales+=a.pickedItems;
   a.till=-1;a.slot=-1;a.state='exit';a.pickedItems=0;a.spent=0;a.cargoItems=[];
-  a.wait=0;goTo(a,17+rng()*2-1,14.6);
+  a.checkoutPrices=[];a.wait=0;goTo(a,17+rng()*2-1,14.6);
 }
 function joinQueue(a,transfer=false){
   const waits=expectedWaits(),counts=[0,0,0,0];
@@ -1456,7 +1479,7 @@ function joinQueue(a,transfer=false){
     if(counts[t]<QUEUE_CAPACITY&&(till<0||waits[t]<waits[till]))till=t;
   }
   if(till<0){sendUnserved(a);return;}
-  a.till=till;a.slot=counts[till];a.state='queue';a.checkoutPhase='waiting';a.scanned=0;a.scanT=0;a.paymentT=0;
+  a.till=till;a.slot=counts[till];a.state='queue';a.checkoutPhase='waiting';a.scanned=0;a.scanT=0;a.paymentT=0;a.scanTotal=0;
   if(!transfer)a.queueWaited=0;
   a.expectedWait=waits[till];a.wait=0;
   a.items=a.pickedItems;
@@ -1495,7 +1518,7 @@ function pick(a){
     return false;}
   if(sim.stock[dept]>2){
     sim.stock[dept]=Math.max(0,sim.stock[dept]-(dept==='promo'?3.2:1.6));
-    a.pickedItems++;a.cargoItems.push(dept);a.spent+=dec.shelfPrice;sim.picked++;
+    a.pickedItems++;a.cargoItems.push(dept);a.spent+=dec.shelfPrice;a.checkoutPrices.push(dec.shelfPrice);sim.picked++;
     if(dept==='promo')e.promoItems++;
     satisfy(a,dept==='promo'?0.03:0.012);decideCount('pick');
     if(sim.stock[dept]<22&&sim.t-(sim._eventAt[dept]||-99999)>20000){sim._eventAt[dept]=sim.t;
@@ -1575,6 +1598,7 @@ function decide(a,dt){
       if(active&&myQueue>0&&a.mode!=='till'){a.mode='till';a.phase=null;decideCount('cashier-return');
         releaseRestock(a);a.path=[];a.wait=0;}
       if(!active&&a.mode==='till')a.mode='restock';
+      if(a.mode!=='till')a.scanning=false;
       if(a.fatigue>0.92&&myQueue===0)a.mode='break';
       if(a.mode==='break'){
         if(a.phase==='fetch'||a.phase==='refill'){releaseRestock(a);a.path=[];a.wait=0;}
@@ -1642,7 +1666,7 @@ function decide(a,dt){
         sim.lostSales+=Math.max(1,a.pickedItems);
         if(sim.t-(sim._eventAt.abandon||-99999)>20000){sim._eventAt.abandon=sim.t;
           hooks.event('Queue abandoned','A '+a.params.segment+' customer left after '+Math.round(a.queueWaited)+'s wait with €'+a.spent.toFixed(0)+' basket.','#b4232a','↩');}
-        a.till=-1;a.slot=-1;a.state='exit';a.pickedItems=0;a.spent=0;a.cargoItems=[];
+        a.till=-1;a.slot=-1;a.state='exit';a.pickedItems=0;a.spent=0;a.cargoItems=[];a.checkoutPrices=[];
         goTo(a,17+rng()*2-1,14.6);return;}}
   }
   if(a.wait>0){a.wait-=dt;return;}
@@ -1676,7 +1700,9 @@ function decide(a,dt){
       const interval=scanIntervalSec(cashier.params);
       while(a.scanned<a.items&&a.scanT>=interval){
         a.scanT-=interval;a.scanned++;
-        scanFx[a.till]={at:performance.now(),price:a.basketEur/Math.max(1,a.items),scanned:a.scanned,items:a.items};
+        const price=a.checkoutPrices?.[a.scanned-1]??(a.basketEur/Math.max(1,a.items));
+        a.scanTotal=(a.scanTotal||0)+price;
+        scanFx[a.till]={at:performance.now(),price,total:a.scanTotal,scanned:a.scanned,items:a.items};
       }
       if(a.scanned>=a.items){a.checkoutPhase='payment';a.scanT=0;}
       return;
@@ -1692,7 +1718,8 @@ function decide(a,dt){
       e.basketSum+=a.basketEur||0;e.basketN++;}
     satisfy(a,a.queueWaited<a.params.patience*0.4?0.06:-0.04);
     decideCount('checkout');
-    a.pickedItems=0;a.spent=0;a.cargoItems=[];a.till=-1;a.slot=-1;a.state='pack';a.wait=0.9;
+    delete scanFx[a.till];
+    a.pickedItems=0;a.spent=0;a.cargoItems=[];a.checkoutPrices=[];a.till=-1;a.slot=-1;a.state='pack';a.wait=0.9;
     return;
   }
   if(a.state==='pack'){a.state='exit';goTo(a,17+rng()*2-1,14.6);return;}
@@ -1706,7 +1733,7 @@ function decide(a,dt){
     // recycle as a fresh customer with fresh parameters (new person)
     a.params=customerParams(rng);a.speed=a.params.speed;
     a.x=slot;a.z=14.7;a.vx=a.vz=0;a.state='enter';a.visits=0;
-    a.pickedItems=0;a.spent=0;a.cargoItems=[];resolvePolygons(a);
+    a.pickedItems=0;a.spent=0;a.cargoItems=[];a.checkoutPrices=[];resolvePolygons(a);
     if(sim.sandbox)sim.entered++;
     shopTarget(a);a.state='enter';a.wait=rng()*0.7;
   }
@@ -1847,6 +1874,9 @@ function stepAgents(dt){
   if(agents.some(a=>a.dead)){agents.filter(a=>a.dead).forEach(a=>{
       scene.remove(a.body.group);});
     agents=agents.filter(a=>!a.dead);sim.agents=agents;}
+  // Register visuals come from the same head-of-queue state as the ledger.
+  const checkoutHeads=[null,null,null,null];
+  for(const a of agents)if(inFlightCheckout(a)&&a.till>=0)checkoutHeads[a.till]=a;
   // animate bodies
   const now=performance.now()/1000;
   for(const a of agents){
@@ -1858,6 +1888,7 @@ function stepAgents(dt){
       a.heading+=diff*Math.min(1,dt*5);}
     const b=a.body,sw=a.moving?Math.sin(a.stride)*0.62:0;
     if(b.glb){b.group.position.set(a.x,0,a.z);b.group.rotation.y=a.heading;
+      restoreCashierArm(b);
       if(b.action){
         const speed=a.gaitSpeed||0;
         const weight=clamp((speed-0.08)/0.28,0,1);
@@ -1870,6 +1901,10 @@ function stepAgents(dt){
       // The character origin remains grounded. Whole-rig idle bob and sway
       // lifted or tilted both feet and fought the carrier's floor reference.
       placeProp(a);
+      const customer=a.role==='cashier'?checkoutHeads[a.tillIdx]:null;
+      if(customer?.checkoutPhase==='scanning'&&cashierAtTill(a,a.tillIdx)&&!a.moving&&!a.prop?.visible){
+        poseCashierScan(a,customer);
+      }
       continue;}
     if(b.plane){updatePhotoPerson(a,dt,now);
       placeProp(a);
@@ -1891,15 +1926,6 @@ function stepAgents(dt){
     b.headG.rotation.y=a.moving?0:Math.sin(now*0.7+a.phase)*0.28;
     placeProp(a);
   }
-  // checkout FX: belt items, scanner flash, bag fill
-  TILLS.forEach((tx,ti)=>{
-    const fx=scanFx[ti],scanner=scene.getObjectByName('scanner'+ti),
-          bag=scene.getObjectByName('bag'+ti),lamp=scene.getObjectByName('lamp'+ti);
-    const open=ti<hooks.openTills();
-    if(lamp)lamp.material=mat(open?0x2eff7a:0xff4455,0.4);
-    if(scanner)scanner.material.emissiveIntensity=fx&&performance.now()-fx.at<260?3.2:0.4;
-    if(bag&&fx)bag.scale.y=0.25+0.75*(fx.scanned/Math.max(1,fx.items));
-  });
   // stock visuals
   if(promoStack)promoStack.count=hooks.params().promo?Math.round(36*clamp(sim.stock.promo,0,100)/100):0;
   const burst=scene.getObjectByName('burst');
@@ -1911,7 +1937,7 @@ function stepAgents(dt){
   if(deptStockMesh.drinks)deptStockMesh.drinks.count=Math.round(72*clamp(sim.stock.drinks,0,100)/100);
   try{if(shelf3d){if(shelf3d.setAllStock)shelf3d.setAllStock(sim.stock);
     if(shelf3d.update)shelf3d.update(dt,camera);}}catch(e){}
-  try{if(checkoutSet&&checkoutSet.update)checkoutSet.update(dt,{scanFx,openTills:hooks.openTills()});}catch(e){}
+  try{if(checkoutSet&&checkoutSet.update)checkoutSet.update(dt,{scanFx,heads:checkoutHeads,openTills:hooks.openTills(),locale:window.FFL10n?.locale||'en'});}catch(e){}
 }
 
 
@@ -2175,7 +2201,7 @@ function projectLabels(stage){
     el.style.display='block';el.style.opacity=bubbleOpacity.toFixed(3);
     el.style.left=((_v.x*0.5+0.5)*r.width)+'px';
     el.style.top=((-_v.y*0.5+0.5)*r.height-(performance.now()-fx.at)/28)+'px';
-    el.textContent='€'+fx.price.toFixed(2)+' · '+fx.scanned+'/'+fx.items;});
+    el.textContent=saleCurrency(fx.price)+' · '+fx.scanned+'/'+fx.items;});
   const talking=agents.filter(a=>a.bubble&&sim.t<a.bubbleUntil);
   bubblePool.forEach((el,i)=>{
     const a=talking[i];
@@ -2364,6 +2390,7 @@ window.FF3D={start,stop,preset,zoomBy:(f)=>zoomBy(f),zoomTo:(d)=>setZoomTarget(d
     visualOverlap:visualOverlapPairs(agents),
     talking:agents.filter(a=>a.state==='talk').length,
     cashierModes:agents.filter(a=>a.role==='cashier').map(a=>a.mode),
+    checkoutVisuals:checkoutSet?.tills.map(t=>t.visualState?.())??[],
     econ:sim&&sim.econ?{reputation:Math.round(sim.econ.reputation*100)/100,
       satisfaction:Math.round(sim.econ.satisfaction*100)/100,
       abandoned:sim.econ.abandoned,talks:sim.econ.talks,compares:sim.econ.compares,
