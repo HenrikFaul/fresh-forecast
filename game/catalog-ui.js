@@ -115,14 +115,30 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function fmtHUF(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Ft'; }
+  function fmtHUF(n) { return global.FFL10n ? global.FFL10n.currency(Number(n), 'HUF') : String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Ft'; }
   function fmtPct(v, digits) {
     var d = digits == null ? 1 : digits;
-    return (v > 0 ? '+' : '') + v.toFixed(d) + '%';
+    var localized = global.FFL10n ? global.FFL10n.number(v, {minimumFractionDigits:d, maximumFractionDigits:d}) : v.toFixed(d);
+    return (v > 0 ? '+' : '') + localized + '%';
   }
   function norm(s) {
     return String(s || '').toLowerCase()
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+  function displayName(p, locale) {
+    if (locale === 'de' && global.FF_PRODUCT_DE && global.FF_PRODUCT_DE[p.id]) return global.FF_PRODUCT_DE[p.id];
+    return (locale === 'hu' ? p.name : p.nameEn) || p.name || p.id;
+  }
+  var unitNames = {
+    doboz:['box','Packung'], db:['pc','Stück'], csomag:['pack','Packung'],
+    zsák:['bag','Sack'], üveg:['bottle','Flasche'], tekercs:['roll','Rolle'],
+    pár:['pair','Paar'], készlet:['set','Set'], garnitúra:['set','Garnitur'],
+    palack:['bottle','Flasche']
+  };
+  function displayUnit(unit, locale) {
+    var match = /^(\d+ )?(.*)$/.exec(unit || '');
+    if (locale === 'hu' || !match || !unitNames[match[2]]) return unit;
+    return (match[1] || '') + unitNames[match[2]][locale === 'de' ? 1 : 0];
   }
 
   var SORTS = {
@@ -137,14 +153,18 @@
   function filterCatalog(catalog, state) {
     var q = norm(state.query);
     var out = catalog.filter(function (p) {
-      if (state.category && state.category !== 'all' && p.category !== state.category) return false;
+      if (state.category && !['all','hero','parkside'].includes(state.category) && p.category !== state.category) return false;
       if (state.category === 'hero' && !p.hero) return false;
       if (state.category === 'parkside' && !p.parkside) return false;
       if (!q) return true;
       return norm(p.name).indexOf(q) >= 0 || norm(p.nameEn).indexOf(q) >= 0 ||
-             norm(p.id).indexOf(q) >= 0;
+             norm(p.id).indexOf(q) >= 0 || norm(displayName(p,'de')).indexOf(q) >= 0;
     });
-    out.sort(SORTS[state.sort] || SORTS['name-asc']);
+    var locale = state.locale || 'hu';
+    var collator = new Intl.Collator(locale, {numeric:true, sensitivity:'base'});
+    out.sort(state.sort === 'name-asc' || !SORTS[state.sort]
+      ? function(a,b) { return collator.compare(displayName(a,locale),displayName(b,locale)); }
+      : SORTS[state.sort]);
     return out;
   }
 
@@ -152,11 +172,12 @@
     opts = opts || {};
     var catalog = opts.catalog || global.FF_CATALOG || [];
     var categories = opts.categories || global.FF_CATEGORIES || [];
-    var lang = opts.lang === 'en' ? 'en' : 'hu';
+    var lang = global.FFL10n || opts.lang === 'en' ? 'en' : 'hu';
+    function locale() { return global.FFL10n ? global.FFL10n.locale : lang; }
     var pageSize = opts.pageSize || 60;
     var showPriceControls = opts.showPriceControls !== false;
     var state = { query: '', category: opts.initialCategory || 'all',
-                  sort: 'name-asc', shown: pageSize, selectedId: null };
+                  sort: 'name-asc', shown: pageSize, selectedId: opts.selectedId || null };
     var catName = {};
     categories.forEach(function (c) { catName[c.id] = lang === 'en' ? c.nameEn : c.name; });
     var counts = { all: catalog.length, hero: 0 };
@@ -216,18 +237,19 @@
       var api = priceApi();
       var eff = api.effectivePrice(p);
       var changed = Math.abs(eff - p.price) >= 1;
-      return fmtHUF(eff) + ' <small>/ ' + esc(p.unit) + '</small>' +
+      return fmtHUF(eff) + ' <small translate="no">/ ' + esc(displayUnit(p.unit,locale())) + '</small>' +
         (changed ? '<span class="ffc-base">' + fmtHUF(p.price) + '</span>' : '');
     }
     function card(p) {
       var api = priceApi();
       var low = p.stock < p.baseDemand * 2;
       var custom = api.overrides[p.id] != null;
+      var name = esc(displayName(p,locale()));
       return '<div class="ffc-card' + (state.selectedId === p.id ? ' selected' : '') +
-        '" data-id="' + esc(p.id) + '" role="button" tabindex="0" aria-label="' + esc(p.name) + '">' +
-        '<img loading="lazy" decoding="async" src="' + esc(p.image) + '?v=20261220k" alt="' + esc(p.name) + '">' +
+        '" data-id="' + esc(p.id) + '" role="button" tabindex="0" aria-label="' + name + '">' +
+        '<img loading="lazy" decoding="async" src="' + esc(p.image) + '?v=20261220k" alt="' + name + '">' +
         '<span class="ffc-body" style="display:block">' +
-        '<span class="ffc-name" style="display:block">' + esc(lang === 'en' ? p.nameEn : p.name) + '</span>' +
+        '<span class="ffc-name" style="display:block" translate="no">' + name + '</span>' +
         '<span class="ffc-cat" style="display:block">' + esc(catName[p.category] || p.category) + '</span>' +
         '<span class="ffc-price" style="display:block" data-price-for="' + esc(p.id) + '">' +
           priceHtml(p) + '</span>' +
@@ -248,7 +270,7 @@
             '<label for="ffc-price-' + esc(p.id) + '">' + L.editPrice + '</label>' +
             '<input id="ffc-price-' + esc(p.id) + '" type="number" min="1" step="1" ' +
               'data-edit-for="' + esc(p.id) + '" value="' + api.effectivePrice(p) + '" ' +
-              'aria-label="' + esc(p.name) + ' ' + L.editPrice + '">' +
+              'aria-label="' + name + ' ' + L.editPrice + '">' +
             (custom
               ? '<button type="button" data-reset-for="' + esc(p.id) + '">' + L.resetOne + '</button>'
               : '') +
@@ -313,7 +335,7 @@
     }
     function draw() {
       var api = priceApi();
-      var list = filterCatalog(catalog, state);
+      var list = filterCatalog(catalog, Object.assign({}, state, {locale:locale()}));
       var shown = list.slice(0, state.shown);
       container.innerHTML =
         '<div class="ffc">' +
@@ -453,17 +475,32 @@
     /* External price changes (Live Store slider, another catalogue
      * instance) update visible prices without a full redraw. */
     var unsubscribe = priceApi().onChange(function (snap) {
-      if (snap && snap.source === 'level') refreshPrices();
+      if (container.isConnected && snap && snap.source === 'level') refreshPrices();
     });
+    function localeChanged() {
+      if (!container.isConnected) { unsubscribe(); document.removeEventListener('ff:locale',localeChanged); return; }
+      var active = document.activeElement;
+      var wasSearch = active && active.classList.contains('ffc-search');
+      var showScience = container.querySelector('.ffc-science[open]');
+      draw();
+      if (showScience && container.querySelector('.ffc-science')) container.querySelector('.ffc-science').open = true;
+      if (wasSearch) container.querySelector('.ffc-search').focus();
+    }
+    if (global.FFL10n && typeof document !== 'undefined' && document.addEventListener) document.addEventListener('ff:locale',localeChanged);
     return {
-      destroy: function () { unsubscribe(); container.innerHTML = ''; },
+      destroy: function () {
+        unsubscribe();
+        if (typeof document !== 'undefined' && document.removeEventListener) document.removeEventListener('ff:locale',localeChanged);
+        container.innerHTML = '';
+      },
       setCategory: function (id) { state.category = id; state.shown = pageSize; draw(); },
       getState: function () { return Object.assign({}, state); },
       refreshPrices: refreshPrices
     };
   }
 
-  var api = { renderCatalog: renderCatalog, filterCatalog: filterCatalog, fmtHUF: fmtHUF };
+  var api = { renderCatalog: renderCatalog, filterCatalog: filterCatalog, fmtHUF: fmtHUF,
+    displayName: displayName, displayUnit: displayUnit };
   global.FFCatalogUI = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

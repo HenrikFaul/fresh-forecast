@@ -5,17 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<title>Data AI Specialist Job application - Lidl - Faul Henrik</title>
-<meta name="description" content="A playable FMCG Data & AI portfolio simulation: demand forecasting, a flagship Security & Trust Center with timed incident response, an AI decision copilot with tool traces, prescriptive optimization, A/B testing, data quality, MLOps drift governance and executive dashboards.">
-<meta property="og:title" content="Fresh Forecast — Retail Data & AI Simulation">
-<meta property="og:description" content="Three days. One store. Every decision is data.">
+<title>Fresh Forecast | Retail decisions, from forecast to outcome</title>
+<meta name="description" content="A retail portfolio by Faul Henrik. Forecast demand, test store decisions and inspect how the data is checked. The store uses synthetic data.">
+<meta property="og:title" content="Fresh Forecast | Retail decisions">
+<meta property="og:description" content="Forecast demand, make a plan and see how your decisions play out in a simulated store.">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0050aa">
-<link rel="stylesheet" href="styles.css?v=20261221-monthend1">
-<script type="module" src="decision-lab-ui.mjs?v=20261221-monthend1"></script>
-<script type="module" src="assortment-pilot-ui.mjs?v=20261221-monthend1"></script>
-<script type="module" src="month-end-ui.mjs?v=20261221-monthend1"></script>
+<link rel="stylesheet" href="styles.css?v=20261221-locales1">
+<script src="i18n.js?v=20261221-locales1"></script>
+<script src="i18n-journey.js?v=20261221-locales1"></script>
+<script src="i18n-specialist.js?v=20261221-locales1"></script>
+<script src="i18n-reference.js?v=20261221-locales1"></script>
+<script src="i18n-core.js?v=20261221-locales1"></script>
+<script src="product-names-de.js?v=20261221-locales1"></script>
+<script type="module" src="decision-lab-ui.mjs?v=20261221-locales1"></script>
+<script type="module" src="assortment-pilot-ui.mjs?v=20261221-locales1"></script>
+<script type="module" src="month-end-ui.mjs?v=20261221-locales1"></script>
 </head>
 <body>
 <a class="skip-link" href="#app">Skip to content</a>
@@ -24,39 +30,45 @@
     <span class="brand-tag" aria-hidden="true">FF</span>
     <span class="brand-text">FRESH<strong>FORECAST</strong></span>
   </button>
-  <nav class="topnav" aria-label="Main">
-    <button data-nav="landing" class="nav-game">🎮 Play</button>
-    <button data-nav="livestore" class="nav-live">🏪 Live Store</button>
-    <button data-nav="catalog">🛒 Catalogue · 501</button>
+  <nav class="topnav" aria-label="Main navigation">
+    <button data-nav="landing" class="nav-game">Overview</button>
+    <button data-nav="livestore" class="nav-live">Store simulator</button>
+    <button data-nav="catalog">Catalogue</button>
     <button data-nav="dataroom">Data Room</button>
-    <button data-nav="security">🛡 Security</button>
-    <button data-nav="help" class="nav-help">❓ Help / Guide</button>
-    <details class="nav-more"><summary>More ▾</summary><div class="nav-more-menu">
+    <button data-nav="security">Security</button>
+    <button data-nav="help">Help</button>
+  </nav>
+  <div class="topbar-tools">
+    <details class="nav-more"><summary>More tools</summary><div class="nav-more-menu">
       <button data-nav="how">How it works</button>
-      <button data-nav="mlops">MLOps</button>
-      <button data-nav="intelligence">🧠 Intelligence</button>
-      <button id="navCopilot">✦ AI Copilot</button>
+      <button data-nav="mlops">Model operations</button>
+      <button data-nav="intelligence">Forecast &amp; optimizer</button>
+      <button id="navCopilot">Decision Copilot</button>
       <button data-nav="ops">API &amp; Observability</button>
       <button data-nav="integration">Integration report</button>
     </div></details>
-    <span class="nav-badge" title="Unofficial portfolio concept">Portfolio demo</span>
-  </nav>
+    <select id="ff-language" aria-label="Language">
+      <option value="hu" lang="hu" translate="no">Magyar</option>
+      <option value="de" lang="de" translate="no">Deutsch</option>
+      <option value="en" lang="en" translate="no">English</option>
+    </select>
+  </div>
 </header>
 
 <main id="app" tabindex="-1"></main>
 
 <footer class="footer">
-  <p><strong>Fresh Forecast</strong> is an unofficial portfolio concept created for a Data &amp; AI Specialist application. The in-game store brand is <strong>LÉDA</strong>. It is not affiliated with or endorsed by Lidl. Retail transactions, prices and store results are synthetic. Catalogue names may be illustrative. External weather and FX are explicitly labelled; the companion model API runs separately.</p>
-  <p class="footer-hu">Nem hivatalos portfóliókoncepció · Szintetikus bolti adatok · A külső jelek külön jelölve</p>
+  <p>Fresh Forecast is an independent portfolio project by Faul Henrik. LÉDA is a fictional store. This project is not affiliated with or endorsed by Lidl.</p>
+  <p>Store transactions, prices and results are synthetic. External weather and exchange rates are marked separately.</p>
 </footer>
 
-<noscript><div class="noscript">Fresh Forecast needs JavaScript: the forecasting models and store simulation run locally in your browser.</div></noscript>
+<noscript><div class="noscript"><p lang="en">Enable JavaScript to run the forecasts and store simulation.</p><p lang="hu">Az előrejelzés és a bolti szimuláció futtatásához engedélyezd a JavaScriptet.</p><p lang="de">Aktivieren Sie JavaScript, um die Prognosen und die Filialsimulation zu starten.</p></div></noscript>
 <script src="engine.js?v=20261221-monthend1"></script>
 <script src="intelligence.js?v=20261221-monthend1"></script>
 <script src="catalog-data.js?v=20261221-monthend1"></script>
 <script src="elasticity.js?v=20261221-monthend1"></script>
-<script src="catalog-ui.js?v=20261221-monthend1"></script>
+<script src="catalog-ui.js?v=20261221-locales1"></script>
 <script src="physics.js?v=20261221-monthend1"></script>
-<script src="app.js?v=20261221-carry2"></script>
+<script src="app.js?v=20261221-locales1"></script>
 </body>
 </html>

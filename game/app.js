@@ -5,15 +5,16 @@
   var I = window.FreshForecastIntelligence;
   var app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
+  var L = window.FFL10n, tr = function(text){ return L ? L.t(text) : text; };
   var ASSET_V = '?v=20261221-locations1';
-  var FF_VERSION = '20261221-locations1';
+  var FF_VERSION = '20261221-locales1';
   /* Version check: if server has newer build than this cached app.js,
      reload once (guards against stale Samsung Internet cache). */
   try {
     fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
       if (v && v.version && v.version !== FF_VERSION && !sessionStorage.getItem('ff-reloaded-' + v.version)) {
         sessionStorage.setItem('ff-reloaded-' + v.version, '1');
-        location.replace(location.pathname + '?v=' + v.version + location.hash);
+        var versioned = new URL(location.href); versioned.searchParams.set('v',v.version); location.replace(versioned.href);
       }
     }).catch(function () {});
   } catch (e) {}
@@ -351,32 +352,42 @@
 
   function setNav(name) {
     document.querySelectorAll('[data-nav]').forEach(function (b) {
-      b.classList.toggle('active', b.getAttribute('data-nav') === name);
+      var active = b.getAttribute('data-nav') === name;
+      b.classList.toggle('active',active);
+      if (b.closest('.topbar')) { if (active) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); }
     });
   }
   function render(html, nav) {
     stopStoreSim();
     if (typeof stopSecTimer === 'function') stopSecTimer();
     var PURPOSE = {
-      livestore:['2 · Live Store simulation','Watch shoppers and staff react to price, promotion and staffing. Try: one cashier, high footfall, low patience.'],
-      catalog:['3 · Catalogue & pricing','501 products with editable Ft prices. Try: raise the whole price level 10%, then check one Parkside line.'],
-      dataroom:['4 · Data Room technology','Bronze to Gold, model cards and SQL. Try: copy the SQL and follow one lineage path.'],
-      security:['5 · Security & Trust Center','Posture, incidents and audit. Try: run a timed drill, then verify the audit chain.'],
-      help:['6 · Help & Guide','Search a topic or download the magazine manual in Hungarian or English.'],
-      how:['How it works','The competency map behind the demo, screen by screen.'],
-      mlops:['MLOps Control Tower','Registry, shadow scoring and drift. Try: promote the challenger, then roll back.'],
-      intelligence:['Intelligence engine','Ensemble forecast, optimizer and drift maths. Try: change a driver and watch the interval move.'],
-      ops:['API & Observability','Live external APIs, our REST API and traces. Try: simulate an incident and watch fallback recover.'],
-      integration:['Integration report','What is connected, what is simulated, and what is roadmap — honestly labelled.']
+      briefing: ['01 · Read the briefing','Check what is different today before you forecast demand.'],
+      forecast: ['02 · Forecast demand','Choose a product. Compare the models and see which factors affect the forecast.'],
+      decision: ['03 · Make a plan','Set orders, prices and staffing, then see the impact on the store.'],
+      store: ['04 · Run the day','Watch queues and stock, or skip ahead to review the results.'],
+      dashboard: ['05 · Review the day','Check availability, waste and margin before drawing a conclusion.'],
+      boardroom: ['06 · Explain your decision','Use the results to choose what you would tell leadership.'],
+      final: ['Pilot summary','Review what worked across the pilot and where your decisions cost you.'],
+      livestore: ['Store simulator','Try one more checkout or restocker. Compare the queue, shelf stock and sales as the store runs.'],
+      catalog: ['Catalogue & pricing','Select a product, change its price, and compare estimated demand and stock cover.'],
+      dataroom: ['Data Room','Follow the data from source to report and see which quality checks run at each stage.'],
+      security: ['Security exercises','Respond to a timed incident, then look back at the audit trail.'],
+      help: ['Help & Guide','Search for a feature, a metric or a keyboard shortcut.'],
+      how: ['How it works','See what is implemented, what is simulated, and where to try each feature.'],
+      mlops: ['Model operations','Compare two model versions, then practise promoting or rolling back a model.'],
+      intelligence: ['Forecast and optimization models','Change a demand factor and see how it affects the forecast and its uncertainty.'],
+      ops: ['API & Observability','Inspect an API request, simulate a failure and check how the fallback behaves.'],
+      integration: ['Integration report','Check what runs in this app, what uses external data, and what is only a design.']
     };
-    if (nav && PURPOSE[nav]) html = '<section class="purpose-banner"><b>' + PURPOSE[nav][0] + '</b><span>' + PURPOSE[nav][1] + '</span></section>' + html;
+    var purposeKey = nav || (G && G.phase);
+    if (purposeKey && PURPOSE[purposeKey]) html = '<section class="purpose-banner" aria-label="What you can do here"><b>' + esc(PURPOSE[purposeKey][0]) + '</b><span>' + esc(PURPOSE[purposeKey][1]) + '</span></section>' + html;
     app.innerHTML = html;
     app.querySelectorAll('[data-phase]').forEach(function (b) {
       b.onclick = function () { goPhase(b.getAttribute('data-phase')); };
     });
     if (G && ['briefing', 'forecast', 'decision', 'store', 'dashboard', 'boardroom', 'final'].indexOf(G.phase) >= 0) saveGame();
     setNav(nav || '');
-    if (nav) currentView = nav;
+    if (purposeKey) currentView = purposeKey;
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
     // Keep the active progress / guided chip visible in its scrollable row
     // (mobile rows overflow horizontally; without this the current phase
@@ -452,131 +463,55 @@
 
   /* ---------------- landing ---------------- */
   function screenLanding() {
-    document.title = 'Data AI Specialist Job application - Lidl - Faul Henrik';
+    document.title = 'Fresh Forecast | Retail decisions, from forecast to outcome';
     render(
-    '<header class="app-titlebar"><div class="app-title-main">' +
-      '<h1 class="app-title">Data AI Specialist Job application - Lidl - Faul Henrik</h1>' +
-      '<p class="app-title-sub">Fresh Forecast — a playable retail Data &amp; AI portfolio: forecasting, lakehouse design, ' +
-      'MLOps, security exercises and a simulated store. Models and sample files are labelled by source.</p></div>' +
-      '</header>' +
-    '<section class="hero">' +
-      '<div>' +
-        '<span class="eyebrow">▣ Unofficial portfolio concept · Budapest</span>' +
-        '<p class="hero-logo">FRESH<span class="sun">☀</span><span class="l2">FORECAST</span></p>' +
-        '<p class="hero-sub">A <b>LÉDA</b> retail Data &amp; AI simulation</p>' +
-        '<p class="hero-hu">Három nap. Egy budapesti áruház. Minden döntésed adat. <span class="promo-sign">Heti akció!</span></p>' +
+    '<section class="hero ff-start">' +
+      '<div class="ff-start-copy"><span class="eyebrow">Portfolio case study · Faul Henrik</span>' +
+        '<h1>Better decisions<br>for a busy store</h1>' +
+        '<p class="ff-start-lead">Fresh Forecast is a retail simulation. Forecast demand, decide what to order, and see how your choices affect queues, stock and waste.</p>' +
+        '<p class="ff-source-note">Fictional store · Synthetic retail data · No connection to Lidl systems</p>' +
         '<div class="hero-ctas">' +
-          '<button class="btn btn-primary" id="playRecruiter"><span class="play-dot">▶</span> Play Recruiter Mode · 3 min</button>' +
-          '<button class="btn btn-ghost" id="playFull">Full pilot · 3 days</button>' +
-          '<button class="btn btn-blue" id="landingCopilot">✦ Ask the AI Copilot</button>' +
-          '<button class="btn btn-ghost" data-nav="how">? How it works</button>' +
-          '<a class="btn btn-ghost" href="?tour=1">Guided tour</a>' +
+          '<button class="btn btn-primary" id="playRecruiter">Start the 3-minute demo →</button>' +
+          '<button class="btn btn-ghost" id="showcaseLive" data-nav="livestore">Open the store simulator</button>' +
         '</div>' +
-        (loadSave() ? '<div class="continue-row"><button class="btn btn-green" id="continueBtn">▶ Continue saved pilot · Day ' +
-          ((loadSave().dayIndex || 0) + 1) + ' · ' + esc(PHASE_LABELS[loadSave().phase] || loadSave().phase) +
-          '</button><button class="btn btn-ghost" id="discardSave" style="padding:12px 18px">Discard save</button></div>' : '') +
-        '<div class="difficulty-row"><span>Difficulty</span><div class="seg" role="group" aria-label="Difficulty">' +
+        (loadSave() ? '<div class="continue-row"><button class="btn btn-green" id="continueBtn">Resume saved pilot</button><button class="btn btn-ghost" id="discardSave">Discard save</button></div>' : '') +
+        '<details class="ff-pilot-options"><summary>Three-day pilot and difficulty</summary>' +
+          '<p>Try three different days: a promotion, missing sales data and a heatwave. Your decisions carry through to the final score.</p>' +
+          '<div class="difficulty-row"><span>Difficulty</span><div class="seg" role="group" aria-label="Difficulty">' +
           ['recruiter', 'standard', 'expert'].map(function (d) {
             var on = (difficultyChoice || 'standard') === d;
-            return '<button data-difficulty="' + d + '" class="' + (on ? 'on' : '') + '">' +
-              E.DIFFICULTIES[d].label + '</button>';
+            return '<button data-difficulty="' + d + '" class="' + (on ? 'on' : '') + '">' + E.DIFFICULTIES[d].label + '</button>';
           }).join('') + '</div><span class="muted" id="difficultyDesc">' +
           esc(E.DIFFICULTIES[difficultyChoice || 'standard'].description) + '</span></div>' +
-        '<div class="hero-chips" aria-label="Jump to a feature">' +
-          '<button class="chip chip-btn" data-jump="intelligence">📈 Forecasting →</button><button class="chip chip-btn" data-jump="decision">🧪 A/B Testing →</button>' +
-          '<button class="chip chip-btn" data-jump="dataroom">🗄 SQL &amp; Python →</button>' +
-          '<button class="chip chip-btn" data-jump="dataroom">🧱 Databricks architecture →</button><button class="chip chip-btn" data-jump="ops">🌐 Live APIs &amp; MCP →</button>' +
-          '<button class="chip chip-btn" data-jump="copilot">✦ AI Copilot + optimizer →</button><button class="chip chip-btn" data-jump="mlops">🗼 MLOps →</button>' +
-          '<button class="chip chip-btn" data-jump="security">🛡 Security &amp; incidents →</button>' +
-          '<button class="chip chip-btn" data-jump="catalog">🛒 501-product catalogue →</button>' +
-        '</div>' +
-        '<div class="hero-stats">' +
-          '<div><b>501</b><span>products · 13 categories</span></div>' +
-          '<div><b>12</b><span>hero SKUs, deep simulation</span></div>' +
-          '<div><b>3 + 2</b><span>forecast models + risk &amp; drift</span></div>' +
-          '<div><b>7</b><span>timed security incidents</span></div>' +
-        '</div>' +
+          '<button class="btn btn-blue" id="playFull">Start the three-day pilot →</button>' +
+        '</details>' +
       '</div>' +
-      '<div class="hero-art">' +
-        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261221-locations1" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
-        '<div class="float-card fc-weather"><small>☀ Budapest weather · Open-Meteo</small><b id="liveWeather">21°C</b> <span class="up" id="liveWeatherSub">Seeded fallback</span></div>' +
-        '<div class="float-card fc-stock"><small>▥ Source</small><b>Simulated store</b> <span class="up">No live retail feed</span></div>' +
-        '<div class="float-card fc-sales"><small>💱 EUR/HUF · Frankfurter</small><b id="liveFx">Ft 366</b> <span class="up" id="liveFxSub">Seeded fallback</span></div>' +
-      '</div>' +
+      '<figure class="hero-art"><div class="frame"><img src="assets/store-plate-b.webp?v=20261221-locations1" alt="Illustration of the fictional LÉDA store"></div>' +
+        '<figcaption>Illustration of the fictional LÉDA store</figcaption></figure>' +
     '</section>' +
-    '<section class="game-showcase" aria-label="Play the Fresh Forecast game">' +
-      '<div class="game-showcase-copy"><span class="eyebrow">🎮 The game · LÉDA Live Store</span>' +
-      '<h2>Run the Budapest store yourself</h2>' +
-      '<p>Briefing → Forecast Lab → Decisions → <b>LÉDA Live Store</b> → Dashboard → Boardroom. ' +
-      'Customers queue, shelves empty, security incidents fire — your forecast decides what happens.</p>' +
-      '<div class="hero-ctas"><button class="btn btn-primary" id="showcaseLive">🏪 Open LÉDA Live Store</button>' +
-      '<button class="btn btn-blue" id="showcasePlay">▶ Play Recruiter Mode · 3 min</button>' +
-      '<button class="btn btn-ghost" id="showcaseFull">Full pilot · 3 days</button></div></div>' +
-      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261221-locations1" alt="Fresh Forecast isometric store game">' +
-      '<span class="fx-burst b3" aria-hidden="true">AKCIÓ<br>-30%</span><span class="game-play-badge">▶ PLAY</span></button></section>' +
-    parksideStripHtml() +
-    '<section class="journey" aria-label="Recruiter journey"><h2>Start here — the recruiter journey</h2>' +
-      '<div class="journey-grid">' +
-      '<button class="journey-card" id="journeyPlay"><b>1 · Start here</b><span>3-minute Recruiter path: forecast, decide, run the store, defend the numbers.</span><em>Play now →</em></button>' +
-      '<button class="journey-card" data-nav="livestore"><b>2 · Live Store</b><span>360° simulation. People with budgets, patience and queues.</span><em>Open the store →</em></button>' +
-      '<button class="journey-card" data-nav="catalog"><b>3 · Catalogue &amp; pricing</b><span>501 products, editable prices, scientific elasticity.</span><em>Browse &amp; reprice →</em></button>' +
-      '<button class="journey-card" data-nav="dataroom"><b>4 · Data Room</b><span>Lakehouse, model cards, SQL and lineage.</span><em>Inspect the tech →</em></button>' +
-      '<button class="journey-card" data-nav="security"><b>5 · Security</b><span>Flagship trust center and timed incident drills.</span><em>Run a drill →</em></button>' +
-      '<button class="journey-card" data-nav="help"><b>6 · Help &amp; Guide</b><span>Searchable guide plus the magazine manual, HU and EN.</span><em>Get help →</em></button>' +
-      '</div></section>' +
-    '<section class="mode-strip">' +
-      '<button class="card mode-card featured" id="modeRecruiter"><div class="mode-ico">⏱</div>' +
-        '<h3>Recruiter Mode — 3 minutes</h3><p>Guided, fast-forwarded pilot: one forecast decision, live store, A/B test, ' +
-        'executive dashboard and a competency map. Built for busy hiring managers.</p></button>' +
-      '<button class="card mode-card" id="modeFull"><div class="mode-ico">🛒</div>' +
-        '<h3>Full pilot — 3 days</h3><p>Baseline day, a Bronze/Silver/Gold data incident, then heatwave + competitor promo + ' +
-        'model drift. Your score is graded S to D.</p></button>' +
-      '<button class="card mode-card" data-nav="ops"><div class="mode-ico">🔭</div>' +
-        '<h3>API &amp; Observability</h3><p>Live keyless APIs, a Dynatrace-style service map with real request traces, ' +
-        'our own REST API and an MCP server. No overclaiming.</p></button>' +
-      '<button class="card mode-card" id="modeCopilot"><div class="mode-ico">✦</div>' +
-        '<h3>AI Decision Copilot</h3><p>Ask why the forecast moved, watch real tool calls with traces, then run the ' +
-        'prescriptive optimizer and Pareto front. Rule-based and labelled — not a fake LLM.</p></button>' +
-      '<button class="card mode-card" data-nav="mlops"><div class="mode-ico">🗼</div>' +
-        '<h3>MLOps Control Tower</h3><p>Model registry, champion/challenger shadow scoring, PSI drift with a retrain ' +
-        'approval flow, experiment tracking and a closed-loop incident workflow.</p></button>' +
-    '<button class="card mode-card catalog-card" data-nav="catalog"><div class="mode-ico">🛒</div>' +
-        '<h3>Product catalogue — 501 lines</h3><p>Browse 13 categories from fresh produce to 44 Parkside DIY tools, ' +
-        'search and sort by price, stock or demand, then run a live elasticity forecast on any line. ' +
-        'The 12 hero SKUs feed the deep simulation; catalogue prices are simulated and labelled.</p></button>' +
-    '<button class="card mode-card featured" data-nav="security"><div class="mode-ico">🛡</div>' +
-        '<h3>Security &amp; Trust Center</h3><p>Flagship: posture score by area, SIEM-style stream with MITRE labels, STRIDE model, '
-        + 'timed incident drills, RBAC/GDPR views and a real hash-chained audit log. Simulated SOC — implemented controls, honestly labelled.</p></button>' +
-      '<button class="card mode-card" data-nav="dataroom"><div class="mode-ico">🗄</div>' +
-        '<h3>Data Room</h3><p>Bronze → Silver → Gold lakehouse diagram with row counts and DQ gates, five model cards, ' +
-        'highlighted Spark SQL and a live Dynatrace-style service map with traces and lineage.</p></button>' +
-    '</section>', 'landing');
-    loadLiveSignals();
-    initLandingFx();
+    '<section class="ff-journey-main" aria-labelledby="ff-journey-title">' +
+      '<h2 id="ff-journey-title">From forecast to decision</h2>' +
+      '<ol class="ff-journey-steps">' +
+        '<li><strong>Forecast</strong><span>Compare models and check which factors change expected demand.</span></li>' +
+        '<li><strong>Decide</strong><span>Set orders, prices and the number of open checkouts.</span></li>' +
+        '<li><strong>Review</strong><span>See the trade-off between availability, waste and margin.</span></li>' +
+      '</ol>' +
+    '</section>' +
+    '<section class="ff-explore" aria-labelledby="ff-explore-title"><h2 id="ff-explore-title">Explore a tool directly</h2>' +
+    '<p>No pilot required. Pick a question to investigate.</p><div class="journey-grid">' +
+      '<button class="journey-card" data-nav="livestore"><b>Store simulator</b><span>What happens to the queue when you open one more checkout?</span><em>Test a store decision →</em></button>' +
+      '<button class="journey-card" data-nav="catalog"><b>Catalogue &amp; pricing</b><span>How much might demand change if you change the price of one product?</span><em>Compare prices →</em></button>' +
+      '<button class="journey-card" data-nav="dataroom"><b>Data Room</b><span>Where do the numbers come from, and where are they checked?</span><em>Follow the data →</em></button>' +
+      '<button class="journey-card" data-nav="security"><b>Security</b><span>Which action would contain a security incident?</span><em>Run a drill →</em></button>' +
+      '<button class="journey-card" id="landingCopilot"><b>Decision Copilot</b><span>What drove the forecast, and which plan stays within budget?</span><em>Examine a decision →</em></button>' +
+      '<button class="journey-card" data-nav="ops"><b>API &amp; Observability</b><span>What does the app do if an external data source stops responding?</span><em>Inspect a request →</em></button>' +
+    '</div><div class="ff-explore-links"><button class="btn btn-ghost" data-nav="how">How it works →</button><a class="btn btn-ghost" id="ffTourLink" href="?tour=1">Guided tour →</a></div></section>', 'landing');
     document.getElementById('playRecruiter').onclick = function () { startGame('recruiter'); };
-    document.getElementById('showcasePlay').onclick = function () { startGame('recruiter'); };
-    document.getElementById('showcaseArt').onclick = function () { screenLiveStore(); };
-    document.getElementById('showcaseLive').onclick = function () { screenLiveStore(); };
-    document.getElementById('showcaseFull').onclick = function () { startGame('full'); };
-    document.getElementById('modeRecruiter').onclick = function () { startGame('recruiter'); };
     document.getElementById('playFull').onclick = function () { startGame('full'); };
-    document.getElementById('modeFull').onclick = function () { startGame('full'); };
     document.getElementById('landingCopilot').onclick = function () { openCopilot('ask'); };
-    document.getElementById('modeCopilot').onclick = function () { openCopilot('optimizer'); };
-    document.getElementById('journeyPlay').onclick = function () { startGame('recruiter'); };
-    document.querySelectorAll('[data-jump]').forEach(function (el) {
-      el.onclick = function () {
-        var t = el.getAttribute('data-jump');
-        if (t === 'copilot') openCopilot('optimizer');
-        else if (t === 'decision') { startGame('recruiter'); }
-        else if (t === 'intelligence') screenIntelligence();
-        else if (t === 'dataroom') screenDataRoom();
-        else if (t === 'ops') screenOps();
-        else if (t === 'mlops') screenMlops();
-        else if (t === 'security') screenSecurity();
-        else if (t === 'catalog') screenCatalog();
-      };
-    });
+    document.getElementById('ffTourLink').onclick = function () {
+      this.href = '?tour=1&lang=' + window.FFL10n.locale;
+    };
     var cont = document.getElementById('continueBtn');
     if (cont) cont.onclick = continueGame;
     var disc = document.getElementById('discardSave');
@@ -1340,39 +1275,37 @@
     if (!G) newGame('recruiter');
     LS.sandbox = true;
     render(
-    '<div class="screen-head"><div><span class="eyebrow">🏪 LÉDA Live Store · interactive simulation</span>' +
-      '<h2 style="margin-top:12px">The store, <span class="accent">alive</span></h2>' +
-      '<p>Not a picture: customers walk the aisles with real walk cycles, pick from shelves that visibly empty, ' +
-      'queue at tills where the cashier scans every item into the bag, and restockers refill from the dock. ' +
-      'Move the controls — footfall, queues, stock and sales react immediately.</p></div>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" id="lsPlay">▶ Play the 3-day pilot</button>' +
-      '<button class="btn btn-ghost" data-nav="catalog">🛒 Catalogue · 501</button></div></div>' +
+    '<div class="screen-head"><div><span class="eyebrow">LÉDA · Simulated store</span>' +
+      '<h2 style="margin-top:12px">Keep the store moving</h2>' +
+      '<p>Start with one change: open another checkout and watch the queue. Then try moving staff to shelf replenishment and compare stock and sales.</p></div>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" id="lsPlay">Start the three-day pilot →</button>' +
+      '<button class="btn btn-ghost" data-nav="catalog">Catalogue &amp; pricing</button></div></div>' +
     '<section class="card ls-controls" aria-label="Live store controls">' +
       '<label class="ls-ctl"><span>Price level <b id="lsPriceVal">0%</b></span>' +
         '<input type="range" id="lsPrice" min="-20" max="20" step="1" value="' + LS.price + '">' +
         '<small>Lower prices → more customers enter</small></label>' +
-      '<label class="ls-ctl ls-toggle"><span>AKCIÓ promo −30%</span>' +
+      '<label class="ls-ctl ls-toggle"><span>30% off on the promotion display</span>' +
         '<input type="checkbox" id="lsPromo"' + (LS.promo ? ' checked' : '') + '>' +
         '<small>Promo island stock drains fast, footfall rises</small></label>' +
       '<label class="ls-ctl"><span>Cashiers <b id="lsCashVal">' + LS.cashiers + '</b></span>' +
         '<input type="range" id="lsCashiers" min="1" max="4" step="1" value="' + LS.cashiers + '">' +
-        '<small>Cashiers walk to tills; queues grow or shrink</small></label>' +
+        '<small>Compare queues with one to four open checkouts.</small></label>' +
       '<label class="ls-ctl"><span>Restockers <b id="lsRestVal">' + LS.restockers + '</b></span>' +
         '<input type="range" id="lsRestockers" min="0" max="3" step="1" value="' + LS.restockers + '">' +
-        '<small>0 = shelves empty and sales are lost</small></label>' +
+        '<small>Fewer restockers can leave shelves empty for longer.</small></label>' +
       '<label class="ls-ctl"><span>Customer patience <b id="lsPatienceVal">1.0×</b></span>' +
         '<input type="range" id="lsPatience" min="0.3" max="2" step="0.1" value="' + LS.patience + '">' +
         '<small>Low patience → queue abandonment, reputation falls</small></label>' +
       '<label class="ls-ctl"><span>Footfall <b id="lsFootVal">1.0×</b></span>' +
         '<input type="range" id="lsFootfall" min="0.5" max="1.8" step="0.1" value="' + LS.footfall + '">' +
-        '<small>Demand multiplier — queues, stock and staff react</small></label>' +
+        '<small>Simulate a busier or quieter period.</small></label>' +
       '<div class="ls-ctl"><span>Speed</span><div class="seg" role="group" aria-label="Simulation speed">' +
         '<button data-lsspeed="0">⏸</button><button data-lsspeed="1" class="on">1×</button>' +
         '<button data-lsspeed="2">2×</button><button data-lsspeed="4">4×</button></div>' +
         '<small id="lsHint">Simulation running…</small></div>' +
     '</section>' +
     '<div class="hud ls-hud">' +
-      hudCard('#0b4ea2', '🧾', 'Sales', 'lsSales', '€0', 'scanned at tills') +
+      hudCard('#0b4ea2', '🧾', 'Sales', 'lsSales', '€0', 'completed purchases') +
       hudCard('#0b7a55', '👥', 'Customers in store', 'lsCustomers', '0', 'footfall target —') +
       hudCard('#d97706', '≡', 'Queue', 'lsQueue', '0', 'wait ≈ —') +
       hudCard('#b4232a', '▥', 'Shelf availability', 'lsAvail', '100%', 'lost sales 0') +
@@ -1399,8 +1332,10 @@
         '<h3 style="font-size:14px;margin:12px 0 6px">Event ticker</h3>' +
         '<div class="event-feed" id="eventFeed" aria-live="polite"></div></aside>' +
     '</div>' +
-    '<section class="card panel" style="margin-top:14px"><h3>Test a store decision</h3>' +
-      '<p>Change prices, run a promotion, or adjust the number of open checkouts and restockers. Watch how queues, shelf stock and sales respond, then compare the trade-offs in the live metrics. The store uses simulated shoppers and stock, not live retail data.</p></section>',
+    '<details class="card panel ff-store-data"><summary>How to read the store metrics</summary>' +
+      '<dl><dt>Sales</dt><dd>Completed purchases in the simulated store, in euros. Scanning alone does not count as a sale.</dd>' +
+      '<dt>Queue</dt><dd>The number of people waiting or being served. The displayed waiting time is an estimate based on queue length and open checkouts.</dd>' +
+      '<dt>Shelf availability</dt><dd>Average simulated shelf stock by department. This is not the share of products available in a real store.</dd></dl></details>',
     'livestore');
     startStoreSim(Infinity, { sandbox: true });
     document.getElementById('lsCamPrev').onclick = function () { cyclePreset(-1); };
@@ -1682,7 +1617,7 @@
       stage.style.position = stage.style.position || 'relative';
       stage.appendChild(b);
       var rb = document.getElementById('ff3dRetry');
-      if (rb) rb.onclick = function () { location.replace(location.pathname + '?v=' + FF_VERSION + '&r=' + Date.now() + location.hash); };
+      if (rb) rb.onclick = function () { var retry = new URL(location.href); retry.searchParams.set('v',FF_VERSION); retry.searchParams.set('r',Date.now()); location.replace(retry.href); };
     }
     startPlateSim(duration, opts);
   }
@@ -2177,7 +2112,7 @@
           }
           line('sales', maxS, '#0b4ea2'); line('customers', maxC, '#0b7a55');
           c.fillStyle = '#5d6f87'; c.font = '10px system-ui';
-          c.fillText('sales €', 6, 11); c.fillStyle = '#0b7a55'; c.fillText('customers', 52, 11);
+          c.fillText(tr('Sales'), 6, 11); c.fillStyle = '#0b7a55'; c.fillText(tr('Customers'), 100, 11);
         }
       }
       var ds2 = document.getElementById('deptStatus');
@@ -2225,7 +2160,7 @@
   }
   function setText(id, v) {
     var el = document.getElementById(id);
-    if (!el || el.textContent === v) return;
+    if (!el || el.textContent === v || (L && el.textContent === L.t(v))) return;
     el.textContent = v;
     if (id === 'hudRevenue' || id === 'hudAvail') {
       el.classList.remove('kpi-flash');
@@ -2831,7 +2766,7 @@
       g.addColorStop(0, '#dfeaf6'); g.addColorStop(1, '#f6ead2');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#16335e'; ctx.font = '700 ' + Math.max(14, W * 0.016) + 'px system-ui';
-      ctx.textAlign = 'center'; ctx.fillText('Loading photoreal store…', W / 2, H / 2);
+      ctx.textAlign = 'center'; ctx.fillText(tr('Loading store…'), W / 2, H / 2);
     }
     // Warm grade + vignette (keeps plate photographic, adds depth)
     var warm = ctx.createRadialGradient(W * 0.72, H * 0.1, 10, W * 0.72, H * 0.1, W * 0.85);
@@ -3950,14 +3885,18 @@
       [/^Legnagyobb készlethiány: (.+) \((\d+) egység/, 'Largest stockout: $1 ($2 units of lost sales).'],
       [/^Legnagyobb pazarlás: (.+) \((\d+) egység/, 'Largest waste: $1 ($2 units expired).'],
       [/^Hosszú sor a kasszáknál \(([0-9.]+) perc\)/, 'Long checkout queues ($1 min) — some shoppers left without buying.'],
+      [/^A\/B-teszt: Szignifikáns romlás/, 'A/B test: significant deterioration — stop the treatment.'],
       [/^A\/B-teszt: Szignifikáns/, 'A/B test: significant improvement — the new promo mechanic measurably lifts conversion.'],
-      [/^A\/B-teszt: Nincs szignifikáns/, 'A/B test: no significant difference yet — collect more data before rollout.'],
-      [/^A\/B-teszt: Szignifikáns romlás/, 'A/B test: significant deterioration — stop the treatment.']
+      [/^A\/B-teszt: Nincs szignifikáns/, 'A/B test: no significant difference yet — collect more data before rollout.']
     ];
     for (var i = 0; i < map.length; i++) {
-      if (map[i][0].test(e)) return e.replace(map[i][0], map[i][1]).replace(/\s*–.*$/, function (m) {
-        return /PSI|queue/.test(map[i][1]) ? '' : m;
-      });
+      var matched = e.match(map[i][0]);
+      if (!matched) continue;
+      if (i===6 || i===7) {
+        var product = E.PRODUCTS.find(function (p) { return p.name === matched[1]; });
+        if (product) matched[1] = pName(product);
+      }
+      return map[i][1].replace(/\$(\d+)/g,function (_,n){return matched[Number(n)] || '';});
     }
     return e;
   }
@@ -4862,7 +4801,7 @@
       ['REST API + OpenAPI (repo/api, openapi.yaml)', 'Implemented', 'Vercel serverless handlers; the local mock is a separate browser example.'],
       ['MCP server (stdio JSON-RPC)', 'Implemented', '6 tools, 3 resources, smoke-tested.'],
       ['Observability: tracing, structured logs, service map', 'Implemented', 'Dynatrace-style; not production Dynatrace.'],
-      ['PWA: manifest + service worker + localStorage', 'Implemented', 'Offline shell, persisted ops log.'],
+      ['Browser storage', 'Implemented', 'The pilot and request log are saved in this browser. An offline app is not provided.'],
       ['Python · pandas · NumPy · scikit-learn', 'Notebook equivalent', 'Runnable analysis with graceful sklearn fallback.'],
       ['SQL Bronze→Silver→Gold (Spark/Databricks dialect)', 'Notebook equivalent', 'Dedupe, DQ gates, Gold aggregates, stockout features.'],
       ['Databricks Lakehouse + MLflow tracking', 'Simulated / design', 'Databricks-ready architecture; job states simulated in game.'],
@@ -5440,7 +5379,7 @@
     } else if (intent === 'summary') {
       head = 'Executive summary ready';
       body = '<p>I drafted it from today’s numbers in the <b>Summary</b> tab — copy-ready for leadership.</p>' +
-        '<pre class="cop-summary-preview">' + esc(buildSummaryText()) + '</pre>' +
+        '<pre class="cop-summary-preview" data-ff-executive-summary>' + esc(buildSummaryText()) + '</pre>' +
         '<div class="cop-actions"><button class="btn btn-blue cop-btn" id="copOpenSummary">Open Summary tab</button></div>';
     } else if (intent === 'risk' || intent === 'next') {
       head = intent === 'risk' ? 'Risk review for today’s plan' : 'Recommended next steps';
@@ -5477,7 +5416,7 @@
         : 'Keep the champion model, monitor PSI daily, and re-run the optimizer after tomorrow’s briefing.'
     });
     COP.summaryText = text;
-    return text;
+    return text.split('\n').map(tr).join('\n');
   }
 
   async function askCopilot(question) {
@@ -5499,11 +5438,33 @@
     COP.busy = true;
     G.flags.copilotUsed = true;
     var routed = E.copilotIntent(question);
+    var suggested = COPILOT_QUESTIONS.indexOf(question);
+    if (suggested >= 0) routed.intent = ['forecastWhy','optimize','waste','stockout','drift','dataQuality','abtest','summary','next'][suggested];
+    // The local router only selects an existing inference tool plan. Never
+    // rewrite input before the guard check or change audit/authorization rules.
+    if (L && L.locale === 'de' && routed.intent === 'overview') {
+      var q = String(question || '').toLocaleLowerCase('de-DE');
+      var germanTopics = [
+        ['abtest',/a[\s/–-]*b[\s–-]*test|kontrollgruppe/u],
+        ['dataQuality',/datenqualit|kassendaten|dubletten|fehlende daten/u],
+        ['drift',/modellabweichung|datenverteilung|datenverschiebung|datenveränder|drift|nachtrain|neu train/u],
+        ['optimize',/optimier|bestellplan|pareto/u],
+        ['waste',/abschrift|abfall|verderb|wegwerf/u],
+        ['stockout',/regallück|nicht verfügbar|ausverkauf|warenverfüg|fehlbestand/u],
+        ['summary',/zusammenfass|managementbericht/u],
+        ['profit',/gewinn|profit|marge|ertrag/u],
+        ['risk',/risik/u],
+        ['forecastWhy',/prognos|nachfrage|vorhersag|warum/u],
+        ['next',/was soll|nächste schritt|empfehl/u]
+      ];
+      var german = germanTopics.find(function (topic) { return topic[1].test(q); });
+      if (german) routed.intent = german[0];
+    }
     var intent = routed.intent;
     var traceEl = document.getElementById('copTrace');
     var answerEl = document.getElementById('copAnswer');
-    if (traceEl) traceEl.innerHTML = '<div class="trace-head">Tool calls · intent <b>' + esc(intent) +
-      '</b> · ' + esc(routed.engine) + '</div>';
+    var rawTrace = '<div class="trace-head">Tool calls · intent <b>' + esc(intent) + '</b> · ' + esc(routed.engine) + '</div>';
+    if (traceEl) traceEl.innerHTML = rawTrace;
     if (answerEl) answerEl.innerHTML = '<p class="muted">Copilot is calling tools…</p>';
     var plan = {
       forecastWhy: [function () { return toolForecast(COP.productId); }, toolExpectedPlan],
@@ -5523,10 +5484,11 @@
     for (var i = 0; i < plan.length; i++) {
       var step = plan[i]();
       tools.push(step);
-      if (traceEl) traceEl.innerHTML += traceStepHtml(step, i);
+      var stepMarkup = traceStepHtml(step,i); rawTrace += stepMarkup;
+      if (traceEl) traceEl.insertAdjacentHTML('beforeend',stepMarkup);
       await sleep(340);
     }
-    COP.traceHtml = traceEl ? traceEl.innerHTML : '';
+    COP.traceHtml = rawTrace;
     COP.answerHtml = E.validateCopilotOutput(copilotAnswer(intent, tools)).text;
     if (answerEl) answerEl.innerHTML = COP.answerHtml;
     bindCopilotAnswerButtons();
@@ -5759,7 +5721,7 @@
             esc(pName(p)) + '</option>';
         }).join('') + '</select></label></div>' +
         '<form class="cop-form" id="copForm"><input id="copInput" type="text" ' +
-        'placeholder="Ask in English or Hungarian… e.g. Miért ekkora a pazarlás?" aria-label="Ask the copilot">' +
+        'placeholder="Ask about a forecast, waste or stock…" aria-label="Ask the copilot">' +
         '<button class="btn btn-primary cop-btn" type="submit" id="copAsk">Ask</button></form>' +
         '<div id="copTrace" class="cop-trace">' + COP.traceHtml + '</div>' +
         '<div id="copAnswer">' + (COP.answerHtml ||
@@ -5992,14 +5954,13 @@
     var r = ML.retrain;
     var steps = ['Snapshot fresh data', 'Train candidate', 'Backtest validation', 'Shadow scoring', 'Register version'];
     if (r.stage === 'idle') {
-      return '<p class="muted">Drift governance: a human approves retraining before compute is spent. ' +
-        'The candidate is validated and shadow-scored before it can serve.</p>' +
+      return '<p class="muted">Practise the approval steps for model retraining. The demo uses sample results and does not train a production model.</p>' +
         '<button class="btn btn-blue cop-btn" id="mlRetrainRequest">Request retraining</button>';
     }
     if (r.stage === 'requested') {
       return '<div class="approval-card"><b>⏳ Retraining requested</b>' +
         '<p class="muted">Reason: PSI ' + currentPsi().toFixed(2) + ' · champion ' + ML.champion +
-        ' · estimated cost Ft 4 800 compute · rollback plan: keep ' + ML.champion + ' serving.</p>' +
+        ' · simulated approval. The current model remains active in the pilot.</p>' +
         '<div class="cop-actions"><button class="btn btn-green cop-btn" id="mlRetrainApprove">Approve &amp; run</button>' +
         '<button class="btn btn-ghost cop-btn" id="mlRetrainReject">Reject</button></div></div>';
     }
@@ -6082,8 +6043,8 @@
               ? '<button class="btn btn-ghost cop-btn" id="mlRollbackTop">Rollback</button>' : '') +
           '</td></tr>';
       }).join('') + '</tbody></table></div>' +
-      '<p class="muted" style="font-size:13.5px">Champion <b>' + ML.champion + '</b> serves the order proposal. ' +
-      'Challenger <b>' + ML.challenger + '</b> only shadow-scores until promoted. ' +
+      '<p class="muted" style="font-size:13.5px">Registry champion (simulated): <b>' + ML.champion + '</b>. <span>Challenger</span> <b>' + ML.challenger + '</b> <span>is scored in parallel before a simulated promotion.</span> ' +
+      '<span>Changing the registry does not replace the forecasting model you chose in the pilot.</span> ' +
       (ML.promoted ? 'Promotion recorded in the experiment log below.' : '') + '</p></section>' +
 
     '<section class="two-col">' +
@@ -6428,7 +6389,7 @@
   function helpTopicsHtml(q) {
     q = (q || '').toLowerCase();
     var list = HELP_TOPICS.filter(function (t) {
-      return !q || (t.title + ' ' + t.tag + ' ' + t.body).toLowerCase().indexOf(q) >= 0;
+      return !q || (t.title + ' ' + t.tag + ' ' + t.body + ' ' + tr(t.title) + ' ' + tr(t.tag) + ' ' + t.body.split(/<[^>]+>/).filter(Boolean).map(tr).join(' ')).toLowerCase().indexOf(q) >= 0;
     });
     if (!list.length) return '<p class="muted">No topic matches. Try “MAPE”, “drift” or “API”.</p>';
     return list.map(function (t) {
@@ -6465,7 +6426,7 @@
   }
   function closeModal() { var m = document.getElementById('modalBack'); if (m) m.remove(); }
   function showContextHelp() {
-    var key = (G && G.phase) || currentView;
+    var key = currentView || (G && G.phase);
     var item = CONTEXT_HELP[key] || CONTEXT_HELP[currentView] || CONTEXT_HELP.landing;
     showModal('<span class="eyebrow">Context help</span><h2 style="margin-top:12px">' + item[0] + '</h2><p>' + item[1] + '</p>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">' +
@@ -6682,6 +6643,12 @@
     var f = catalogForecast(p, CATALOG_STATE.pricePct, CATALOG_STATE.promo);
     var cats = window.FF_CATEGORIES || [];
     var cat = cats.find(function (c) { return c.id === p.category; });
+    var locale = window.FFL10n ? window.FFL10n.locale : 'en';
+    var name = window.FFCatalogUI ? window.FFCatalogUI.displayName(p, locale) : (p.nameEn || p.name);
+    function number(value, digits) {
+      return window.FFL10n ? window.FFL10n.number(value, {minimumFractionDigits:digits, maximumFractionDigits:digits})
+        : Number(value).toFixed(digits);
+    }
     var max = Math.max.apply(null, f.days) * 1.15 || 1;
     var labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     var bars = f.days.map(function (v, i) {
@@ -6691,16 +6658,18 @@
     }).join('');
     var risk = f.cover < 2 ? ['High', 'risk-hi'] : f.cover < 5 ? ['Medium', 'risk-mid'] : ['Low', 'risk-lo'];
     return '<div class="card cat-analysis" id="catAnalysis">' +
-      '<div class="cat-an-head"><img src="' + esc(assetUrl(p.image)) + '" alt="' + esc(p.nameEn) + '">' +
-      '<div><h3>' + esc(p.nameEn) + '</h3><p class="muted" style="margin:2px 0">' + esc(p.name) + '</p>' +
+      '<div class="cat-an-head"><img src="' + esc(assetUrl(p.image)) + '" alt="' + esc(name) + '">' +
+      '<div><h3 translate="no">' + esc(name) + '</h3>' +
       '<span class="meta-pill">' + esc(cat ? cat.nameEn : p.category) + '</span> ' +
       (p.hero ? '<span class="meta-pill cat-hero">HERO SKU · deep simulation</span> ' : '') +
       (p.parkside ? '<span class="meta-pill cat-parkside">PARKSIDE</span>' : '') + '</div></div>' +
       '<div class="cat-kpis">' +
-      '<div><small>Price</small><b class="num">' + fmtHUF(p.price) + '</b><span>/ ' + esc(p.unit) + '</span></div>' +
+      '<div><small>Reference price</small><b class="num">' + fmtHUF(p.price) + '</b><span translate="no">/ ' +
+      esc(window.FFCatalogUI ? window.FFCatalogUI.displayUnit(p.unit,locale) : p.unit) + '</span></div>' +
       '<div><small>Base demand</small><b class="num">≈' + fmtNum(p.baseDemand) + '</b><span>/day</span></div>' +
-      '<div><small>Elasticity ε</small><b class="num">' + p.elasticity + '</b><span>log-log</span></div>' +
+      '<div><small>Elasticity ε</small><b class="num">' + number(p.elasticity,2) + '</b><span>log-log</span></div>' +
       '<div><small>Stock</small><b class="num">' + fmtNum(p.stock) + '</b><span>' + p.shelfLifeDays + ' d shelf life</span></div></div>' +
+      '<p class="muted cat-scenario-note">Test a price on this product. This scenario starts from the reference price and does not change catalogue or store prices.</p>' +
       '<label class="cat-slider-label" for="catPrice">Price change <b id="catPriceVal">' +
         (CATALOG_STATE.pricePct > 0 ? '+' : '') + CATALOG_STATE.pricePct + '%</b> → ' + fmtHUF(f.price) + '</label>' +
       '<input type="range" id="catPrice" min="-30" max="30" step="1" value="' + CATALOG_STATE.pricePct + '">' +
@@ -6710,7 +6679,7 @@
         '<span class="' + (f.upliftPct >= 0 ? 'delta-good' : 'delta-bad') + '">' +
         (f.upliftPct >= 0 ? '+' : '') + f.upliftPct.toFixed(0) + '% vs base</span></div>' +
       '<div><small>7-day outlook</small><b class="num">' + fmtNum(f.week) + ' units</b><span>' + fmtHUF(f.revenueDay) + ' revenue/day</span></div>' +
-      '<div><small>Stock cover</small><b class="num">' + (f.cover > 90 ? '90+' : f.cover.toFixed(1)) + ' days</b>' +
+      '<div><small>Stock cover</small><b class="num">' + (f.cover > 90 ? '90+' : number(f.cover,1)) + ' days</b>' +
         '<span class="meta-pill ' + risk[1] + '">' + risk[0] + ' stockout risk</span></div>' +
       '<div><small>Order advice</small><b class="num">' + fmtNum(f.order) + ' units</b><span>cover ' +
         Math.min(7, p.shelfLifeDays) + ' d + 10% safety</span></div></div>' +
@@ -6737,13 +6706,18 @@
       '<button class="chip chip-btn" data-catjump="all">🛒 ' + catalog.length + ' products →</button>' +
       '<button class="chip chip-btn" data-catjump="all">🗂 ' + cats.length + ' categories →</button>' +
       '<button class="chip chip-btn" data-catjump="parkside">🛠 ' + parkside + ' Parkside →</button>' +
-      '<button class="chip chip-btn" data-catjump="all">⭐ ' + heroes + ' hero SKUs →</button></div></div>' +
+      '<button class="chip chip-btn" data-catjump="hero">⭐ ' + heroes + ' hero SKUs →</button></div></div>' +
     '<div class="cat-layout"><section class="card cat-browser"><div id="catalogRoot"></div>' +
       '<p class="muted" style="font-size:12.5px;margin:14px 0 0">Parkside model names come from public ' +
       'listings (lidl.de and Hungarian tool retailers); all prices are indicative / simulated HUF values, ' +
       'not live shelf prices. The in-game store brand is LÉDA. No Lidl logo is used — this is an unofficial portfolio concept.</p></section>' +
     '<aside class="cat-side" id="catSide">' + catalogAnalysisHtml() + '</aside></div>', 'catalog');
-    document.querySelectorAll('[data-catjump]').forEach(function(el){ el.onclick=function(){ screenCatalog(el.getAttribute('data-catjump')); }; });
+    var catalogueView;
+    document.querySelectorAll('[data-catjump]').forEach(function(el){ el.onclick=function(){
+      var filters = document.getElementById('catalogRoot');
+      if (catalogueView) catalogueView.setCategory(el.getAttribute('data-catjump'));
+      if (filters) filters.scrollIntoView({block:'nearest'});
+    }; });
     function bindAnalysis() {
       var slider = document.getElementById('catPrice');
       if (slider) slider.addEventListener('input', function () {
@@ -6760,9 +6734,17 @@
       });
     }
     bindAnalysis();
+    var analysis = document.getElementById('catSide');
+    function updateAnalysisLanguage() {
+      if (!analysis.isConnected) { document.removeEventListener('ff:locale',updateAnalysisLanguage); return; }
+      analysis.innerHTML = catalogAnalysisHtml();
+      bindAnalysis();
+    }
+    if (window.FFL10n) document.addEventListener('ff:locale',updateAnalysisLanguage);
     if (window.FFCatalogUI && catalog.length) {
-      window.FFCatalogUI.renderCatalog(document.getElementById('catalogRoot'), {
+      catalogueView = window.FFCatalogUI.renderCatalog(document.getElementById('catalogRoot'), {
         lang: 'en', pageSize: 48, initialCategory: initialCategory || 'all',
+        selectedId: CATALOG_STATE.product && CATALOG_STATE.product.id,
         onSelect: function (p) {
           CATALOG_STATE.product = p;
           document.getElementById('catSide').innerHTML = catalogAnalysisHtml();
@@ -6783,6 +6765,7 @@
   function bindNav() {
     document.querySelectorAll('[data-nav]').forEach(function (el) {
       el.onclick = function () {
+        var menu = el.closest('.nav-more'); if (menu) menu.open = false;
         var target = el.getAttribute('data-nav');
         if (target === 'landing') screenLanding();
         else if (target === 'how') screenHow();
@@ -6852,7 +6835,11 @@
   document.addEventListener('keydown', function (e) {
     var tag = (e.target && e.target.tagName) || '';
     var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable;
-    if (e.key === 'Escape') { closeCopilot(); closeModal(); return; }
+    if (e.key === 'Escape') {
+      var menu=document.querySelector('.nav-more[open]');
+      if (menu) { menu.open=false; menu.querySelector('summary').focus(); return; }
+      closeCopilot(); closeModal(); return;
+    }
     if (typing) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
       if (G && G.phase === 'decision') { e.preventDefault(); undoLast(); }
@@ -6896,6 +6883,16 @@
   initHelpFab();
   initCopilot();
   initFromParams();
+  document.addEventListener('ff:locale', function () {
+    var summaries = document.querySelectorAll('#copSummaryText, [data-ff-executive-summary]');
+    if (summaries.length && G) {
+      var text = buildSummaryText();
+      summaries.forEach(function (summary) {
+        if (summary.tagName === 'TEXTAREA') summary.value = text;
+        else summary.textContent = text;
+      });
+    }
+  });
   if (!params.get('screen')) {
     if (params.get('tour') === '1') setTimeout(function () { showTour(0); }, 450);
   }

@@ -43,12 +43,17 @@ async function run(blockModels,mobile=false){
  const p=await ctx.newPage(),errors=[];p.on('pageerror',err=>errors.push(String(err)));
 
  try{
-  assert.equal((await p.goto(origin,{waitUntil:'domcontentloaded'})).status(),200);
+  assert.equal((await p.goto(new URL('?lang=en',origin).href,{waitUntil:'domcontentloaded'})).status(),200);
   await p.locator('#showcaseLive').click();
   await p.evaluate(()=>ffTestPauseFrames());
-  await p.getByRole('heading',{name:'Test a store decision'}).waitFor();
+  await p.getByRole('heading',{name:'Keep the store moving'}).waitFor();
   assert.equal(await p.getByText('What you are watching',{exact:true}).count(),0);
-  assert.match(await p.getByText(/Change prices, run a promotion/).innerText(),/not live retail data/);
+  assert.match(await p.getByText(/Start with one change/).innerText(),/open another checkout/);
+  const until=await p.locator('#lsCashiers').inputValue();
+  await p.locator('#ff-language').selectOption('de');
+  assert.equal(await p.locator('#lsCashiers').inputValue(),until);
+  await p.getByRole('heading',{name:'Den Filialbetrieb im Blick'}).waitFor();
+  await p.locator('#ff-language').selectOption('en');
   await p.waitForFunction(()=>window.__ffSim?.agents?.length>10&&window.__ffSim.agents.some(a=>a.prop),{},{timeout:45000,polling:150}).catch(async e=>{console.log(await p.evaluate(()=>({status:document.querySelector("#ff3dError")?.innerText,agents:window.__ffSim?.agents?.length,webgl:!!window.FF3D})),errors);throw e;});
 
   if(!blockModels)await p.waitForFunction(()=>window.__ffSim.agents.filter(a=>a.body.glb).length>=12,{},{timeout:75000,polling:150});
