@@ -19,3 +19,5 @@ This portfolio case uses the synthetic dataset `leda-retail-2026-autumn-v1`, ind
 ## Verification
 
 Run the normal Node suite and the retail sample, demand, segments, and browser workspace tests. The browser workspace uses the actual Forecast, Decisions and Data Room entry points, changes language and export controls, and checks that the existing landing artwork and saved in-session settings stay intact. These are desktop/emulated-phone browser checks, not physical handset testing.
+
+Split rushes are shown as separate preparation windows. Preparation subtracts the chosen lead time from each window start, not from the day's largest peak; the end is the end of the last above-threshold 15-minute bin. Promo break-even distinguishes an unattainable contribution from an otherwise feasible uplift greater than the control's +50 percentage point limit. Separate age-cohort intervals are not tests of differences between cohorts.

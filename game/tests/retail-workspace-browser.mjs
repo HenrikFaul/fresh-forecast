@@ -23,6 +23,12 @@ try {
     await go('?screen=forecast&analysis=traffic&lang=hu');
     const traffic=p.locator('[data-analysis=traffic] ff-retail-demand');
     const sel=traffic.locator('[data-config=store]');
+    const threshold=traffic.locator('[data-config=capacity]');
+    await threshold.fill('14'); await threshold.press('Tab');
+    const rushes=traffic.locator('[data-rush-windows] li');
+    assert.match(await rushes.nth(0).innerText(),/08:45–09:45.*08:25/);
+    assert.match(await rushes.nth(1).innerText(),/15:45–18:00.*15:25/);
+
     await sel.selectOption('FF-19');
     const snapshot=await p.evaluate(()=>JSON.stringify(__FF_QA__.getState().decisions));
     for (const id of ['mix','month']){
@@ -51,9 +57,22 @@ try {
     }
     const promo=p.locator('[data-analysis=promotion] ff-retail-segments');
     const discount=promo.locator('[data-seg-key=discount]');
-    await discount.fill('20'); await discount.press('Tab');
+    await discount.fill('26'); await discount.press('Tab');
+    const uplift=promo.locator('[data-seg-key=uplift]');
+    await uplift.fill('50'); await uplift.press('Tab');
+    const controlLimit=promo.locator('[data-promo-control-limit]');
+    assert.match(await controlLimit.innerText(),/exceeds the control range/);
+    assert.match(await promo.innerText(),/55\.18/);
+    await lang.selectOption('de');
+    assert.match(await controlLimit.innerText(),/außerhalb des Einstellbereichs/);
     await lang.selectOption('hu');
-    assert.equal(await discount.inputValue(),'20');
+    assert.match(await controlLimit.innerText(),/kívül van a beállítható tartományon/);
+    assert.match(await promo.innerText(),/55,18/);
+    assert.equal(await discount.inputValue(),'26');
+    assert.equal(await uplift.inputValue(),'50');
+    await discount.fill('50'); await discount.press('Tab');
+    assert.equal(await controlLimit.count(),0);
+    assert.match(await promo.innerText(),/Nem érhető el ebben a modellben/);
     assert.equal(await basket.locator('[data-config=store]').inputValue(),'FF-23');
     assert.equal(await range.inputValue(),before);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

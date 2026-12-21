@@ -49,3 +49,13 @@ test('invalid input and missing observations are not silently treated as evidenc
  assert.equal(t.peak,null);
  assert.equal(t.earliestPrepare,null);
 });
+
+test('preparation follows every distinct above-threshold rush, not just the first or largest',()=>{
+ const r=trafficPlan('FF-07','FF-12',14,20,'weekday');
+ assert.equal(r.peak.time,'16:45');
+ assert.equal(r.earliestPrepare,'08:25');
+ assert.deepEqual(r.rushWindows,[{startMinute:525,endMinute:585,prepMinute:505,peakP90:18},
+  {startMinute:945,endMinute:1080,prepMinute:925,peakP90:20}]);
+ assert.equal(r.overSlots,r.rushWindows.reduce((sum,w)=>sum+(w.endMinute-w.startMinute)/15,0));
+ assert.deepEqual(trafficPlan('FF-07','FF-12',20,20,'weekday').rushWindows,[]);
+});

@@ -1,5 +1,5 @@
 /** Descriptive diagnostics on a single, fictional receipt/footfall fixture. */
-import {makeRetailData} from './retail-sample.mjs';
+import {makeRetailData,SAMPLE} from './retail-sample.mjs';
 let fixture;
 const data=()=>fixture??=(makeRetailData());
 export const VALUE_BANDS=Object.freeze([[0,2500],[2500,5000],[5000,7500],[7500,10000],[10000,null]].map(Object.freeze));
@@ -35,12 +35,21 @@ export function trafficPlan(id,reference,capacity=28,lead=20,group='all',d=data(
  const lookup=new Map(b.rows.map(r=>[r.minute,r]));
  const rows=a.rows.map(row=>({...row,referenceP90:lookup.get(row.minute)?.p90??null,referenceN:lookup.get(row.minute)?.n??0,above:Math.max(0,row.p90-capacity)}));
  const peak=rows.reduce((x,y)=>!x||y.p90>x.p90?y:x,null);
- const first=rows.find(x=>x.above>0);
+ const rushWindows=[];
+ for(const point of rows){
+   if(!point.above)continue;
+   const last=rushWindows.at(-1), endMinute=point.minute+SAMPLE.binMinutes;
+   if(last?.endMinute===point.minute){
+     last.endMinute=endMinute;
+     last.peakP90=Math.max(last.peakP90,point.p90);
+   }else rushWindows.push({startMinute:point.minute,endMinute,
+     prepMinute:Math.max(0,point.minute-lead),peakP90:point.p90});
+ }
  const peakIndex=peak?rows.indexOf(peak):-1;
  const start=peak?Math.max(0,Math.min(peakIndex-3,rows.length-8)):0;
  return {source:'synthetic',id,reference,group,primaryDays:a.n,comparisonDays:b.n,capacity,lead,rows,detail:rows.slice(start,start+8),peak,
    overSlots:rows.filter(r=>r.above>0).length,
-   earliestPrepare:first?clock(Math.max(0,first.minute-lead)):null,
+   rushWindows,earliestPrepare:rushWindows.length?clock(rushWindows[0].prepMinute):null,
    scale:Math.ceil(Math.max(capacity,...rows.flatMap(r=>[r.p90,r.referenceP90??0]))/10)*10};
 }
 

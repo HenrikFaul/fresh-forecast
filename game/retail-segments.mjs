@@ -1,4 +1,5 @@
 /** Descriptive diagnostics on synthetic receipts. No inference about real people or shops. */
+export const MAX_PROMOTION_UPLIFT=50;
 export const SEGMENTS=Object.freeze(['bio','freeFrom','premium']);
 const mean=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;
 const dayOfWeek=date=>new Date(date+'T00:00:00Z').getUTCDay();
@@ -115,7 +116,7 @@ export function monthEndSignal(receipts,store,age){
 }
 export function promotionScenario(receipts,{store,age,tag='premium',discount=10,uplift=3,setup=2000}={}){
  if(!SEGMENTS.includes(tag)||!Number.isFinite(discount)||discount<0||discount>50||
-  !Number.isFinite(uplift)||uplift<0||uplift>50||!Number.isFinite(setup)||setup<0)
+  !Number.isFinite(uplift)||uplift<0||uplift>MAX_PROMOTION_UPLIFT||!Number.isFinite(setup)||setup<0)
   throw new RangeError('Invalid promotion assumptions');
  const sample=choose(receipts,store,age).filter(r=>analysisPeriod(dateId(r))==='end');
  const targets=sample.flatMap(itemsOf).filter(i=>hasTag(i,tag)&&qty(i)>0&&

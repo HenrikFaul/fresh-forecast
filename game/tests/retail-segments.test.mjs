@@ -73,3 +73,13 @@ test('actual shared fixture produces different ranks and multiple month-end outc
  assert.ok(outcome.includes('inconclusive'));
  assert.ok(outcome.includes('insufficient'));
 });
+
+test('a modeled break-even can be above the input range without being impossible',()=>{
+ const fixture={store:'FF-07',age:'all',tag:'premium',discount:26,uplift:50,setup:2000};
+ const r=promotionScenario(actual.transactions,fixture);
+ assert.ok(r.adequate);
+ assert.ok(Math.abs(r.breakEvenUplift-55.17740561587348)<1e-8);
+ assert.ok(Math.abs(r.delta+16907.435637149203)<1e-8);
+ assert.throws(()=>promotionScenario(actual.transactions,{...fixture,uplift:51}),RangeError);
+ assert.equal(promotionScenario(actual.transactions,{...fixture,discount:50}).breakEvenUplift,null);
+});

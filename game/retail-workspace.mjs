@@ -13,7 +13,7 @@ const options={
     ['promotion','Megéri-e a hóvégi akció?','Is a month-end promotion worth it?','Lohnt sich eine Monatsendaktion?','segments','promotion'],
   ],
 };
-const version='20261221-retail1';
+const version='20261221-retail2';
 const imports={
   demand:suffix=>import('./retail-demand-ui.mjs?v='+version+suffix),
   segments:suffix=>import('./retail-segments-ui.mjs?v='+version+suffix),

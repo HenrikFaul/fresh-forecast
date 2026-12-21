@@ -1,5 +1,5 @@
 import {makeRetailData,STORES,AGE_GROUPS} from './retail-sample.mjs';
-import {SEGMENTS,productMix,assortmentRanking,monthEndSignal,promotionScenario} from './retail-segments.mjs';
+import {MAX_PROMOTION_UPLIFT,SEGMENTS,productMix,assortmentRanking,monthEndSignal,promotionScenario} from './retail-segments.mjs';
 import {LocalizedCase,tr,number,money,percent,escape} from './i18n-cases.mjs';
 
 const state={mixStore:'all',mixAge:'each',store:null,age:'all',tag:'premium',discount:10,uplift:3,setup:2000};
@@ -115,7 +115,7 @@ function monthBody(){
  '<div class="trace">'+row(tr('Nyugták / mintanapok (viszonyítás / hó vége)','Receipts / sample days (reference / month-end)','Bons / Verkaufstage (Vergleich / Monatsende)'),denominator(a)+' · '+denominator(b))+
  row(tr('Összemért hónapok / naptípusok','Matched months / day types','Verglichene Monate / Tagestypen'),number(selected.matches.length,0)+' / '+number(selected.matches.reduce((acc,m)=>acc+m.types,0),0))+
  row(tr('Hétköznap / hétvége: nyugta és nap','Weekdays / weekends: receipts and days','Wochentage / Wochenenden: Bons und Tage'),a.groups.map(denominator).join(' · ')+' → '+b.groups.map(denominator).join(' · '))+'</div>'+
- '<p class="ff-seg-note">'+escape(tr('A tartomány a párosított havi különbségekből készül. Legalább 3 hónap kell; minden összevethető naptípus mindkét időszakában legalább 12 nyugta és 3 nap, vagy ha ennyi nincs a naptárban, az összes lehetséges nap szükséges. A „nem egyértelmű” nem az eltérés hiányát jelenti: a tartományban a nulla is benne van. A termékkínálat, akciók és más tényezők nincsenek kiszűrve.','The interval uses matched monthly differences. It needs at least three months, 12 receipts per comparable stratum and three days per stratum (or all possible calendar days when fewer exist). “Inconclusive” does not mean no difference: the interval includes zero. Assortment, promotions and other factors are not controlled.','Das Intervall beruht auf gepaarten Monatsdifferenzen. Es erfordert mindestens drei Monate, 12 Bons je vergleichbarer Gruppe und drei Tage je Gruppe (oder alle möglichen Kalendertage, falls es weniger gibt). „Nicht eindeutig“ bedeutet nicht, dass es keinen Unterschied gibt: Das Intervall umfasst null. Sortiment, Aktionen und weitere Faktoren sind nicht herausgerechnet.'))+'</p>';
+ '<p class="ff-seg-note">'+escape(tr('A tartomány a párosított havi különbségekből készül. Legalább 3 hónap kell; minden összevethető naptípus mindkét időszakában legalább 12 nyugta és 3 nap, vagy ha ennyi nincs a naptárban, az összes lehetséges nap szükséges. A „nem egyértelmű” nem az eltérés hiányát jelenti: a tartományban a nulla is benne van. Két korcsoport eltérő jelzése önmagában nem bizonyít közöttük különbséget. A termékkínálat, akciók és más tényezők nincsenek kiszűrve.','The interval uses matched monthly differences. It needs at least three months, 12 receipts per comparable stratum and three days per stratum (or all possible calendar days when fewer exist). “Inconclusive” does not mean no difference: the interval includes zero. Different labels alone do not establish a difference between two age groups. Assortment, promotions and other factors are not controlled.','Das Intervall beruht auf gepaarten Monatsdifferenzen. Es erfordert mindestens drei Monate, 12 Bons je vergleichbarer Gruppe und drei Tage je Gruppe (oder alle möglichen Kalendertage, falls es weniger gibt). „Nicht eindeutig“ bedeutet nicht, dass es keinen Unterschied gibt: Das Intervall umfasst null. Unterschiedliche Kennzeichnungen allein belegen keinen Unterschied zwischen zwei Altersgruppen. Sortiment, Aktionen und weitere Faktoren sind nicht herausgerechnet.'))+'</p>';
 }
 function promotionBody(){
  const r=promotionScenario(dataset().transactions,state);
@@ -124,7 +124,12 @@ function promotionBody(){
  const report=r.delta<0?tr('E feltételek mellett a célkategória fedezete csökken.','Category contribution falls under these assumptions.','Unter diesen Annahmen sinkt der Deckungsbeitrag der Zielkategorie.'):
   tr('E feltételek mellett a célkategória fedezete nem csökken. Ez még nem igazolja az akciót.','Under these assumptions category contribution does not fall. This is not proof the promotion will work.','Unter diesen Annahmen sinkt der Deckungsbeitrag nicht. Das belegt noch nicht die Wirksamkeit der Aktion.');
  const breakEven=r.breakEvenUplift===null?tr('Nem érhető el ebben a modellben','Not reachable in this scenario','In diesem Szenario nicht erreichbar'):number(r.breakEvenUplift,2)+' '+tr('százalékpont','percentage points','Prozentpunkte');
- return source+'<div class="ff-seg-cards"><div><small>'+escape(tr('Célkategória fedezetének változása','Change in target category contribution','Änderung des Deckungsbeitrags der Zielkategorie'))+'</small><strong>'+escape(deltaFt(r.delta))+'</strong></div><div><small>'+escape(tr('Nullszaldóhoz kell','Required to break even','Für die Gewinnschwelle nötig'))+'</small><strong>'+escape(breakEven)+'</strong></div></div>'+
+ const outsideControl=r.breakEvenUplift!==null&&r.breakEvenUplift>MAX_PROMOTION_UPLIFT;
+ const rangeNote=outsideControl?`<p class="ff-seg-note" data-promo-control-limit>${escape(tr(
+   'A nullszaldó a modellben elérhető, de a szükséges többlet kívül van a beállítható tartományon. A felső határ +'+MAX_PROMOTION_UPLIFT+' százalékpont.',
+   'Break-even is feasible in the model, but the required uplift exceeds the control range. The upper limit is +'+MAX_PROMOTION_UPLIFT+' percentage points.',
+   'Die Gewinnschwelle ist im Modell erreichbar, liegt aber außerhalb des Einstellbereichs. Die Obergrenze beträgt +'+MAX_PROMOTION_UPLIFT+' Prozentpunkte.'))}</p>`:'';
+ return source+'<div class="ff-seg-cards"><div><small>'+escape(tr('Célkategória fedezetének változása','Change in target category contribution','Änderung des Deckungsbeitrags der Zielkategorie'))+'</small><strong>'+escape(deltaFt(r.delta))+'</strong></div><div><small>'+escape(tr('Nullszaldóhoz kell','Required to break even','Für die Gewinnschwelle nötig'))+'</small><strong>'+escape(breakEven)+'</strong></div></div>'+rangeNote+
  '<div class="trace">'+
  row(tr('Hó végi nyugták / kiinduló vásárlási arány','Month-end receipts / baseline purchase rate','Bons am Monatsende / Ausgangskäuferanteil'),number(r.eligible,0)+' / '+ratio(r.baseBuyerRate))+
  row(tr('Súlyozott átlagár / költség egységenként','Weighted average price / cost per unit','Gewichteter Durchschnittspreis / Kosten je Stück'),amount(r.itemPrice)+' / '+amount(r.cost))+
@@ -144,7 +149,7 @@ customElements.define('ff-retail-segments',class extends LocalizedCase{
    assortment:()=>'',month:common,
    promotion:()=>common()+select('tag',tr('Termékcsoport','Product group','Artikelgruppe'),SEGMENTS,id=>segment[id]())+
     num('discount',tr('Kedvezmény (%)','Discount (%)','Rabatt (%)'),0,50)+
-    num('uplift',tr('Feltételezett többlet (százalékpont)','Assumed uplift (percentage points)','Unterstellte Steigerung (Prozentpunkte)'),0,50)+
+    num('uplift',tr('Feltételezett többlet (százalékpont)','Assumed uplift (percentage points)','Unterstellte Steigerung (Prozentpunkte)'),0,MAX_PROMOTION_UPLIFT)+
     num('setup',tr('Kihelyezés költsége (Ft)','Display cost (HUF)','Platzierungskosten (HUF)'),0,10000000)
   };
   const embedded=this.hasAttribute('embedded');
