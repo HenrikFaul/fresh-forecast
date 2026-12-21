@@ -799,3 +799,7 @@ window.FFL10n.add({
     "de": "Verfolgen Sie Daten durch die Bronze-, Silver- und Gold-Schichten. Dazu: Prüfpunkte, Modellkarten, Spark SQL und die Beziehungen zwischen Diensten."
   }
 });
+
+window.FFL10n.add({"This answer was already scored in the saved pilot.":{"hu":"Ez a válasz a mentett próbában már pontot kapott.","de":"Diese Antwort wurde im gespeicherten Pilotversuch bereits bewertet."}});
+
+window.FFL10n.add({"Illustrative quality rules & governance":{"hu":"Adatminőségi és irányítási szabályok · példa","de":"Beispielregeln für Datenqualität und Governance"},"Example production rules and KPI targets. The replay above shows actual outcomes for the synthetic browser fixture, not a live pipeline.":{"hu":"Példák üzemi szabályokra és célértékekre. A fenti futás a böngészőben feldolgozott szintetikus minta eredményét mutatja, nem egy élő adatfolyamot.","de":"Beispiele für produktive Regeln und Zielwerte. Die Wiedergabe oben zeigt Ergebnisse aus synthetischen Testdaten im Browser, nicht aus einer produktiven Pipeline."}});

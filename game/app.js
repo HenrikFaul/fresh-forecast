@@ -7,7 +7,7 @@
   var params = new URLSearchParams(location.search);
   var L = window.FFL10n, tr = function(text){ return L ? L.t(text) : text; };
   var ASSET_V = '?v=20261221-locations1';
-  var FF_VERSION = '20261221-debug4';
+  var FF_VERSION = '20261222-plan1';
   /* Version check: if server has newer build than this cached app.js,
      reload once (guards against stale Samsung Internet cache). */
   try {
@@ -96,9 +96,11 @@
     store: 'LÉDA Live Store', dashboard: 'Dashboard', boardroom: 'Boardroom' };
   var G = null;
 
-  function newGame(mode, difficultyId) {
+  function newGame(mode, difficultyId, options) {
+    options = options || {};
     G = {
-      mode: mode, seed: 20261219, dayIndex: 0, phase: 'briefing',
+      mode: mode, seed: Number.isSafeInteger(options.seed) ? options.seed : 20261219,
+      persist: options.persist === true, dayIndex: 0, phase: 'briefing',
       difficulty: difficultyId || difficultyChoice || (mode === 'recruiter' ? 'recruiter' : 'standard'),
       flags: {}, undoStack: [], budgetHuf: 0, baselineDecisions: {}, extraIncident: false,
       model: 'regression',
@@ -109,7 +111,7 @@
       dataQualityScore: 70, boardroomCorrect: 0, boardroomTotal: 0,
       dayResults: [], forecasts: {}, historyCache: {}, forecastCache: {},
       interventions: { extraCheckout: false, restock: false, flashSale: false },
-      coupon: false, boardroomAnswered: false,
+      coupon: false, boardroomAnswers: [null, null, null],
       security: { choices: {}, injectionsBlocked: 0 }
     };
     E.PRODUCTS.forEach(function (p) {
@@ -136,7 +138,7 @@
   }
 
   function prepareDay() {
-    G.incidentChoice = null; G.driftChoice = null; G.boardroomAnswered = false;
+    G.incidentChoice = null; G.driftChoice = null;
     G.interventions = { extraCheckout: false, restock: false, flashSale: false };
     G.flags = { copilotUsed: false, optimizerApplied: false,
       securityChoiceScore: (typeof securityTodayScore === 'function' ? securityTodayScore() : null) };
@@ -165,7 +167,7 @@
   function deepCopy(x) { return JSON.parse(JSON.stringify(x)); }
 
   function saveGame() {
-    if (!G) return;
+    if (!G || !G.persist) return;
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         v: 1, savedAt: new Date().toISOString(), mode: G.mode, difficulty: G.difficulty,
@@ -174,7 +176,7 @@
         checkouts: G.checkouts, abTestEnabled: G.abTestEnabled, coupon: G.coupon,
         incidentChoice: G.incidentChoice, driftChoice: G.driftChoice,
         dataQualityScore: G.dataQualityScore, boardroomCorrect: G.boardroomCorrect,
-        boardroomTotal: G.boardroomTotal, dayResults: G.dayResults,
+        boardroomTotal: G.boardroomTotal, boardroomAnswers: G.boardroomAnswers, dayResults: G.dayResults,
         interventions: G.interventions, flags: G.flags, budgetHuf: G.budgetHuf,
         extraIncident: G.extraIncident, security: G.security || null,
         ml: (typeof ML !== 'undefined' ? ML : null)
@@ -192,7 +194,7 @@
   function continueGame() {
     var s = loadSave();
     if (!s) { toast('No saved pilot found.'); return; }
-    newGame(s.mode || 'recruiter', s.difficulty);
+    newGame(s.mode || 'recruiter', s.difficulty, {persist:true, seed:s.seed});
     G.dayIndex = clamp(s.dayIndex || 0, 0, 2);
     prepareDay();
     G.model = s.model || 'regression';
@@ -207,6 +209,15 @@
     G.dataQualityScore = s.dataQualityScore == null ? 70 : s.dataQualityScore;
     G.boardroomCorrect = s.boardroomCorrect || 0;
     G.boardroomTotal = s.boardroomTotal || 0;
+    if (Array.isArray(s.boardroomAnswers)) {
+      G.boardroomAnswers = [0,1,2].map(function (i) {
+        var answer = s.boardroomAnswers[i];
+        return Number.isInteger(answer) && answer >= -1 && answer <= 2 ? answer : null;
+      });
+    } else if (s.phase === 'boardroom' && G.boardroomTotal >= G.dayIndex + 1) {
+      // Old saves had aggregate scores but no selected option. Do not invent it or score again.
+      G.boardroomAnswers[G.dayIndex] = -1;
+    }
     G.dayResults = s.dayResults || [];
     G.interventions = s.interventions || G.interventions;
     G.flags = s.flags || G.flags;
@@ -615,6 +626,7 @@
     var disc = document.getElementById('discardSave');
     if (disc) disc.onclick = function () {
       try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      G = null;
       toast('Saved pilot discarded.');
       screenLanding();
     };
@@ -632,7 +644,7 @@
   }
 
   function startGame(mode) {
-    newGame(mode);
+    newGame(mode, null, {persist:true});
     secAudit('pilot.started', mode + ' difficulty ' + G.difficulty);
     screenBriefing();
   }
@@ -815,6 +827,7 @@
           '<div><dt>Output</dt><dd>' + m.output + '</dd></div>' +
           '<div><dt>Guardrail</dt><dd>' + m.guard + '</dd></div></dl></article>';
       }).join('') + '</section>' +
+    '<ff-dq-evidence></ff-dq-evidence>' +
     '<section class="dr-duo">' +
       '<article class="card panel dr-panel"><div class="dr-panel-head"><div><h3>SQL — Silver dedup, DQ gate, Gold aggregate</h3>' +
       '<p>Production-shaped Spark SQL from the repo. The dedup window and quality predicates are exactly what the ' +
@@ -822,8 +835,8 @@
       drSqlHtml() +
       '<p class="dr-links"><button class="linklike" data-nav="integration">Integration report →</button> · ' +
       '<a href="https://github.com/HenrikFaul/fresh-forecast" target="_blank" rel="noopener">Python + SQL in GitHub repo →</a></p></article>' +
-      '<article class="card panel dr-panel"><div class="dr-panel-head"><div><h3>Data quality gates &amp; governance</h3>' +
-      '<p>Every Silver load is scored before Gold publishes. Failed rows are quarantined, never silently dropped.</p></div></div>' +
+      '<article class="card panel dr-panel"><div class="dr-panel-head"><div><h3>Illustrative quality rules &amp; governance</h3>' +
+      '<p>Example production rules and KPI targets. The replay above shows actual outcomes for the synthetic browser fixture, not a live pipeline.</p></div></div>' +
       '<div class="dr-gates">' +
       [['Completeness', 99.2], ['Uniqueness (dedup)', 97.6], ['Validity (price / qty)', 98.8],
        ['Timeliness (06:10 SLA)', 100], ['Consistency (keys)', 96.4]].map(function (g) {
@@ -4161,27 +4174,34 @@
         '<p>Can you translate MAPE, PSI and p-values into decisions about money, availability and waste — ' +
         'without hiding uncertainty? That translation is the Data &amp; AI Specialist job.</p></div></div>' +
     '</div>' + '<ff-assortment-pilot view="review"></ff-assortment-pilot><ff-month-end view="review"></ff-month-end>');
+    function showRecordedAnswer(ans) {
+      var correct = ans === item.correct;
+      document.querySelectorAll('.board-choice').forEach(function (b) {
+        var i = Number(b.getAttribute('data-answer'));
+        b.classList.toggle('selected', i === ans);
+        b.setAttribute('aria-checked', i === ans ? 'true' : 'false');
+        b.disabled = true;
+        if (ans >= 0 && i === item.correct) b.style.borderColor = '#0b7a55';
+        if (i === ans && !correct) b.style.borderColor = '#b4232a';
+      });
+      var feedback = document.getElementById('boardFeedback');
+      if (ans === -1) feedback.textContent = 'This answer was already scored in the saved pilot.';
+      else feedback.innerHTML = '<div class="feedback ' + (correct ? 'good' : 'bad') + '">' +
+        (correct ? item.why : 'Not quite. ' + item.why) + '</div>';
+      document.getElementById('boardNext').disabled = false;
+    }
     document.querySelectorAll('.board-choice').forEach(function (el) {
       el.onclick = function () {
-        if (G.boardroomAnswered) return;
-        G.boardroomAnswered = true;
+        if (G.boardroomAnswers[G.dayIndex] !== null) return;
         var ans = Number(el.getAttribute('data-answer'));
-        var correct = ans === item.correct;
+        G.boardroomAnswers[G.dayIndex] = ans;
         G.boardroomTotal += 1;
-        if (correct) G.boardroomCorrect += 1;
-        document.querySelectorAll('.board-choice').forEach(function (b) {
-          var i = Number(b.getAttribute('data-answer'));
-          b.classList.toggle('selected', i === ans);
-          b.setAttribute('aria-checked', i === ans ? 'true' : 'false');
-          if (i === item.correct) b.style.borderColor = '#0b7a55';
-          if (i === ans && !correct) b.style.borderColor = '#b4232a';
-        });
-        document.getElementById('boardFeedback').innerHTML =
-          '<div class="feedback ' + (correct ? 'good' : 'bad') + '">' +
-          (correct ? item.why : 'Not quite. ' + item.why) + '</div>';
-        document.getElementById('boardNext').disabled = false;
+        if (ans === item.correct) G.boardroomCorrect += 1;
+        showRecordedAnswer(ans);
+        saveGame();
       };
     });
+    if (G.boardroomAnswers[G.dayIndex] !== null) showRecordedAnswer(G.boardroomAnswers[G.dayIndex]);
     document.getElementById('boardNext').onclick = function () {
       if (G.dayIndex < 2) {
         G.dayIndex += 1;

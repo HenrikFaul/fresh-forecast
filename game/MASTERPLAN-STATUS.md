@@ -1,0 +1,16 @@
+# Fresh Forecast 2.0 implementation checkpoints
+
+Status records what has actually been exercised, not release-wide certification. The illustrated landing and established three-language routes remain the baseline.
+
+| Plan item | Completed or available | Still separate |
+|---|---|---|
+| FF-101, FF-103, FF-104 | Unbacked live sales counter removed; simulator API rejects unsupported checkout/A-B arguments and labels the 12 modeled SKUs separately from the browser catalogue. | Old printed illustration annotations are not live KPIs. |
+| FF-102, FF-111 | 3D and simplified 2D charge once after staffed scan and payment; verified recovery and till closure. | An immutable auditable finance ledger and returns are not implemented. |
+| FF-105, FF-403 | The existing Data Room runs a small synthetic POS Bronze → Silver fixture, with explicit counts, row reasons, late-arrival backfill, and a downloadable receipt. The pipeline diagram and target percentages remain labelled examples. | The fixture is local JavaScript, not a Databricks run or an external data-quality benchmark. |
+| FF-112 | Guided pilot traverses all three days and preserves scored boardroom answers in the browser, including a representative older save. Deep-linked examples do not change the stored pilot. The live-store fallback and separately tested 3D paths remain available. | The full three-day automated test intentionally uses 2D fallback; live animation was verified in separate software-WebGL runs, not on all physical devices. |
+| FF-201, FF-203, FF-207 | Same-input Friday scenario comparisons and synthetic footfall, baskets, shelf-pressure and date-window views in Forecast/Decisions. | Not a measurement from a real store or a workforce optimiser. |
+| FF-224, FF-225, FF-226, FF-301, FF-306 | Basket and category summaries, mix by store/cohort, premium screening, matched descriptive month-end windows, basic promotion contribution and break-even. | Controlled real pilot, full cannibalisation/after-effect estimation, and geographic and retail-context standardisation are not established. |
+| FF-205, FF-410 | Scoped Friday, assortment and month-end evidence exports and daily sample CSV. | A unified run, input and revision-bound evidence contract with production replay remains a separate milestone. |
+| FF-106, FF-302, FF-221–223 | Next bounded slices: genuinely separate holdout and calibration, product conversion and eligibility, and explicitly synthetic geography. | No claim of completion until their acceptance tests and deployment checks run. |
+
+No confidential source, real shopper profile or commercial dataset is used by these additions.
