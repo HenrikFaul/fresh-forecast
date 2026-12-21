@@ -77,6 +77,14 @@ let rng=Math.random,renderer,scene,camera,controls,raf=null,sim=null,hooks=null;
 let agents=[],labelEls=[],popPool=[],deptStockMesh={},promoStack=null,scanFx={};
 let wallSegments=[],ceilingGroup=null,ceilingMats=[],compassEl=null,compassNeedle=null,compassText=null;
 let clock={last:0,fps:60,frames:0,fpsAt:0},camTween=null,labelsOn=true,violations=0,worstOverlap=0,sunLight=null,qualityDropped=false;
+/* Smooth continuous zoom (2026-12-21): OrbitControls' own dolly is disabled;
+   wheel/pinch/buttons/slider/keyboard only move a TARGET distance+focus,
+   and the camera eases toward it every frame (exponential damping), so
+   every intermediate distance between overview and aisle close-up is
+   actually rendered — no preset jump, no two-level zoom. */
+const ZOOM_MIN=3.2,ZOOM_MAX=62;
+let zoomTarget={dist:null,focus:null};
+let zoomCleanup=null;
 let debugOn=false,debugGroup=null,bubblePool=[],penetrationEvents=0,maxPenDepth=0,overlapPairs=0;
 function econ(){if(!sim.econ)sim.econ={reputation:0.75,satisfaction:0.78,abandoned:0,
   substitutions:0,compares:0,rejects:0,talks:0,stockouts:0,marginEur:0,promoItems:0,
@@ -1042,7 +1050,8 @@ function buildPerson(staff){
 }
 
 /* ---- REAL 3D carried/pushed props (no photo planes) ----
- * Local axes for every prop: +Z = agent facing, +X = agent right, origin at
+ * Local axes for every prop: +Z = agent facing, +X = agent LEFT (right-handed
+ * coords: forward x up = right = -X local), origin at
  * the HAND ANCHOR (cart handle centre / basket grip / crate centre-bottom).
  * Geometry is merged per material once and shared by all clones, so a wire
  * cart costs ~6 draw calls, not 60. Dimensions are real metres: cart
@@ -1190,7 +1199,7 @@ function buildCrate(){
  * camera-facing plane pushed in front. */
 function placeProp(a,now){
  if(!a.prop)return;
- const fx=Math.sin(a.heading),fz=Math.cos(a.heading),rx=fz,rz=-fx;
+ const fx=Math.sin(a.heading),fz=Math.cos(a.heading),rx=-fz,rz=fx; // true right = forward x up
  const bob=a.moving?Math.abs(Math.sin(a.stride))*0.02:0;
  if(a.cart){a.prop.position.set(a.x+fx*0.34,0,a.z+fz*0.34);a.prop.rotation.set(0,a.heading,0);}
  else if(a.basket){a.prop.position.set(a.x+rx*0.40+fx*0.16,0.82+bob*0.6,a.z+rz*0.40+fz*0.16);
@@ -1204,24 +1213,37 @@ function placeProp(a,now){
  * carrying pose: both hands on cart handle / crate sides, right hand
  * on basket grip. Target is agent-local (right, up, forward). */
 const _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3(),_q1=new THREE.Quaternion(),_q2=new THREE.Quaternion();
-function aimHand(a,side,lx,ly,lz,blend=0.88){
- const bones=a.body.bones;if(!bones)return;
- const sh=bones[side+'Arm'],hand=bones[side+'Hand'];if(!sh||!hand)return;
- const fx=Math.sin(a.heading),fz=Math.cos(a.heading),rx=fz,rz=-fx;
- _v3.set(a.x+rx*lx+fx*lz,ly,a.z+rz*lx+fz*lz); // desired hand world pos
- sh.getWorldPosition(_v1);hand.getWorldPosition(_v2);
- const cur=_v2.sub(_v1),des=_v3.sub(_v1);
+function aimBoneToward(bone,hand,target,blend){
+ const cur=new THREE.Vector3(),des=new THREE.Vector3(),bp=new THREE.Vector3();
+ bone.getWorldPosition(bp);hand.getWorldPosition(cur);cur.sub(bp);
+ des.copy(target).sub(bp);
  if(cur.lengthSq()<1e-6||des.lengthSq()<1e-6)return;
  cur.normalize();des.normalize();
  const axis=new THREE.Vector3().crossVectors(cur,des);
  const sin=axis.length();if(sin<1e-4)return;
  axis.normalize();
  const ang=Math.atan2(sin,clamp(cur.dot(des),-1,1))*blend;
- _q1.setFromAxisAngle(axis,ang); // world-space rotation
- sh.parent.getWorldQuaternion(_q2);
- const local=_q2.clone().invert().multiply(_q1).multiply(_q2);
- sh.quaternion.premultiply(local);
- sh.updateMatrixWorld(true);
+ const q=new THREE.Quaternion().setFromAxisAngle(axis,ang);
+ const pq=new THREE.Quaternion();bone.parent.getWorldQuaternion(pq);
+ bone.quaternion.premultiply(pq.clone().invert().multiply(q).multiply(pq));
+ bone.updateMatrixWorld(true);
+}
+function aimHand(a,side,lx,ly,lz,blend=0.94){
+ const bones=a.body.bones;if(!bones)return;
+ const sh=bones[side+'Arm'],fore=bones[side+'ForeArm'],hand=bones[side+'Hand'];
+ if(!sh||!hand)return;
+ // Anti-crossing guard: a left hand may only target the left half
+ // (lx = right-coordinate, so left is negative), right hand the right half.
+ lx=side==='Left'?Math.min(lx,-0.08):Math.max(lx,0.08);
+ const fx=Math.sin(a.heading),fz=Math.cos(a.heading),rx=-fz,rz=fx; // true right = forward x up
+ const target=new THREE.Vector3(a.x+rx*lx+fx*lz,ly,a.z+rz*lx+fz*lz);
+ // Two-bone IK: shoulder aims the whole arm, then the forearm corrects
+ // the remaining elbow bend from the walk clip so the HAND (not just the
+ // arm direction) lands on the grip. One shoulder-only rotation left the
+ // walk-cycle elbow bend in place and hands crossed over the handle.
+ aimBoneToward(sh,hand,target,blend);
+ if(fore)aimBoneToward(fore,hand,target,0.96);
+ aimBoneToward(sh,hand,target,0.55); // final settle pass
 }
 function poseArmsForProp(a){
  if(!a.body.glb||!a.prop||!a.prop.visible)return;
@@ -1709,7 +1731,9 @@ function preset(i){
   presetIdx=((i%PRESETS.length)+PRESETS.length)%PRESETS.length;
   const p=PRESETS[presetIdx];
   camTween={t:0,fromP:camera.position.clone(),fromT:controls.target.clone(),
-    toP:new THREE.Vector3(...p.pos),toT:new THREE.Vector3(...p.target)};
+    toP:new THREE.Vector3(...p.pos),toT:new THREE.Vector3(...p.target),dur:1400};
+  zoomTarget.dist=camTween.toP.distanceTo(camTween.toT);
+  zoomTarget.focus=camTween.toT.clone();
   return p.name;
 }
 function makeLabels(stage){
@@ -1752,8 +1776,91 @@ function resetNorth(){
   const d=off.length(),phi=Math.acos(clamp(off.y/Math.max(0.001,d),-1,1));
   const t=controls.target.clone();
   camTween={t:0,fromP:camera.position.clone(),fromT:t.clone(),
-    toP:new THREE.Vector3(t.x,t.y+d*Math.cos(phi),t.z+d*Math.sin(phi)),toT:t};
+    toP:new THREE.Vector3(t.x,t.y+d*Math.cos(phi),t.z+d*Math.sin(phi)),toT:t,dur:900};
   return 0;}
+
+function camDistance(){return camera&&controls?camera.position.distanceTo(controls.target):0;}
+function clampFocus(v){v.x=clamp(v.x,-24,24);v.z=clamp(v.z,-18,20);v.y=clamp(v.y,0,4);return v;}
+function cursorGroundPoint(clientX,clientY,canvas){
+  if(!camera||!controls||clientX==null)return null;
+  const r=canvas.getBoundingClientRect();
+  const nx=((clientX-r.left)/Math.max(1,r.width))*2-1;
+  const ny=-(((clientY-r.top)/Math.max(1,r.height))*2-1);
+  const dir=new THREE.Vector3(nx,ny,0.5).unproject(camera).sub(camera.position).normalize();
+  if(Math.abs(dir.y)<1e-4)return null;
+  const t=(0.8-camera.position.y)/dir.y; // focus plane at shelf/person height
+  if(t<=0||t>160)return null;
+  return clampFocus(camera.position.clone().addScaledVector(dir,t));
+}
+function setZoomTarget(dist,focusPoint){
+  if(!camera||!controls)return camDistance();
+  const cur=zoomTarget.dist!=null?zoomTarget.dist:camDistance();
+  const next=clamp(dist,ZOOM_MIN,ZOOM_MAX);
+  zoomTarget.dist=next;
+  if(focusPoint){
+    const base=(zoomTarget.focus||controls.target).clone();
+    // Zooming in pulls the focus toward the cursor point in proportion to
+    // how much closer we get (Google-Earth style); zooming out keeps focus.
+    const k=next<cur?clamp(1-next/Math.max(0.001,cur),0,0.85):0;
+    zoomTarget.focus=clampFocus(base.lerp(focusPoint,k));
+  }else if(!zoomTarget.focus)zoomTarget.focus=controls.target.clone();
+  camTween=null;
+  return next;
+}
+function zoomBy(factor,clientX,clientY,canvas){
+  const cur=zoomTarget.dist!=null?zoomTarget.dist:camDistance();
+  const fp=(clientX!=null&&canvas)?cursorGroundPoint(clientX,clientY,canvas):null;
+  return setZoomTarget(cur*factor,fp);
+}
+function applySmoothZoom(dt){
+  if(!camera||!controls||camTween)return;
+  if(zoomTarget.dist==null){zoomTarget.dist=camDistance();zoomTarget.focus=controls.target.clone();return;}
+  const off=camera.position.clone().sub(controls.target);
+  const cur=off.length();if(cur<1e-4)return;
+  const k=1-Math.exp(-Math.max(0,dt)*6.2); // frame-rate independent damping
+  const nextDist=cur+(zoomTarget.dist-cur)*k;
+  if(zoomTarget.focus)controls.target.lerp(zoomTarget.focus,k);
+  clampFocus(controls.target);
+  camera.position.copy(controls.target).addScaledVector(off.normalize(),nextDist);
+  // Distance-aware near/far + fog: no clipping pop at aisle distance,
+  // no depth-precision shimmer at overview distance.
+  const near=clamp(nextDist/90,0.04,0.6),far=150+nextDist*2.2;
+  if(Math.abs(camera.near-near)>0.01||Math.abs(camera.far-far)>2){
+    camera.near=near;camera.far=far;camera.updateProjectionMatrix();}
+  if(scene&&scene.fog){scene.fog.near=55+nextDist*0.9;scene.fog.far=130+nextDist*2.4;}
+}
+function installZoomHandlers(canvas){
+  const onWheel=e=>{
+    e.preventDefault();
+    const unit=e.deltaMode===1?16:(e.deltaMode===2?canvas.clientHeight:1);
+    const delta=clamp(e.deltaY*unit,-260,260);
+    if(delta)zoomBy(Math.exp(delta*0.0016),e.clientX,e.clientY,canvas);
+  };
+  canvas.addEventListener('wheel',onWheel,{passive:false});
+  // Pinch: track two pointers ourselves (OrbitControls zoom is off);
+  // ratio of finger distance drives the same smooth target.
+  const pts=new Map();let pinchDist=0;
+  const onDown=e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(e.button===2||e.button===1)zoomTarget.focus=null; // manual pan wins
+    if(pts.size===2){const a=[...pts.values()];
+      pinchDist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);}};
+  const onMove=e=>{if(!pts.has(e.pointerId))return;
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2&&pinchDist>0){const a=[...pts.values()];
+      const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+      if(d>0){zoomBy(pinchDist/d,(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2,canvas);
+        pinchDist=d;}}};
+  const onUp=e=>{pts.delete(e.pointerId);if(pts.size<2)pinchDist=0;};
+  canvas.addEventListener('pointerdown',onDown);
+  canvas.addEventListener('pointermove',onMove);
+  canvas.addEventListener('pointerup',onUp);
+  canvas.addEventListener('pointercancel',onUp);
+  zoomCleanup=()=>{canvas.removeEventListener('wheel',onWheel);
+    canvas.removeEventListener('pointerdown',onDown);
+    canvas.removeEventListener('pointermove',onMove);
+    canvas.removeEventListener('pointerup',onUp);
+    canvas.removeEventListener('pointercancel',onUp);};
+}
 function updateWallFade(dt){
   if(!camera||!controls)return;
   const dir=camera.position.clone().sub(new THREE.Vector3(0,0,0));dir.y=0;
@@ -1782,6 +1889,12 @@ function updateWallFade(dt){
 }
 function projectLabels(stage){
   const r=stage.getBoundingClientRect();
+  const dist=camDistance();
+  // Labels scale/fade continuously with distance: full at overview,
+  // shrinking and fading as you dolly into an aisle (no pop in/out).
+  const labelScale=clamp(30/Math.max(4,dist),0.62,1.12);
+  const labelOpacity=clamp((dist-5)/9,0.18,1)*clamp((66-dist)/14,0.55,1);
+  const bubbleOpacity=clamp((42-dist)/16,0,1);
   labelEls.forEach(({el,d})=>{
     if(!labelsOn||(d.id==='promo'&&!hooks.params().promo)){el.style.display='none';return;}
     _v.set(d.x,4.9,d.z).project(camera);
@@ -1789,6 +1902,8 @@ function projectLabels(stage){
     el.style.display='flex';
     el.style.left=((_v.x*0.5+0.5)*r.width)+'px';
     el.style.top=((-_v.y*0.5+0.5)*r.height)+'px';
+    el.style.opacity=labelOpacity.toFixed(3);
+    el.style.transform='translate(-50%,-100%) scale('+labelScale.toFixed(3)+')';
     const bar=el.querySelector('i'),val=clamp(sim.stock[d.id]??80,0,100);
     bar.style.width=val+'%';bar.style.background=val>=55?'#0b7a55':val>=28?'#d97706':'#b4232a';
   });
@@ -1796,7 +1911,7 @@ function projectLabels(stage){
     if(!fx||performance.now()-fx.at>1500){el.style.display='none';return;}
     _v.set(tx-0.55,2.3,11.7).project(camera);
     if(_v.z>1){el.style.display='none';return;}
-    el.style.display='block';
+    el.style.display='block';el.style.opacity=bubbleOpacity.toFixed(3);
     el.style.left=((_v.x*0.5+0.5)*r.width)+'px';
     el.style.top=((-_v.y*0.5+0.5)*r.height-(performance.now()-fx.at)/28)+'px';
     el.textContent='€'+fx.price.toFixed(2)+' · '+fx.scanned+'/'+fx.items;});
@@ -1806,7 +1921,8 @@ function projectLabels(stage){
     if(!a){el.style.display='none';return;}
     _v.set(a.x,2.25,a.z).project(camera);
     if(_v.z>1){el.style.display='none';return;}
-    el.style.display='block';
+    if(bubbleOpacity<=0.02){el.style.display='none';return;}
+    el.style.display='block';el.style.opacity=bubbleOpacity.toFixed(3);
     el.style.left=((_v.x*0.5+0.5)*r.width)+'px';
     el.style.top=((-_v.y*0.5+0.5)*r.height)+'px';
     if(el.textContent!==a.bubble)el.textContent='💬 '+a.bubble;});
@@ -1832,8 +1948,12 @@ function start(canvas,simObj,hooksObj){
   controls.enableDamping=true;controls.dampingFactor=0.07;
   controls.maxPolarAngle=1.45;controls.minPolarAngle=0.05;
   controls.minAzimuthAngle=-Infinity;controls.maxAzimuthAngle=Infinity; // FULL 360°
-  controls.minDistance=8;controls.maxDistance=85;
+  controls.minDistance=ZOOM_MIN;controls.maxDistance=ZOOM_MAX;
+  controls.enableZoom=false; // smooth zoom engine below owns dolly
+  controls.zoomSpeed=0.55;controls.rotateSpeed=0.72;controls.panSpeed=0.85;
   controls.screenSpacePanning=false;controls.enablePan=true;
+  zoomTarget={dist:camDistance(),focus:controls.target.clone()};
+  installZoomHandlers(canvas);
   canvas.style.touchAction='none';canvas.tabIndex=0;
   canvas.setAttribute('aria-label','LÉDA 3D live store, full 360 degree orbit. Drag to orbit, scroll to zoom, WASD pan, Q E rotate.');
   const stage=canvas.parentElement;
@@ -1875,7 +1995,7 @@ function start(canvas,simObj,hooksObj){
         scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});}
       clock.frames=0;clock.fpsAt=now;
       const chip=document.getElementById('fpsChip');
-      if(chip)chip.textContent='FPS '+clock.fps+' · 360° az '+Math.round(azimuthDeg())+'° · viol '+violations+' · pen '+penetrationEvents+' · overlap '+overlapPairs+' · WASD/QE';}
+      if(chip)chip.textContent='FPS '+clock.fps+' · 360° az '+Math.round(azimuthDeg())+'° · zoom '+camDistance().toFixed(1)+'m · viol '+violations+' · pen '+penetrationEvents+' · overlap '+overlapPairs+' · WASD/QE';}
     // keyboard camera
     const panSpeed=rawDt*0.02,fwd=new THREE.Vector3();
     camera.getWorldDirection(fwd);fwd.y=0;fwd.normalize();
@@ -1885,7 +2005,8 @@ function start(canvas,simObj,hooksObj){
     if(keys.has('s')||keys.has('arrowdown'))move.sub(fwd);
     if(keys.has('d')||keys.has('arrowright'))move.add(right);
     if(keys.has('a')||keys.has('arrowleft'))move.sub(right);
-    if(move.lengthSq()){move.normalize().multiplyScalar(panSpeed);
+    if(move.lengthSq()){move.normalize().multiplyScalar(panSpeed*(0.35+camDistance()/28));
+      zoomTarget.focus=null;
       controls.target.add(move);camera.position.add(move);
       controls.target.x=clamp(controls.target.x,-24,24);
       controls.target.z=clamp(controls.target.z,-17,17);}
@@ -1893,14 +2014,15 @@ function start(canvas,simObj,hooksObj){
       const off=camera.position.clone().sub(controls.target);
       off.applyAxisAngle(new THREE.Vector3(0,1,0),ang);
       camera.position.copy(controls.target).add(off);}
-    if(keys.has('r')||keys.has('f')){const off=camera.position.clone().sub(controls.target);
-      off.multiplyScalar(keys.has('r')?0.985:1.015);
-      if(off.length()>8&&off.length()<85)camera.position.copy(controls.target).add(off);}
-    if(camTween){camTween.t+=realDt/900;const t=clamp(camTween.t,0,1),
+    if(keys.has('r')||keys.has('f')){
+      const cur=zoomTarget.dist!=null?zoomTarget.dist:camDistance();
+      setZoomTarget(cur*Math.exp((keys.has('r')?-1:1)*(rawDt/1000)*1.15),null);}
+    if(camTween){camTween.t+=realDt/(camTween.dur||900);const t=clamp(camTween.t,0,1),
         e=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
       camera.position.lerpVectors(camTween.fromP,camTween.toP,e);
       controls.target.lerpVectors(camTween.fromT,camTween.toT,e);
-      if(t>=1)camTween=null;}
+      if(t>=1){camTween=null;zoomTarget.dist=camDistance();zoomTarget.focus=controls.target.clone();}}
+    applySmoothZoom(realDt/1000);
     controls.target.x=clamp(controls.target.x,-24,24);
     controls.target.z=clamp(controls.target.z,-18,20);
     controls.target.y=clamp(controls.target.y,0,4);
@@ -1960,12 +2082,13 @@ function stop(){
   if(resizeObs)resizeObs.disconnect();resizeObs=null;
   if(labelWrap)labelWrap.remove();labelWrap=null;
   if(compassEl)compassEl.remove();compassEl=null;compassNeedle=null;compassText=null;
+  if(zoomCleanup)zoomCleanup();zoomCleanup=null;zoomTarget={dist:null,focus:null};
   if(controls)controls.dispose();controls=null;
   disposeScene();
   if(renderer){renderer.dispose();renderer=null;}
   scene=null;agents=[];
 }
-window.FF3D={start,stop,preset,
+window.FF3D={start,stop,preset,zoomBy:(f)=>zoomBy(f),zoomTo:(d)=>setZoomTarget(d,null),zoomDistance:()=>Math.round(camDistance()*100)/100,zoomTargetDistance:()=>zoomTarget.dist!=null?Math.round(zoomTarget.dist*100)/100:null,zoomRange:()=>[ZOOM_MIN,ZOOM_MAX],
   fastForward:(seconds)=>{const steps=Math.min(36000,Math.round(seconds*60));
     for(let i=0;i<steps;i++){sim.t+=1000/60;stepAgents(1/60);}return steps;},azimuth:azimuthDeg,setAzimuth,resetNorth,toggleDebug,debugOn:()=>debugOn,presetCount:()=>PRESETS.length,
   presetName:()=>PRESETS[presetIdx].name,
@@ -1975,7 +2098,7 @@ window.FF3D={start,stop,preset,
     queue:agents.filter(a=>a.state==='queue').length,
     violations,worstOverlap,azimuth:Math.round(azimuthDeg()),wallOpacity:wallSegments.map(s=>Math.round(s.opacity*100)/100),
     inObstacleNow:agents.filter(a=>inObstacle(a.x,a.z,0.3)).length,
-    post:postOn,mem:renderer?{geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,prog:renderer.info.programs?renderer.info.programs.length:0}:null,calls:renderer?renderer.info.render.calls:0,tris:renderer?renderer.info.render.triangles:0,variants:new Set(agents.map(a=>a.body.variant+'/'+a.body.hgt.toFixed(2))).size,
+    post:postOn,zoom:Math.round(camDistance()*100)/100,zoomTarget:zoomTarget.dist!=null?Math.round(zoomTarget.dist*100)/100:null,mem:renderer?{geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,prog:renderer.info.programs?renderer.info.programs.length:0}:null,calls:renderer?renderer.info.render.calls:0,tris:renderer?renderer.info.render.triangles:0,variants:new Set(agents.map(a=>a.body.variant+'/'+a.body.hgt.toFixed(2))).size,
     penetrationEvents,maxPenDepth:Math.round(maxPenDepth*1000)/1000,overlapPairs,
     visualOverlap:visualOverlapPairs(agents),
     talking:agents.filter(a=>a.state==='talk').length,

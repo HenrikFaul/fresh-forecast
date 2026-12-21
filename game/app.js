@@ -5,8 +5,8 @@
   var I = window.FreshForecastIntelligence;
   var app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
-  var ASSET_V = '?v=20261221z';
-  var FF_VERSION = '20261221z';
+  var ASSET_V = '?v=20261221aa';
+  var FF_VERSION = '20261221aa';
   /* Version check: if server has newer build than this cached app.js,
      reload once (guards against stale Samsung Internet cache). */
   try {
@@ -17,7 +17,7 @@
       }
     }).catch(function () {});
   } catch (e) {}
-  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261221z'; }
+  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261221aa'; }
 
   /* ---------------- helpers ---------------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -517,7 +517,7 @@
         '</div>' +
       '</div>' +
       '<div class="hero-art">' +
-        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261221z" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
+        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261221aa" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
         '<div class="float-card fc-weather"><small>☀ Budapest now · Open-Meteo live</small><b id="liveWeather">21°C</b> <span class="up" id="liveWeatherSub">seeded · updating live</span></div>' +
         '<div class="float-card fc-stock"><small>▥ Stock availability</small><b id="liveStock">92%</b> <span class="up" id="liveDemand">+18% demand signal</span><div class="mini-bar"><i id="liveStockBar" style="width:92%"></i></div></div>' +
         '<div class="float-card fc-today"><small>🧾 Today\'s sales · live</small><b id="liveSales">€12,480</b> <span class="up">counting…</span></div>' +
@@ -532,7 +532,7 @@
       '<div class="hero-ctas"><button class="btn btn-primary" id="showcaseLive">🏪 Open LÉDA Live Store</button>' +
       '<button class="btn btn-blue" id="showcasePlay">▶ Play Recruiter Mode · 3 min</button>' +
       '<button class="btn btn-ghost" id="showcaseFull">Full pilot · 3 days</button></div></div>' +
-      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261221z" alt="Fresh Forecast isometric store game">' +
+      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261221aa" alt="Fresh Forecast isometric store game">' +
       '<span class="fx-burst b3" aria-hidden="true">AKCIÓ<br>-30%</span><span class="game-play-badge">▶ PLAY</span></button></section>' +
     parksideStripHtml() +
     '<section class="journey" aria-label="Recruiter journey"><h2>Start here — the recruiter journey</h2>' +
@@ -1434,7 +1434,10 @@
         '<button id="lsCamNext" type="button" aria-label="Rotate camera right">▶</button>' +
         '<button id="lsLabels" type="button">🏷 Labels</button>' +
         '<button id="lsDebug" type="button" title="Collision polygons">🧠 Polygons</button>' +
-        '<button id="lsZoom" type="button">🔍 Zoom</button></div></div>' +
+        '<span class="ls-zoom" role="group" aria-label="Smooth zoom">' +
+        '<button id="lsZoomOut" type="button" aria-label="Zoom out">−</button>' +
+        '<input id="lsZoomRange" type="range" min="0" max="1000" step="1" value="520" aria-label="Zoom level">' +
+        '<button id="lsZoomIn" type="button" aria-label="Zoom in">+</button></span></div></div>' +
       '<aside class="card events-panel"><h3>Live metrics <span class="live-dot">● LIVE</span></h3>' +
         '<div class="ls-metrics" id="lsMetrics"></div>' +
         '<canvas id="lsSpark" width="260" height="64" aria-label="Sales and footfall sparkline"></canvas>' +
@@ -1458,7 +1461,38 @@
       var on = window.FF3D ? window.FF3D.toggleLabels() : true;
       this.classList.toggle('off', !on);
     };
-    document.getElementById('lsZoom').onclick = function () { cyclePreset(1); };
+    (function () {
+      // Smooth continuous zoom: buttons/slider only set a target distance;
+      // the 3D engine eases through every intermediate distance.
+      var range = document.getElementById('lsZoomRange');
+      var ZMIN = 3.2, ZMAX = 62;
+      var distToSlider = function (d) {
+        return Math.round(1000 * (Math.log(ZMAX) - Math.log(Math.max(ZMIN, Math.min(ZMAX, d)))) / (Math.log(ZMAX) - Math.log(ZMIN)));
+      };
+      var sliderToDist = function (v) {
+        return Math.exp(Math.log(ZMAX) - (v / 1000) * (Math.log(ZMAX) - Math.log(ZMIN)));
+      };
+      var dragging = false;
+      document.getElementById('lsZoomIn').onclick = function () {
+        if (window.FF3D && window.FF3D.zoomBy) window.FF3D.zoomBy(0.72);
+      };
+      document.getElementById('lsZoomOut').onclick = function () {
+        if (window.FF3D && window.FF3D.zoomBy) window.FF3D.zoomBy(1.38);
+      };
+      range.addEventListener('pointerdown', function () { dragging = true; });
+      window.addEventListener('pointerup', function () { dragging = false; });
+      range.addEventListener('input', function () {
+        if (window.FF3D && window.FF3D.zoomTo) window.FF3D.zoomTo(sliderToDist(Number(range.value)));
+      });
+      var sync = function () {
+        if (!document.getElementById('lsZoomRange')) return;
+        if (!dragging && window.FF3D && window.FF3D.zoomDistance) {
+          range.value = distToSlider(window.FF3D.zoomDistance());
+        }
+        requestAnimationFrame(sync);
+      };
+      requestAnimationFrame(sync);
+    })();
     document.getElementById('lsDebug').onclick = function () {
       var on = window.FF3D && window.FF3D.toggleDebug ? window.FF3D.toggleDebug() : false;
       this.classList.toggle('off', !on);
@@ -1590,7 +1624,7 @@
       hudCard('#d97706', '≡', 'Queue', 'hudQueue', '0', 'at ' + G.checkouts + ' checkouts') +
       hudCard('#b4232a', '!', 'Waste risk', 'hudWaste', 'Low', 'near-expiry lines') +
     '</div>' +
-    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261221z" alt="LÉDA store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>LÉDA Budapest pilot store — visualization</figcaption></figure>' +
+    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261221aa" alt="LÉDA store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>LÉDA Budapest pilot store — visualization</figcaption></figure>' +
     '<div class="store-layout">' +
       '<div class="store-stage" id="stage"><canvas id="storeCanvas" aria-label="Isometric live store simulation"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">Day ' + (G.dayIndex + 1) + ' · 08:00</span>' +
@@ -1728,7 +1762,7 @@
        older Samsung Internet lacks importmap and silently fell back). */
     (window.FF3D ? Promise.resolve() : new Promise(function (resolve, reject) {
       var sc = document.createElement('script');
-      sc.src = 'store3d.bundle.js?v=20261221z';
+      sc.src = 'store3d.bundle.js?v=20261221aa';
       sc.onload = resolve;
       sc.onerror = function () { reject(new Error('store3d.bundle.js failed to load')); };
       document.head.appendChild(sc);
@@ -4052,7 +4086,7 @@
         '<button class="btn btn-primary" id="boardNext" disabled>' +
         (G.dayIndex < 2 ? 'Start Day ' + (G.dayIndex + 2) + ' →' : 'See final evaluation →') + '</button></div>' +
       '</section>' +
-      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261221z" alt="Leadership review meeting with an analyst presenting results"></div>' +
+      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261221aa" alt="Leadership review meeting with an analyst presenting results"></div>' +
         '<div class="card panel" style="margin-top:14px"><h3>What leadership is testing</h3>' +
         '<p>Can you translate MAPE, PSI and p-values into decisions about money, availability and waste — ' +
         'without hiding uncertainty? That translation is the Data &amp; AI Specialist job.</p></div></div>' +

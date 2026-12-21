@@ -5,7 +5,7 @@ import {
   OBSTACLES, sweptMove, separateAgents, resolvePolygons, maxPenetration,
   customerParams, staffParams, footfallTarget, deptWeights, buyDecision,
   chooseQueue, abandonChance, scanIntervalSec, restockPriority, marginRate,
-  mulberry, inObstacle, AGENT_RADIUS, visualOverlapPairs, avoidance,
+  mulberry, inObstacle, AGENT_RADIUS, visualOverlapPairs, avoidance, visualCircles,
 } from '../brain.js';
 
 let fail = 0, total = 0;
@@ -150,4 +150,14 @@ if (fail) process.exit(1);
   const av2 = avoidance(a, [a, c], 0, 1);
   check('avoidance: following slower person slows down', av2.speedFactor < 0.85, 'sf=' + av2.speedFactor.toFixed(2));
   check('radii cover visual footprint', AGENT_RADIUS.cart >= 0.55 && AGENT_RADIUS.customer >= 0.36);
+  // Basket hangs in the RIGHT hand: facing +Z (heading 0) the anatomical
+  // right side is -X in right-handed coords. Mirrored sign = crossed arms.
+  const bk = { x: 0, z: 0, heading: 0, basket: true, visualHalfWidth: 0.32 };
+  const bc = visualCircles(bk)[1];
+  check('basket on anatomical right (no crossed arm)', bc.x < -0.3 && bc.z > 0.1,
+    'basket circle x=' + bc.x.toFixed(2) + ' z=' + bc.z.toFixed(2));
+  const bk2 = { x: 0, z: 0, heading: Math.PI / 2, basket: true, visualHalfWidth: 0.32 };
+  const bc2 = visualCircles(bk2)[1]; // facing +X, right side is +Z
+  check('basket right side rotates with heading', bc2.z > 0.3 && bc2.x > 0.1,
+    'x=' + bc2.x.toFixed(2) + ' z=' + bc2.z.toFixed(2));
 }

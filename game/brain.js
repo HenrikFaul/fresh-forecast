@@ -162,7 +162,7 @@ export function visualCircles(a) {
   // basket grip 0.40 right / 0.16 ahead, 0.46x0.32 body;
   // crate centre 0.40 ahead, 0.58x0.40 body.
   const fx = Math.sin(a.heading || 0), fz = Math.cos(a.heading || 0);
-  const rx = fz, rz = -fx;
+  const rx = -fz, rz = fx; // true right = forward x up (was mirrored: basket/collision on left, right arm crossed over)
   const cs = [{ x: a.x, z: a.z, r: a.visualHalfWidth || 0.32 }];
   if (a.cart) {
     cs.push({ x: a.x + fx * 0.52, z: a.z + fz * 0.52, r: 0.34 });
