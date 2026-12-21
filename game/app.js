@@ -1712,7 +1712,7 @@
        older Samsung Internet lacks importmap and silently fell back). */
     (window.FF3D ? Promise.resolve() : new Promise(function (resolve, reject) {
       var sc = document.createElement('script');
-      sc.src = 'store3d.bundle.js?v=20261221-carry1';
+      sc.src = 'store3d.bundle.js?v=20261221-carry2';
       sc.onload = resolve;
       sc.onerror = function () { reject(new Error('store3d.bundle.js failed to load')); };
       document.head.appendChild(sc);

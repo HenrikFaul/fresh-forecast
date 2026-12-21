@@ -1445,21 +1445,19 @@ class GLTFTextureWebPExtension {
 
 		if ( ! this.isSupported ) {
 
-			this.isSupported = new Promise( function ( resolve ) {
+			// Fresh Forecast: probe bundled bytes directly rather than fetching an
+			// inline image URL. The page forbids data:/blob: resource loads.
+			if ( typeof createImageBitmap === 'function' ) {
 
-				const image = new Image();
+				const bytes = Uint8Array.from( atob( 'UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA' ), ( ch ) => ch.charCodeAt( 0 ) );
+				this.isSupported = createImageBitmap( new Blob( [ bytes ], { type: 'image/webp' } ) ).then(
+					( image ) => { image.close(); return true; }, () => false );
 
-				// Lossy test image. Support for lossy images doesn't guarantee support for all
-				// WebP images, unfortunately.
-				image.src = 'data:image/webp;base64,UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA';
+			} else {
 
-				image.onload = image.onerror = function () {
+				this.isSupported = Promise.resolve( false );
 
-					resolve( image.height === 1 );
-
-				};
-
-			} );
+			}
 
 		}
 
@@ -3200,6 +3198,24 @@ class GLTFParser {
 		}
 
 		const sourceDef = json.images[ sourceIndex ];
+
+		// Fresh Forecast: embedded image bytes are already inside the
+		// same-origin GLB. Decode them without a blob: URL or fetch.
+		if ( sourceDef.bufferView !== undefined && typeof createImageBitmap === 'function' ) {
+
+			const embedded = parser.getDependency( 'bufferView', sourceDef.bufferView )
+				.then( ( bytes ) => createImageBitmap( new Blob( [ bytes ], { type: sourceDef.mimeType } ),
+					{ colorSpaceConversion: 'none', premultiplyAlpha: 'none' } ) )
+				.then( ( bitmap ) => {
+					const texture = new Texture( bitmap );
+					texture.needsUpdate = true;
+					texture.userData.mimeType = sourceDef.mimeType;
+					return texture;
+				} );
+			this.sourceCache[ sourceIndex ] = embedded;
+			return embedded;
+
+		}
 
 		const URL = self.URL || self.webkitURL;
 

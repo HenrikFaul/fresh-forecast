@@ -8,7 +8,7 @@
 import * as THREE from './vendor/three.module.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
-import { MeshoptDecoder } from './vendor/meshopt_decoder.module.js';
+import { MeshoptDecoder } from './meshopt-client.mjs';
 import * as SkeletonUtils from './vendor/SkeletonUtils.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { createShelf3D, buildCheckoutSet } from './shelf3d-spec.js';

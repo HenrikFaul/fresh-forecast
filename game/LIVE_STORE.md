@@ -43,3 +43,14 @@ assets to exercise the photo fallback. It also checks a repeatable warehouse
 pickup, item visibility and cancelling a restocker's assignment. To rebuild
 the checked-in browser bundle, run `esbuild game/store3d.js --bundle --minify
 --format=iife --outfile=game/store3d.bundle.js` from the repo root.
+
+Compressed character and checkout meshes are decoded in a dedicated,
+same-origin worker, with WebAssembly compilation allowed only on the worker
+response. The main page's script policy is unchanged. The worker cannot make
+network requests or load additional scripts. Rebuild the static worker with
+`esbuild game/meshopt-worker-src.mjs --bundle --minify --format=iife
+--outfile=game/meshopt-worker.js` when changing the decoder.
+Embedded WebP textures are decoded from existing GLB bytes as image
+bitmaps. This does not require allowing data or blob URLs in the page
+Content Security Policy. Browsers without the required WebGL/bitmap support
+keep the existing fallback.
