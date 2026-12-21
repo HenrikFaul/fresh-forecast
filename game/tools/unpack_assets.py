@@ -6,15 +6,41 @@ The packed zip was created with absolute local paths
 everything up to the game root and keep only paths under assets/.
 Extracting verbatim created a nested home/hatch/... tree in the
 deployment and every /assets/* URL 404'd (verified live 2026-12-19).
+
+Integrity is strict on purpose: chunk sequence must be contiguous from 00,
+base64 must validate, the zip CRCs must pass, and >=100 assets must unpack.
+A truncated/intermediate pack therefore fails the build instead of shipping
+broken assets. Intermediate chunk commits never reach this script: Vercel's
+ignoreCommand (tools/vercel-ignore-build.sh) skips them, and only the final
+trigger commit builds -- see game/DEPLOY.md.
 """
-import base64, io, pathlib, shutil, zipfile
+import base64, binascii, io, pathlib, re, shutil, zipfile
 root = pathlib.Path(__file__).resolve().parent.parent
 chunks = sorted((root / "assets-pack").glob("assets-*.b64"))
 if not chunks:
     raise SystemExit("no asset chunks found")
-data = base64.b64decode(b"".join(c.read_bytes() for c in chunks))
+nums = []
+for c in chunks:
+    m = re.fullmatch(r"assets-(\d+)\.b64", c.name)
+    if not m:
+        raise SystemExit(f"unexpected asset chunk name: {c.name}")
+    nums.append(int(m.group(1)))
+if nums != list(range(len(nums))):
+    raise SystemExit(f"asset chunk sequence not contiguous from 00: {nums}")
+try:
+    raw = b"".join(c.read_bytes() for c in chunks)
+    data = base64.b64decode(b"".join(raw.split()), validate=True)
+except (binascii.Error, ValueError) as e:
+    raise SystemExit(f"asset pack base64 invalid (truncated chunk?): {e}")
 written = 0
-with zipfile.ZipFile(io.BytesIO(data)) as z:
+try:
+    zf = zipfile.ZipFile(io.BytesIO(data))
+except zipfile.BadZipFile as e:
+    raise SystemExit(f"asset pack zip invalid (incomplete pack?): {e}")
+with zf as z:
+    bad = z.testzip()
+    if bad is not None:
+        raise SystemExit(f"asset pack CRC failure in {bad}")
     for info in z.infolist():
         name = info.filename.replace("\\", "/")
         idx = name.find("assets/")
@@ -27,8 +53,8 @@ with zipfile.ZipFile(io.BytesIO(data)) as z:
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(z.read(info))
         written += 1
-# Code references .png paths; optimized WebP payloads are served under those
-# names (browsers decode by content sniffing for img/canvas).
+# Some legacy code references .png paths for WebP payloads; keep copies so
+# those URLs resolve. (Catalogue references use real .webp + correct MIME.)
 for webp in (root / "assets").rglob("*.webp"):
     shutil.copyfile(webp, webp.with_suffix(".png"))
 print(f"unpacked {len(chunks)} chunks, {written} asset files")

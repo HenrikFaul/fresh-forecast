@@ -114,7 +114,7 @@ function starburstTexture(){return canvasTex(256,256,(g)=>{
 
 
 /* ---------- REALISM: photoreal packshot shelves + people billboards ---------- */
-const ASSET_V='?v=20261220t';
+const ASSET_V='?v=20261220u';
 const _imgCache=new Map();
 function loadImg(src){if(_imgCache.has(src))return _imgCache.get(src);
   const pr=new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src;});

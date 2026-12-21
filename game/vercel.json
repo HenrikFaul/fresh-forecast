@@ -138,5 +138,6 @@
     }
   ],
   "buildCommand": "python3 tools/unpack_assets.py",
-  "outputDirectory": "."
+  "outputDirectory": ".",
+  "ignoreCommand": "sh tools/vercel-ignore-build.sh"
 }
