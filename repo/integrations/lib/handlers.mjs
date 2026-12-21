@@ -17,17 +17,21 @@ export const incidentLimiter = new TokenBucketLimiter(INCIDENT_RATE_LIMIT);
 export const auditChain = new AuditChain();
 const ALLOWED_FIELDS = {
   'POST /api/forecast': ['productId', 'horizonDays', 'startWeekday', 'temperatureC', 'discountPct', 'model', 'seed', 'payday', 'holiday'],
-  'POST /api/simulate': ['seed', 'weekday', 'temperatureC', 'payday', 'holiday', 'decisions', 'checkouts', 'abTestEnabled'],
+  'POST /api/simulate': ['seed', 'weekday', 'temperatureC', 'payday', 'holiday', 'decisions'],
   'POST /api/ab-test': ['controlVisitors', 'controlConversions', 'variantVisitors', 'variantConversions'],
   'POST /api/data-quality': ['records'],
   'POST /api/observability/incident': ['type'],
 };
 
+const HERO_SKU_SCOPE = 'hero_model_skus';
+const HERO_SKU_IDS = new Set(PRODUCTS.map((p) => p.id));
+const UNSUPPORTED_SIMULATION_FIELDS = ['checkouts', 'abTestEnabled'];
+
 export const ROUTES = {
   'GET /api/health': 'Liveness + version + uptime',
-  'GET /api/products': 'Product catalogue (?dept=dairy)',
-  'POST /api/forecast': 'Demand forecast for one product',
-  'POST /api/simulate': 'Simulate one trading day',
+  'GET /api/products': 'Hero model SKU catalogue only (?dept=dairy)',
+  'POST /api/forecast': 'Demand forecast for one hero model SKU',
+  'POST /api/simulate': 'Simulate one trading day for hero model SKUs (no checkout or A/B policy)',
   'POST /api/ab-test': 'Evaluate an A/B test (two-proportion z-test)',
   'POST /api/data-quality': 'Bronze->Silver data-quality checks',
   'GET /api/observability': 'Traces, service map, logs, lineage, incidents',
@@ -54,6 +58,38 @@ function numIn(body, field, { min, max, integer = false } = {}) {
   body[field] = v;
 }
 
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function validateSimulation(body) {
+  for (const field of ['payday', 'holiday']) {
+    if (Object.hasOwn(body, field) && typeof body[field] !== 'boolean') {
+      throw new HttpError(400, 'validation_error', `Field ${field} must be a boolean`, { field });
+    }
+  }
+  if (!Object.hasOwn(body, 'decisions')) return;
+  if (!isObject(body.decisions)) {
+    throw new HttpError(400, 'validation_error', 'decisions must be an object keyed by hero model SKU ID', { field: 'decisions' });
+  }
+  for (const [productId, decision] of Object.entries(body.decisions)) {
+    if (!HERO_SKU_IDS.has(productId)) {
+      throw new HttpError(400, 'validation_error', 'Decision productId is not in the hero model catalogue; see GET /api/products', { productId, scope: HERO_SKU_SCOPE });
+    }
+    if (!isObject(decision)) {
+      throw new HttpError(400, 'validation_error', 'Each product decision must be an object', { productId });
+    }
+    const unknown = rejectUnknownFields(decision, ['orderUnits', 'discountPct']);
+    if (unknown) throw new HttpError(400, 'validation_error', unknown, { productId });
+    if (Object.hasOwn(decision, 'orderUnits') && (!Number.isInteger(decision.orderUnits) || decision.orderUnits < 0)) {
+      throw new HttpError(400, 'validation_error', 'orderUnits must be a non-negative integer', { productId, field: 'orderUnits' });
+    }
+    if (Object.hasOwn(decision, 'discountPct') && (typeof decision.discountPct !== 'number' || decision.discountPct < 0 || decision.discountPct > 90)) {
+      throw new HttpError(400, 'validation_error', 'discountPct must be a number from 0 to 90', { productId, field: 'discountPct' });
+    }
+  }
+}
+
 async function dispatch(route, { query, body, trace }) {
   switch (route) {
     case 'GET /api/health':
@@ -61,10 +97,14 @@ async function dispatch(route, { query, body, trace }) {
     case 'GET /api/products': {
       const dept = query.dept || null;
       if (dept && !DEPARTMENTS.some((d) => d.id === dept)) throw new HttpError(400, 'validation_error', `Unknown dept: ${dept}`, { allowed: DEPARTMENTS.map((d) => d.id) });
-      return { departments: DEPARTMENTS, products: listProducts({ dept }), count: listProducts({ dept }).length, currency: 'HUF' };
+      const products = listProducts({ dept });
+      return { departments: DEPARTMENTS, products, count: products.length, currency: 'HUF', scope: HERO_SKU_SCOPE, totalModelSkuCount: PRODUCTS.length, fullBrowserCatalog: false };
     }
     case 'POST /api/forecast': {
       requireFields(body, ['productId']);
+      if (!HERO_SKU_IDS.has(body.productId)) {
+        throw new HttpError(400, 'validation_error', 'productId is not in the hero model catalogue; see GET /api/products', { field: 'productId', scope: HERO_SKU_SCOPE });
+      }
       numIn(body, 'horizonDays', { min: 1, max: 28, integer: true });
       numIn(body, 'startWeekday', { min: 0, max: 6, integer: true });
       numIn(body, 'temperatureC', { min: -20, max: 45 });
@@ -76,7 +116,9 @@ async function dispatch(route, { query, body, trace }) {
         async () => forecastDemand(body));
     }
     case 'POST /api/simulate': {
+      validateSimulation(body);
       numIn(body, 'weekday', { min: 0, max: 6, integer: true });
+      numIn(body, 'seed', { integer: true });
       numIn(body, 'temperatureC', { min: -20, max: 45 });
       const result = await withSpan(trace, { service: 'simulation-engine', operation: 'simulateDay' },
         async () => simulateDay(body || {}));
@@ -84,11 +126,14 @@ async function dispatch(route, { query, body, trace }) {
         bronzeRows: PRODUCTS.length * 96, silverRows: PRODUCTS.length * 96 - 7,
         goldRows: PRODUCTS.length, quarantined: 7, source: 'pos-feed(simulated)',
       });
-      return result;
+      return { ...result, scope: HERO_SKU_SCOPE };
     }
     case 'POST /api/ab-test': {
       requireFields(body, ['controlVisitors', 'controlConversions', 'variantVisitors', 'variantConversions']);
-      for (const f of ['controlVisitors', 'controlConversions', 'variantVisitors', 'variantConversions']) numIn(body, f, { min: 0, integer: true });
+      for (const arm of ['control', 'variant']) {
+        numIn(body, arm + 'Visitors', { min: 1, integer: true });
+        numIn(body, arm + 'Conversions', { min: 0, max: body[arm + 'Visitors'], integer: true });
+      }
       return withSpan(trace, { service: 'experimentation', operation: 'evaluateABTest' }, async () => evaluateABTest(body));
     }
     case 'POST /api/data-quality': {
@@ -172,6 +217,15 @@ export async function handle({ method = 'GET', path = '/', query = {}, body = {}
         const sanitized = sanitizeInput(cleanBody);
         if (!sanitized.ok) throw new HttpError(400, 'validation_error', sanitized.error);
         cleanBody = sanitized.value;
+        if (!isObject(cleanBody)) throw new HttpError(400, 'validation_error', 'Request body must be an object');
+        if (route === 'POST /api/simulate') {
+          const unsupported = UNSUPPORTED_SIMULATION_FIELDS.filter((field) => Object.hasOwn(cleanBody, field));
+          if (unsupported.length) {
+            throw new HttpError(400, 'unsupported_policy_fields',
+              'This endpoint does not simulate checkout or A/B policies. Use the browser store simulation for checkout, or POST /api/ab-test to evaluate aggregate visitor and conversion counts.',
+              { fields: unsupported });
+          }
+        }
         const unknown = ALLOWED_FIELDS[route] ? rejectUnknownFields(cleanBody, ALLOWED_FIELDS[route]) : null;
         if (unknown) throw new HttpError(400, 'validation_error', unknown);
       }

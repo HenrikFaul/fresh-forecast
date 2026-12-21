@@ -1,0 +1,145 @@
+/** Deterministic portfolio fixture, not a forecasting service or live retailer data. */
+export const VERSION = 'friday-fixture-1';
+export const DATA_CLASSES = Object.freeze({ arrivals:'synthetic fixture', staffing:'synthetic capacity', products:'synthetic product attributes', stores:'illustrative catchments' });
+export const SLOT_NAMES = ['15:15','15:30','15:45','16:00','16:15','16:30','16:45','17:00'];
+const DURATION = SLOT_NAMES.length * 900;
+const CHARGE = 2250;
+export const STORES = Object.freeze({
+  'ff-07': { label:'07 · Városi csomópont', context:'Fiktív átszállóhely, délutáni hullám', drivers:['Átszálló gyalogos forgalom','Munka utáni bevásárlás'], arrival:[10,13,16,30,31,20,15,12], opening:[44,45,24,17,28], qualified:true, dataReady:true, walkMin:7 },
+  'ff-12': { label:'12 · Lakónegyed', context:'Fiktív lakónegyed, elnyújtott terhelés', drivers:['Lakóövezeti környezet','Egyenletesebb esti terhelés'], arrival:[12,15,18,23,26,24,17,16], opening:[48,43,20,19,32], qualified:true, dataReady:true, walkMin:12 },
+  'ff-25': { label:'25 · Korlátozott műszak', context:'Fiktív kisebb bolt, ma nincs átirányítható kasszás', drivers:['A feltöltő rendelkezésre áll','Nincs plusz kasszajogosultság'], arrival:[10,13,16,30,31,20,15,12], opening:[44,45,24,17,28], qualified:false, dataReady:true, walkMin:null },
+  'ff-19': { label:'19 · Előváros, hiányos adatok', context:'A bemeneti készletjel nem elég friss', drivers:['Hiányzó készletsnapshot'], arrival:[9,10,14,23,25,26,18,11], opening:[36,29,25,19,28], qualified:false, dataReady:false, walkMin:null }
+});
+const sku = [
+  {id:'bread',label:'Kenyér',price:690,cost:420,detail:'pékáru'},
+  {id:'tomato',label:'Paradicsom',price:890,cost:550,detail:'friss termék'},
+  {id:'pasta',label:'Tészta',price:720,cost:450,detail:'kamra'},
+  {id:'sauce',label:'Paradicsomszósz',price:820,cost:510,detail:'kamra'},
+  {id:'milk',label:'Tej',price:570,cost:380,detail:'hűtött'}
+];
+export const PRODUCTS = Object.freeze(sku.map(Object.freeze));
+export const POLICIES = Object.freeze({
+  baseline:{label:'Jelenlegi terv', extra:[0,0], stockAt:4500, refill:[35,30,24,24,28], labor:0, flexibleMinutes:0, desc:'Két alap kassza; normál feltöltés 16:30-kor.'},
+  cashier:{label:'Plusz kassza', extra:[2700,4500], stockAt:4500, refill:[35,30,24,24,28], labor:CHARGE, flexibleMinutes:30, desc:'Harmadik kassza 16:00–16:30 között; az alap feltöltés megmarad.'},
+  refill:{label:'Korábbi feltöltés', extra:[0,0], stockAt:2460, refill:[35,30,24,24,28], labor:980, flexibleMinutes:15, desc:'Ugyanaz az áru 15:56-kor kerül ki; nincs plusz kassza.'},
+  balanced:{label:'Szétosztott kapacitás', extra:[2880,3780], stockAt:2520, refill:[35,30,24,24,28], labor:1710, flexibleMinutes:30, desc:'15 perc feltöltés, utána 16:03–16:18 között harmadik kassza.'}
+});
+function rng(seed) { let a=seed>>>0;return ()=>{ a=(1664525*a+1013904223)>>>0;return a/4294967296; }; }
+function randInt(r, a,b){return a+Math.floor(r()*(b-a+1));}
+function q(sorted,p){return sorted.length ? sorted[Math.max(0,Math.ceil(p*sorted.length)-1)] : null;}
+const asc = (a,b)=>a-b;
+function store(storeId) { if (!Object.hasOwn(STORES,storeId)) throw new RangeError('Unknown store'); return STORES[storeId]; }
+function seedValue(seed) { if(!Number.isInteger(seed)||seed<0||seed>2147483647) throw new RangeError('Invalid fixture seed');return seed; }
+function makeFixture(storeId,seed){
+  const s=store(storeId); const arrivalRng=rng(seedValue(seed)); const basketRng=rng(seed+5957);
+  const visitors=s.arrival.flatMap((n,i)=>{
+    const count=Math.max(0,n+randInt(arrivalRng,-4,4));
+    return Array.from({length:count},()=>{
+      const arrival=i*900+randInt(arrivalRng,0,894);
+      const desired=[randInt(basketRng,0,4)];
+      const size=randInt(basketRng,1,6);
+      while(desired.length<size)desired.push(randInt(basketRng,0,4));
+      return {arrival,desired,patience:randInt(basketRng,120,540),serviceBase:randInt(basketRng,36,82)};
+    });
+  });
+  visitors.sort((a,b)=>a.arrival-b.arrival);
+  return visitors.map((o,i)=>({...o,id:i+1}));
+}
+export function generateForecast(storeId,seed) {
+  const fixtures=Array.from({length:21},(_,i)=>makeFixture(storeId,(seedValue(seed)+1000+i*19)%2147483647));
+  return SLOT_NAMES.map((time,i)=>{
+    const counts=fixtures.map(rows=>rows.filter(r=>Math.floor(r.arrival/900)===i).length).sort(asc);
+    return {time,p50:q(counts,.5),p90:q(counts,.9)};
+  });
+}
+function canRun(s,p){
+  if (!s.dataReady) return 'HOLD_STALE_STOCK';
+  if (p.extra[1]>p.extra[0] && !s.qualified) return 'HOLD_NO_CASHIER_CERTIFICATION';
+  if (p.flexibleMinutes>30) return 'HOLD_STAFF_CAPACITY';
+  return null;
+}
+export function run(storeId,seed,policyId) {
+  const s=store(storeId);
+  if (!Object.hasOwn(POLICIES,policyId)) throw new RangeError('Unknown policy');
+  const p=POLICIES[policyId];
+  const hold=canRun(s,p);
+  if (hold) return {status:'HOLD',reason:hold,storeId,seed,policyId,version:VERSION};
+  const arrivals=makeFixture(storeId,seed), opening=[...s.opening], stock=[...opening], refilled=Array(5).fill(0), reviewed=[];
+  const busy=[null,null,null], queue=[], waits=[], ledger=[], abandoned=[], empty=[];
+  let next=0, servedUnits=0, demandUnits=0, stockFound=0, substitutes=0;
+  let revenue=0, cogs=0;
+  const paid=new Set();
+  for(let t=0;t<=DURATION;t++){
+    if(t===p.stockAt) stock.forEach((v,i)=>{stock[i]+=p.refill[i]; refilled[i]+=p.refill[i];});
+    for(let i=0;i<busy.length;i++){
+      const b=busy[i];if(!b||b.finish!==t)continue;
+      if(paid.has(b.o.id)) throw new Error('Duplicate paid receipt');
+      paid.add(b.o.id); waits.push(b.wait); servedUnits+=b.o.lines.length;
+      const lines=b.o.lines.map((sku,i)=>({lineId:i+1,sku:PRODUCTS[sku].id,price:PRODUCTS[sku].price,cost:PRODUCTS[sku].cost}));
+      const amount=lines.reduce((sum,line)=>sum+line.price,0), cost=lines.reduce((sum,line)=>sum+line.cost,0);
+      ledger.push({receiptId:b.o.id,queueAt:b.o.arrival,serviceAt:b.start,paidAt:t,amount,cost,lines});
+      revenue+=amount;cogs+=cost;busy[i]=null;
+    }
+    while(next<arrivals.length && arrivals[next].arrival===t) {
+      const o=arrivals[next++];const lines=[];
+      for(const wanted of o.desired){
+        demandUnits++;
+        if(stock[wanted]>0){stock[wanted]--;stockFound++;lines.push(wanted);continue;}
+        // Fixture allowlist: for the recipe use only sauce instead of tomato, not an allergy claim.
+        const alternative=wanted===1?3:null;
+        if(alternative!==null&&stock[alternative]>0){stock[alternative]--;substitutes++;lines.push(alternative);}
+      }
+      if(lines.length)queue.push({...o,lines});else empty.push(o.id);
+    }
+    for(let i=0;i<queue.length;){
+      const o=queue[i];if(t-o.arrival<o.patience){i++;continue;}
+      abandoned.push(o.id);o.lines.forEach(i=>stock[i]++);queue.splice(i,1);
+    }
+    for(let i=0;i<busy.length;i++){
+      const enabled=i<2 || (t>=p.extra[0]&&t<p.extra[1]);
+      if(enabled&&!busy[i]&&queue.length&&t<DURATION){
+        const o=queue.shift(), finish=t+o.serviceBase+9*o.lines.length;
+        busy[i]={o,finish,start:t,wait:t-o.arrival};
+      }
+    }
+    if(t%900===0 && t<DURATION) reviewed.push({time:SLOT_NAMES[t/900],queueLength:queue.length,availableTills:2+Number(t>=p.extra[0]&&t<p.extra[1]),shelf:[...stock]});
+  }
+  const inFlight=busy.filter(Boolean).length;
+  return {status:'READY',runId:VERSION+'-'+storeId+'-'+seed+'-'+policyId,version:VERSION,storeId,seed,policyId,opening,refilled,closing:stock,reviewed,ledger,
+    metrics:{arrivals:arrivals.length,paid:paid.size,revenue,cogs,staffingCost:p.labor,contribution:revenue-cogs-p.labor,
+      demandUnits,stockFound,substitutes,servedUnits,availability:demandUnits?stockFound/demandUnits:null,waitSeconds:q(waits.sort(asc),.9),abandoned:abandoned.length,empty:empty.length,censored:queue.length+inFlight}};
+}
+export function compare(storeId,seed,policyId){
+  const baseline=run(storeId,seed,'baseline'), alternative=run(storeId,seed,policyId);
+  return {status:baseline.status===alternative.status?baseline.status:'HOLD',baseline,alternative,
+    difference:baseline.status==='READY'&&alternative.status==='READY'?
+      Object.fromEntries(['waitSeconds','availability','contribution','paid','abandoned'].map(k=>[k, Number.isFinite(baseline.metrics[k])&&Number.isFinite(alternative.metrics[k])?alternative.metrics[k]-baseline.metrics[k]:null])):null};
+}
+export function receipt(result){
+  return {schemaVersion:'1.0',fixtureVersion:VERSION,dataClass:'synthetic',origin:'local browser simulation',comparison:'same seed; same exogenous arrival and basket fixtures; only operating policy differs',
+    metricRules:{waitSeconds:'P90 queue join→service start across paid receipts only; excluded/abandoned shown separately',availability:'requested units found as requested, excludes substitutions',contribution:'simulated net sales minus COGS minus incremental execution cost; no claimed profit, tax, full overhead or measured store impact'},
+    sourceMap:{arrival:'seeded interval arrivals',capacity:'explicit cashier/filler schedule and qualification fixture',stock:'opening and timed replenishment fixture',sales:'paid receipt headers and per-item lines'},result};
+}
+/** Receipt-grain KPIs. SKU co-occurrence counts a basket once, even with repeated SKU lines. */
+export function basketProfile(ledger){
+  if (!Array.isArray(ledger)) throw new TypeError('Expected paid receipts');
+  const counts=new Map(), pairs=new Map(), amounts=[], seen=new Set();
+  for(const record of ledger){
+    if(seen.has(record.receiptId))throw new Error('Duplicate receipt in basket profile');
+    seen.add(record.receiptId);amounts.push(record.amount);
+    const ids=[...new Set(record.lines.map(line=>line.sku))].sort();
+    for(let i=0;i<ids.length;i++){
+      const left=ids[i];counts.set(left,1+(counts.get(left)||0));
+      for(let j=i+1;j<ids.length;j++){
+        const key=left+'|'+ids[j];pairs.set(key,1+(pairs.get(key)||0));
+      }
+    }
+  }
+  const n=amounts.length;amounts.sort(asc);
+  const links=[...pairs.entries()].flatMap(([key,joint])=>{
+    if(joint<10||n<30)return [];
+    const [left,right]=key.split('|');
+    return [{left,right,joint,support:joint/n,lift:joint*n/(counts.get(left)*counts.get(right))}];
+  }).sort((a,b)=>b.joint-a.joint||a.left.localeCompare(b.left)||a.right.localeCompare(b.right));
+  return {n,p10:q(amounts,.1),p50:q(amounts,.5),p90:q(amounts,.9),links};
+}

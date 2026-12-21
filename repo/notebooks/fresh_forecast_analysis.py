@@ -85,6 +85,27 @@ competitor_promo = (rng.random(N_DAYS) < 0.15).astype(int)
 
 WEEKDAY_EFFECT = np.array([0.92, 0.90, 0.95, 1.00, 1.18, 1.35, 0.78])
 
+def simulate_inventory(demand, planning_baseline, coverage_multipliers):
+    """Opening stock uses an ex-ante product plan, not realized demand.
+
+    The synthetic latent demand is used after stock is fixed, to produce
+    observable sales and the oracle label. This is not a replenishment model.
+    """
+    demand = np.asarray(demand, dtype=int)
+    stock = np.maximum(0, np.rint(planning_baseline * coverage_multipliers)).astype(int)
+    return stock, np.minimum(demand, stock), (demand > stock).astype(int)
+
+
+def stockout_features(frame):
+    """Trailing observable sales only. Input panel is dense per product."""
+    result = frame.sort_values(["product", "date"]).copy()
+    result["sales_lag7_mean"] = (
+        result.groupby("product")["units_sold"].transform(lambda s: s.shift(1).rolling(7).mean())
+    )
+    result["stock_cover"] = result["stock_units"] / result["sales_lag7_mean"].clip(lower=1)
+    return result
+
+
 rows = []
 for cat, (base, true_elast, weather_sens) in CATEGORIES.items():
     for p in range(PRODUCTS_PER_CATEGORY):
@@ -107,11 +128,11 @@ for cat, (base, true_elast, weather_sens) in CATEGORIES.items():
         )
         demand = np.maximum(1, np.round(demand * rng.normal(1.0, 0.08, N_DAYS)))
 
-        # Inventory simulation for the stockout label: order = forecast-ish
-        # cover of 1.05x expected demand with noise; stockout if demand wins.
-        stock = np.maximum(0, np.round(demand.mean() * rng.normal(1.22, 0.16, N_DAYS)))
-        stockout = (demand > stock).astype(int)
-        units_sold = np.minimum(demand, stock)
+        # Baseline is sampled with the product master data, before any outcomes.
+        # Coverage draws stand for ex-ante ordering variation, not actual sales.
+        stock, units_sold, stockout = simulate_inventory(
+            demand, product_base, rng.normal(1.22, 0.16, N_DAYS)
+        )
         waste = np.maximum(0, stock - demand) * rng.uniform(0.1, 0.4)  # fresh expiry share
 
         rows.append(
@@ -275,16 +296,13 @@ print("         |elasticity| < 1 = inelastic (discount mostly burns margin).")
 
 # %% [markdown]
 # ## 4. Stockout risk — logistic regression
-# Features known BEFORE the day starts: stock cover vs recent demand,
-# promo, weekend, temperature, competitor promo. Label: demand > stock.
+# Features known at opening: stock versus prior observed sales, planned
+# promo, weekend, and synthetic as-if-known temperature/competitor signals.
+# The oracle label (latent demand > opening stock) is available only in the
+# simulation; historical POS sales are censored by stock and cannot reveal it.
 
 # %%
-df = df.sort_values(["product", "date"]).copy()
-df["demand_lag7_mean"] = (
-    df.groupby("product")["demand_units"].transform(lambda s: s.shift(1).rolling(7).mean())
-)
-clf = df.dropna(subset=["demand_lag7_mean"]).copy()
-clf["stock_cover"] = clf["stock_units"] / clf["demand_lag7_mean"].clip(lower=1)
+clf = stockout_features(df).dropna(subset=["sales_lag7_mean"]).copy()
 
 CLF_FEATURES = ["stock_cover", "promo", "is_weekend", "temperature_c", "competitor_promo"]
 split_date = clf["date"].quantile(0.8)

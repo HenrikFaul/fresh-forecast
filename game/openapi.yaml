@@ -7,6 +7,9 @@ info:
     Lidl Data & AI Specialist application). Deterministic, seeded,
     dependency-free. Every response carries `x-request-id` and `x-trace-id`
     headers and is traced in the observability layer.
+    Model endpoints cover 12 synthetic hero SKUs in 6 departments, not the
+    separate 501-item browser assortment catalogue (13 categories). The server
+    does not execute the browser store's shopper, checkout or A/B policy.
     Money is HUF. Weekday: 0 = Monday ... 6 = Sunday.
     Security: field allowlists + validation, 64 KiB body cap, per-client
     token-bucket rate limiting (429 + Retry-After), narrowed CORS,
@@ -32,7 +35,8 @@ paths:
   /products:
     get:
       tags: [core]
-      summary: Product catalogue (12 SKUs, 6 departments)
+      summary: Hero model SKU catalogue (12 SKUs, 6 departments)
+      description: Returns the server model inputs. Does not expose the separate browser assortment catalogue.
       operationId: listProducts
       parameters:
         - name: dept
@@ -40,12 +44,13 @@ paths:
           schema: { type: string, enum: [produce, bakery, dairy, meat, frozen, drinks] }
           example: dairy
       responses:
-        '200': { $ref: '#/components/responses/Ok' }
+        '200': { $ref: '#/components/responses/ModelCatalogueOk' }
         '400': { $ref: '#/components/responses/BadRequest' }
   /forecast:
     post:
       tags: [analytics]
-      summary: Demand forecast for one product
+      summary: Demand forecast for one hero model SKU
+      description: Use an ID returned by GET /api/products. Other browser catalogue items are not supported.
       operationId: forecastDemand
       requestBody:
         required: true
@@ -65,7 +70,12 @@ paths:
   /simulate:
     post:
       tags: [analytics]
-      summary: Simulate one trading day across the catalogue
+      summary: Simulate one trading day across the 12 hero model SKUs
+      description: |
+        Returns model product rows and totals, not a shopper or checkout replay.
+        Checkout and A/B policy fields (checkouts, abTestEnabled) are not supported
+        and return HTTP 400 with error.code unsupported_policy_fields.
+        Use POST /api/ab-test to evaluate existing aggregate experiment counts.
       operationId: simulateDay
       requestBody:
         content:
@@ -82,12 +92,13 @@ paths:
                     water: { orderUnits: 420, discountPct: 15 }
                     croissant: { orderUnits: 180, discountPct: 30 }
       responses:
-        '200': { $ref: '#/components/responses/Ok' }
+        '200': { $ref: '#/components/responses/HeroSimulationOk' }
         '400': { $ref: '#/components/responses/BadRequest' }
   /ab-test:
     post:
       tags: [analytics]
-      summary: Evaluate an A/B test (two-proportion z-test)
+      summary: Evaluate aggregate A/B counts (two-proportion z-test)
+      description: Fixed 0.05 significance threshold and 95% confidence interval. Not an experiment runner.
       operationId: evaluateABTest
       requestBody:
         required: true
@@ -179,6 +190,7 @@ components:
         seed: { type: integer, default: 42 }
     SimulateRequest:
       type: object
+      additionalProperties: false
       properties:
         seed: { type: integer, default: 42 }
         weekday: { type: integer, minimum: 0, maximum: 6 }
@@ -187,21 +199,22 @@ components:
         holiday: { type: boolean }
         decisions:
           type: object
-          description: Per-product overrides; missing products use the AI recommendation.
+          description: Keys must identify hero model SKUs from GET /api/products. Missing products use the model recommendation.
           additionalProperties:
             type: object
+            additionalProperties: false
             properties:
-              orderUnits: { type: integer, minimum: 0 }
+              orderUnits: { type: integer, minimum: 0, description: Values above twice that SKU's capacity are capped by the model. }
               discountPct: { type: number, minimum: 0, maximum: 90 }
     ABTestRequest:
       type: object
+      additionalProperties: false
       required: [controlVisitors, controlConversions, variantVisitors, variantConversions]
       properties:
         controlVisitors: { type: integer, minimum: 1 }
-        controlConversions: { type: integer, minimum: 0 }
+        controlConversions: { type: integer, minimum: 0, description: Must not exceed controlVisitors. }
         variantVisitors: { type: integer, minimum: 1 }
-        variantConversions: { type: integer, minimum: 0 }
-        alpha: { type: number, default: 0.05 }
+        variantConversions: { type: integer, minimum: 0, description: Must not exceed variantVisitors. }
     Envelope:
       type: object
       properties:
@@ -230,6 +243,52 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Envelope' }
+    ModelCatalogueOk:
+      description: Hero SKU model catalogue, never the full browser assortment
+      headers:
+        x-request-id: { schema: { type: string } }
+        x-trace-id: { schema: { type: string } }
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Envelope'
+              - properties:
+                  data:
+                    type: object
+                    required: [scope, count, totalModelSkuCount, fullBrowserCatalog, currency, departments, products]
+                    properties:
+                      scope: { type: string, enum: [hero_model_skus] }
+                      count: { type: integer, description: Number returned after an optional department filter. }
+                      totalModelSkuCount: { type: integer, example: 12 }
+                      fullBrowserCatalog: { type: boolean, enum: [false] }
+                      currency: { type: string, enum: [HUF] }
+                      departments:
+                        type: array
+                        items: { type: object }
+                      products:
+                        type: array
+                        items: { type: object }
+    HeroSimulationOk:
+      description: Seeded one-day model results for the hero SKUs
+      headers:
+        x-request-id: { schema: { type: string } }
+        x-trace-id: { schema: { type: string } }
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Envelope'
+              - properties:
+                  data:
+                    type: object
+                    required: [scope, products, totals]
+                    properties:
+                      scope: { type: string, enum: [hero_model_skus] }
+                      products:
+                        type: array
+                        items: { type: object }
+                      totals: { type: object }
     BadRequest:
       description: Validation or routing error
       content:

@@ -1404,7 +1404,7 @@ function joinQueue(a){
   const open=hooks.openTills();
   const {till,wait}=chooseQueue(expectedWaits(),open);
   const counts=[0,0,0,0];agents.forEach(o=>{if(o.state==='queue'&&o.till>=0)counts[o.till]++;});
-  a.till=till;a.slot=counts[till];a.state='queue';a.paid=false;a.scanned=0;a.scanT=0;
+  a.till=till;a.slot=counts[till];a.state='queue';a.checkoutPhase='waiting';a.scanned=0;a.scanT=0;a.paymentT=0;
   a.queueWaited=0;a.expectedWait=wait;
   a.items=Math.max(1,a.pickedItems);
   a.basketEur=Math.max(1.5,a.spent);
@@ -1484,6 +1484,12 @@ function tryTalk(a){
   econ().talks++;decideCount('talk');satisfy(a,0.02);satisfy(near,0.02);
   return true;
 }
+// Checkout work and payment progress pause if the till is not staffed.
+const PAYMENT_SECONDS=1;
+function cashierAtTill(c,till){
+  return c.staff&&c.role==='cashier'&&c.tillIdx===till&&c.mode==='till'&&
+    Math.hypot(c.x-(TILLS[till]+1.78),c.z-11.2)<0.6;
+}
 function decide(a,dt){
   const p=hooks.params(),arrived=!a.path||a.path.length===0,e=econ();
   if(a.sidestep){if(arrived){a.sidestep=false;const r=a.resumeTarget;
@@ -1512,7 +1518,7 @@ function decide(a,dt){
         const tx=TILLS[a.tillIdx]+1.78,tz=11.2;
         if(Math.hypot(tx-a.x,tz-a.z)>0.22&&arrived)goTo(a,tx,tz,-Math.PI/2);
         a.fixed=Math.hypot(tx-a.x,tz-a.z)<=0.3;
-        a.scanning=agents.some(o=>o.state==='queue'&&o.till===a.tillIdx&&o.slot===0&&o.paid);
+        a.scanning=cashierAtTill(a,a.tillIdx)&&agents.some(o=>o.state==='queue'&&o.till===a.tillIdx&&o.slot===0&&o.checkoutPhase==='scanning');
         if(a.scanning)a.fatigue=clamp(a.fatigue+dt*0.004,0,1);
         return;}
       a.fixed=false;
@@ -1569,14 +1575,7 @@ function decide(a,dt){
         a.till=-1;a.slot=-1;a.state='exit';a.pickedItems=0;a.spent=0;
         goTo(a,17+rng()*2-1,14.6);return;}}
   }
-  if(a.wait>0){a.wait-=dt;
-    if(a.state==='queue'&&a.slot===0&&a.paid&&a.scanned<a.items){
-      const cashier=agents.find(c=>c.staff&&c.role==='cashier'&&c.tillIdx===a.till);
-      if(cashier&&cashier.mode==='till'&&Math.hypot(cashier.x-(TILLS[a.till]+1.78),cashier.z-11.2)<0.6){
-        a.scanT+=dt;
-        if(a.scanT>=scanIntervalSec(cashier.params)){a.scanT=0;a.scanned++;
-          scanFx[a.till]={at:performance.now(),price:a.basketEur/Math.max(1,a.items),scanned:a.scanned,items:a.items};}}}
-    return;}
+  if(a.wait>0){a.wait-=dt;return;}
   if(!arrived)return;
   if(a.state==='enter'||a.state==='shop'){
     if(a.state==='shop'&&!a.browsed&&!a.justTalked){
@@ -1597,9 +1596,26 @@ function decide(a,dt){
   }
   if(a.state==='queue'){
     if(a.slot>0){a.wait=0.6+rng();return;}
-    if(!a.paid){a.paid=true;a.scanned=0;a.scanT=0;
-      a.wait=a.items*0.5+1.0;return;}
-    // pack, pay, satisfaction from wait vs patience
+    if(a.checkoutPhase==='complete')return;
+    if(a.till<0||a.till>=hooks.openTills())return;
+    const cashier=agents.find(c=>cashierAtTill(c,a.till));
+    if(!cashier)return;
+    if(a.scanned<a.items){
+      a.checkoutPhase='scanning';
+      a.scanT+=dt;
+      const interval=scanIntervalSec(cashier.params);
+      while(a.scanned<a.items&&a.scanT>=interval){
+        a.scanT-=interval;a.scanned++;
+        scanFx[a.till]={at:performance.now(),price:a.basketEur/Math.max(1,a.items),scanned:a.scanned,items:a.items};
+      }
+      if(a.scanned>=a.items){a.checkoutPhase='payment';a.scanT=0;}
+      return;
+    }
+    a.checkoutPhase='payment';
+    a.paymentT+=dt;
+    if(a.paymentT<PAYMENT_SECONDS)return;
+    // Complete once, only after all item scans and the staffed payment delay.
+    a.checkoutPhase='complete';
     if(sim.sandbox){sim.salesEur+=a.basketEur||0;sim.served++;
       const promoShare=e.promoItems/Math.max(1,sim.picked);
       e.marginEur+=(a.basketEur||0)*marginRate(p.price,promoShare);
@@ -1785,7 +1801,7 @@ function stepAgents(dt){
     b.legL.rotation.x=sw;b.legR.rotation.x=-sw;
     const browsing=!a.moving&&a.state==='shop'&&a.wait>0;
     const scanning=a.staff&&a.role==='cashier'&&a.scanning;
-    const packing=!a.moving&&a.state==='queue'&&a.slot===0&&a.paid;
+    const packing=!a.moving&&a.state==='queue'&&a.slot===0&&(a.checkoutPhase==='scanning'||a.checkoutPhase==='payment');
     if(a.cart&&a.moving){b.armL.rotation.x=-0.85+Math.sin(a.stride)*0.05;b.armR.rotation.x=-0.85-Math.sin(a.stride)*0.05;}
     else if(browsing){b.armR.rotation.x=-1.25+Math.sin(now*2.2+a.phase)*0.22;b.armL.rotation.x=0.12;}
     else if(scanning||packing){b.armR.rotation.x=-0.9+Math.sin(now*7+a.phase)*0.38;

@@ -8,210 +8,141 @@
 -- real workspace in this portfolio demo. All source data in the demo is
 -- synthetic (see notebooks/fresh_forecast_analysis.py).
 --
--- Design principles
---   * Bronze is append-only and never mutated: raw POS/inventory feeds land
---     as-received with ingestion metadata, so any Silver bug is replayable.
---   * Silver is the first trusted layer: typed, deduplicated, validated.
---   * Bad rows are QUARANTINED with a reason code, never silently dropped —
---     the game’s "data incident" day is this decision made playable.
---   * Idempotent: re-running for the same business_date replaces that
---     partition (MERGE / INSERT OVERWRITE), it does not double-count.
--- ============================================================================
-
--- ----------------------------------------------------------------------------
--- 0. Bronze landing tables (created once by the ingestion job / Auto Loader)
---    In production these are fed by POS, inventory, weather and promo feeds.
--- ----------------------------------------------------------------------------
+-- Fresh schemas only. For existing Delta tables, create versioned replacements
+-- and re-ingest authoritative receipt line IDs before switching consumers.
+-- Never invent line IDs from product IDs or row numbers: previous Silver
+-- rows cannot recover overwritten receipt lines.
+-- A receipt ID must be unique within a store and business date; if the
+-- source is register-scoped, namespace it with register at ingestion.
+-- Replay a business date with a fixed exclusive ingestion cutoff; never
+-- use arrival date alone to overwrite the business partition.
 CREATE TABLE IF NOT EXISTS bronze.pos_transactions (
-    transaction_id   STRING,          -- source system id (may repeat on retry)
-    store_id         STRING,
-    product_id       STRING,
-    business_date    STRING,          -- raw, unvalidated: 'yyyy-MM-dd' expected
-    event_ts         STRING,          -- raw timestamp string from POS
-    quantity         STRING,          -- raw numeric as text (yes, really)
-    unit_price       STRING,
-    promo_flag       STRING,          -- 'Y'/'N'/'1'/'0' depending on feed version
-    source_file      STRING,
-    ingested_at      TIMESTAMP        -- when WE received it (lineage)
-)
-USING DELTA
-PARTITIONED BY (ingested_at)          -- partition by arrival, not business date:
-                                      -- late files must not rewrite history silently
-COMMENT 'Raw POS feed, as-received. Append-only. Do not query for reporting.';
+    transaction_id STRING,
+    line_id STRING,
+    store_id STRING,
+    product_id STRING,
+    business_date STRING,
+    event_ts STRING,
+    quantity STRING,
+    unit_price STRING,
+    promo_flag STRING,
+    source_file STRING,
+    ingested_at TIMESTAMP
+) USING DELTA
+COMMENT 'Append-only raw POS receipt lines.';
 
 CREATE TABLE IF NOT EXISTS bronze.inventory_snapshots (
-    store_id         STRING,
-    product_id       STRING,
-    business_date    STRING,
-    stock_units      STRING,
-    lead_time_days   STRING,
-    ingested_at      TIMESTAMP
-)
-USING DELTA
-COMMENT 'Raw daily inventory snapshot feed, as-received.';
+    store_id STRING, product_id STRING, business_date STRING,
+    stock_units STRING, lead_time_days STRING, ingested_at TIMESTAMP
+) USING DELTA;
 
--- ----------------------------------------------------------------------------
--- 1. Silver POS: cast, normalise, deduplicate, validate
---    Deduplication key: transaction_id. POS retries and file replays create
---    exact duplicates; keep the earliest-ingested copy (first truth wins).
--- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS silver.pos_transactions (
-    transaction_id   STRING,
-    store_id         STRING,
-    product_id       STRING,
-    business_date    DATE,
-    event_ts         TIMESTAMP,
-    quantity         INT,
-    unit_price       DECIMAL(10, 2),
-    revenue          DECIMAL(12, 2),
-    promo_flag       BOOLEAN,
-    dq_flags         ARRAY<STRING>,   -- soft warnings kept with the row
-    ingested_at      TIMESTAMP,
-    silver_loaded_at TIMESTAMP
-)
-USING DELTA
-PARTITIONED BY (business_date)
-COMMENT 'Cleaned, deduplicated POS transactions. One row per transaction_id.';
+    transaction_id STRING, line_id STRING, store_id STRING, product_id STRING,
+    event_ts TIMESTAMP, quantity INT, unit_price DECIMAL(10, 2),
+    revenue DECIMAL(18, 2), promo_flag BOOLEAN,
+    dq_flags ARRAY<STRING>, ingested_at TIMESTAMP, silver_loaded_at TIMESTAMP,
+    business_date DATE
+) USING DELTA PARTITIONED BY (business_date)
+COMMENT 'One row per store, business date, receipt ID and source line ID.';
 
--- Quarantine: every rejected row with WHY, for ops follow-up and DQ metrics.
 CREATE TABLE IF NOT EXISTS silver.pos_quarantine (
-    transaction_id   STRING,
-    store_id         STRING,
-    product_id       STRING,
-    business_date    STRING,
-    reject_reason    STRING,          -- machine-readable reason code
-    raw_payload      STRING,          -- JSON of the original Bronze row
-    ingested_at      TIMESTAMP,
-    quarantined_at   TIMESTAMP
-)
-USING DELTA
-COMMENT 'Rows rejected by Silver DQ rules, with reason codes. Never auto-deleted.';
+    transaction_id STRING, line_id STRING, store_id STRING, product_id STRING,
+    raw_business_date STRING, reject_reason STRING, raw_payload STRING,
+    ingested_at TIMESTAMP, quarantined_at TIMESTAMP, ingestion_date DATE
+) USING DELTA PARTITIONED BY (ingestion_date);
 
--- The transform itself. Parameterised by :business_date in a Databricks job;
--- shown here with a literal for readability.
-WITH typed AS (
-    SELECT
-        transaction_id,
-        store_id,
-        product_id,
-        TRY_CAST(business_date AS DATE)                    AS business_date,
-        TRY_CAST(event_ts AS TIMESTAMP)                    AS event_ts,
-        TRY_CAST(quantity AS INT)                          AS quantity,
-        TRY_CAST(unit_price AS DECIMAL(10, 2))             AS unit_price,
-        CASE
-            WHEN UPPER(promo_flag) IN ('Y', '1', 'TRUE')  THEN TRUE
-            WHEN UPPER(promo_flag) IN ('N', '0', 'FALSE') THEN FALSE
-            ELSE NULL                                       -- unknown encoding
-        END                                                AS promo_flag,
-        ingested_at,
-        -- DQ reason: first failing hard rule wins, evaluated in severity order
-        CASE
-            WHEN transaction_id IS NULL OR TRIM(transaction_id) = ''
-                THEN 'MISSING_TRANSACTION_ID'
-            WHEN TRY_CAST(business_date AS DATE) IS NULL
-                THEN 'INVALID_BUSINESS_DATE'
-            WHEN TRY_CAST(quantity AS INT) IS NULL
-                THEN 'INVALID_QUANTITY'
-            WHEN TRY_CAST(quantity AS INT) <= 0
-                THEN 'NON_POSITIVE_QUANTITY'      -- returns go via a returns feed
-            WHEN TRY_CAST(unit_price AS DECIMAL(10, 2)) IS NULL
-                THEN 'INVALID_UNIT_PRICE'
-            WHEN TRY_CAST(unit_price AS DECIMAL(10, 2)) < 0
-                THEN 'NEGATIVE_UNIT_PRICE'
-            WHEN store_id IS NULL OR product_id IS NULL
-                THEN 'MISSING_STORE_OR_PRODUCT'
-            ELSE NULL                              -- passed all hard rules
-        END AS reject_reason
+-- Substitute the business/ingestion dates and fixed snapshot cutoff in job
+-- orchestration. Raw rejected rows are rebuilt per ingestion date rather than
+-- appended each run. Conflicting valid lines are flagged in a separate view.
+CREATE OR REPLACE TEMP VIEW ff_typed_pos AS
+WITH parsed AS (
+    SELECT transaction_id, line_id, store_id, product_id,
+        business_date AS raw_business_date,
+        TRY_CAST(business_date AS DATE) AS business_date,
+        TRY_CAST(event_ts AS TIMESTAMP) AS event_ts,
+        TRY_CAST(quantity AS INT) AS quantity,
+        TRY_CAST(unit_price AS DECIMAL(10, 2)) AS unit_price,
+        CASE WHEN UPPER(TRIM(promo_flag)) IN ('Y', '1', 'TRUE') THEN TRUE
+             WHEN UPPER(TRIM(promo_flag)) IN ('N', '0', 'FALSE') THEN FALSE END AS promo_flag,
+        source_file, ingested_at, TO_JSON(STRUCT(*)) AS raw_payload
     FROM bronze.pos_transactions
-    WHERE DATE(ingested_at) = DATE '2026-12-18'    -- :run_date in the job
-),
-deduped AS (
-    -- Exact-replay duplicates: same transaction_id arriving more than once.
-    -- Keep earliest ingested_at; ties broken deterministically.
-    SELECT *,
-           ROW_NUMBER() OVER (
-               PARTITION BY transaction_id
-               ORDER BY ingested_at ASC, event_ts ASC
-           ) AS rn
-    FROM typed
+    WHERE ingested_at < TIMESTAMP '2026-12-20 00:00:00'
+)
+SELECT *, CASE
+    WHEN NULLIF(TRIM(transaction_id), '') IS NULL THEN 'MISSING_TRANSACTION_ID'
+    WHEN NULLIF(TRIM(line_id), '') IS NULL THEN 'MISSING_LINE_ID'
+    WHEN business_date IS NULL THEN 'INVALID_BUSINESS_DATE'
+    WHEN event_ts IS NULL THEN 'INVALID_EVENT_TS'
+    WHEN NULLIF(TRIM(store_id), '') IS NULL OR NULLIF(TRIM(product_id), '') IS NULL
+        THEN 'MISSING_STORE_OR_PRODUCT'
+    WHEN quantity IS NULL THEN 'INVALID_QUANTITY'
+    WHEN quantity <= 0 THEN 'NON_POSITIVE_QUANTITY'
+    WHEN unit_price IS NULL THEN 'INVALID_UNIT_PRICE'
+    WHEN unit_price < 0 THEN 'NEGATIVE_UNIT_PRICE'
+END AS reject_reason
+FROM parsed;
+
+-- BEGIN PORTABLE RECEIPT LINE RECONCILIATION
+CREATE OR REPLACE TEMP VIEW ff_reconciled_pos AS
+WITH variants AS (
+    SELECT business_date, store_id, transaction_id, line_id, product_id,
+           event_ts, quantity, unit_price, promo_flag,
+           MIN(ingested_at) AS ingested_at, COUNT(*) AS variant_arrivals
+    FROM ff_typed_pos
     WHERE reject_reason IS NULL
+    GROUP BY business_date, store_id, transaction_id, line_id, product_id,
+             event_ts, quantity, unit_price, promo_flag
 )
-INSERT OVERWRITE silver.pos_transactions PARTITION (business_date = DATE '2026-12-18')
-SELECT
-    transaction_id,
-    store_id,
-    product_id,
-    business_date,
-    event_ts,
-    quantity,
-    unit_price,
-    CAST(quantity * unit_price AS DECIMAL(12, 2)) AS revenue,
-    COALESCE(promo_flag, FALSE)                   AS promo_flag,
-    -- Soft warnings: row is usable, but downstream should know.
-    FILTER(ARRAY(
-        CASE WHEN promo_flag IS NULL THEN 'PROMO_FLAG_UNKNOWN_DEFAULTED_FALSE' END,
-        CASE WHEN unit_price = 0 THEN 'ZERO_PRICE_CHECK_FREEBIE_OR_ERROR' END,
-        CASE WHEN quantity > 500 THEN 'QUANTITY_OUTLIER_REVIEW' END
-    ), x -> x IS NOT NULL)                        AS dq_flags,
-    ingested_at,
-    CURRENT_TIMESTAMP()                           AS silver_loaded_at
-FROM deduped
-WHERE rn = 1
-  AND business_date = DATE '2026-12-18';
+SELECT *, COUNT(*) OVER (
+    PARTITION BY business_date, store_id, transaction_id, line_id
+) AS variant_count
+FROM variants;
+-- END PORTABLE RECEIPT LINE RECONCILIATION
 
--- Rejected rows -> quarantine (same typed CTE logic; in the job this is one
--- multi-target write, split here for readability).
-INSERT INTO silver.pos_quarantine
-SELECT
-    transaction_id,
-    store_id,
-    product_id,
-    business_date,
-    reject_reason,
-    TO_JSON(STRUCT(*)) AS raw_payload,
-    ingested_at,
-    CURRENT_TIMESTAMP() AS quarantined_at
-FROM (
-    SELECT *,
-           CASE
-               WHEN transaction_id IS NULL OR TRIM(transaction_id) = ''
-                   THEN 'MISSING_TRANSACTION_ID'
-               WHEN TRY_CAST(business_date AS DATE) IS NULL
-                   THEN 'INVALID_BUSINESS_DATE'
-               WHEN TRY_CAST(quantity AS INT) IS NULL
-                   THEN 'INVALID_QUANTITY'
-               WHEN TRY_CAST(quantity AS INT) <= 0
-                   THEN 'NON_POSITIVE_QUANTITY'
-               WHEN TRY_CAST(unit_price AS DECIMAL(10, 2)) IS NULL
-                   THEN 'INVALID_UNIT_PRICE'
-               WHEN TRY_CAST(unit_price AS DECIMAL(10, 2)) < 0
-                   THEN 'NEGATIVE_UNIT_PRICE'
-               WHEN store_id IS NULL OR product_id IS NULL
-                   THEN 'MISSING_STORE_OR_PRODUCT'
-           END AS reject_reason
-    FROM bronze.pos_transactions
-    WHERE DATE(ingested_at) = DATE '2026-12-18'
+-- Reject ambiguous keys from KPIs instead of picking an arbitrary winner;
+-- corrections need an explicit source version/reversal contract.
+INSERT OVERWRITE TABLE silver.pos_transactions PARTITION (business_date = '2026-12-18')
+SELECT transaction_id, line_id, store_id, product_id, event_ts, quantity, unit_price,
+       CAST(quantity * unit_price AS DECIMAL(18, 2)),
+       COALESCE(promo_flag, FALSE),
+       FILTER(ARRAY(
+           CASE WHEN promo_flag IS NULL THEN 'PROMO_FLAG_UNKNOWN_DEFAULTED_FALSE' END,
+           CASE WHEN unit_price = 0 THEN 'ZERO_PRICE_CHECK_FREEBIE_OR_ERROR' END,
+           CASE WHEN quantity > 500 THEN 'QUANTITY_OUTLIER_REVIEW' END
+       ), x -> x IS NOT NULL),
+       ingested_at, CURRENT_TIMESTAMP()
+FROM ff_reconciled_pos
+WHERE business_date = DATE '2026-12-18' AND variant_count = 1;
+
+CREATE OR REPLACE TEMP VIEW ff_pos_rejections AS
+SELECT t.*, COALESCE(t.reject_reason,
+       CASE WHEN c.variant_count > 1 THEN 'CONFLICTING_RECEIPT_LINE' END) AS effective_reason
+FROM ff_typed_pos t
+LEFT JOIN (
+    SELECT DISTINCT business_date, store_id, transaction_id, line_id, variant_count
+    FROM ff_reconciled_pos WHERE variant_count > 1
+) c ON c.business_date = t.business_date AND c.store_id = t.store_id
+   AND c.transaction_id = t.transaction_id AND c.line_id = t.line_id;
+
+INSERT OVERWRITE TABLE silver.pos_quarantine PARTITION (ingestion_date = '2026-12-18')
+SELECT transaction_id, line_id, store_id, product_id, raw_business_date,
+       effective_reason, raw_payload, ingested_at, CURRENT_TIMESTAMP()
+FROM ff_pos_rejections
+WHERE effective_reason IS NOT NULL AND CAST(ingested_at AS DATE) = DATE '2026-12-18';
+
+-- Replay diagnostics: exclude rejected raw rows and report conflicts separately.
+SELECT COALESCE(SUM(variant_arrivals - 1), 0) AS identical_replay_rows,
+       COALESCE(SUM(CASE WHEN variant_count > 1 THEN variant_arrivals ELSE 0 END), 0)
+           AS conflicting_arrivals
+FROM ff_reconciled_pos WHERE business_date = DATE '2026-12-18';
+
+-- Complete basket sums; never sum category-level receipt counts.
+-- Downstream should publish only after source coverage / quarantine gates.
+CREATE OR REPLACE VIEW silver.receipt_totals AS
+WITH line_quality AS (
+    SELECT business_date, store_id, transaction_id,
+           SUM(revenue) AS receipt_revenue, COUNT(*) AS receipt_lines
+    FROM silver.pos_transactions
+    GROUP BY business_date, store_id, transaction_id
 )
-WHERE reject_reason IS NOT NULL;
-
--- ----------------------------------------------------------------------------
--- 2. Data-quality summary for the run (feeds the pipeline monitor / alerting)
---    Production rule of thumb: quarantine rate > 1% or any
---    MISSING_TRANSACTION_ID spike pages the on-call; the game surfaces the
---    same signal as the morning-briefing data incident.
--- ----------------------------------------------------------------------------
-SELECT
-    reject_reason,
-    COUNT(*) AS rejected_rows
-FROM silver.pos_quarantine
-WHERE DATE(quarantined_at) = DATE '2026-12-18'
-GROUP BY reject_reason
-ORDER BY rejected_rows DESC;
-
--- Duplicate rate check: how much replay did dedupe absorb today?
-SELECT
-    COUNT(*)                                   AS bronze_rows,
-    COUNT(DISTINCT transaction_id)             AS distinct_transactions,
-    COUNT(*) - COUNT(DISTINCT transaction_id)  AS duplicate_rows_absorbed
-FROM bronze.pos_transactions
-WHERE DATE(ingested_at) = DATE '2026-12-18';
+SELECT * FROM line_quality;

@@ -5,8 +5,8 @@
   var I = window.FreshForecastIntelligence;
   var app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
-  var ASSET_V = '?v=20261221ac';
-  var FF_VERSION = '20261221ac';
+  var ASSET_V = '?v=20261221-integrated1';
+  var FF_VERSION = '20261221-integrated1';
   /* Version check: if server has newer build than this cached app.js,
      reload once (guards against stale Samsung Internet cache). */
   try {
@@ -17,7 +17,7 @@
       }
     }).catch(function () {});
   } catch (e) {}
-  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261221ac'; }
+  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261221-integrated1'; }
 
   /* ---------------- helpers ---------------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -438,26 +438,6 @@
     document.querySelectorAll('[data-parkside]').forEach(function (el) {
       el.onclick = function () { screenCatalog('parkside'); };
     });
-    var sales = 12480, stock = 92, demand = 18;
-    var salesEl = document.getElementById('liveSales');
-    var stockEl = document.getElementById('liveStock');
-    var stockBar = document.getElementById('liveStockBar');
-    var demandEl = document.getElementById('liveDemand');
-    var hero = document.querySelector('.hero-art');
-    var visible = true;
-    if (hero && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }).observe(hero);
-    }
-    window.__ffFxTimer = setInterval(function () {
-      if (document.hidden || !visible || !document.getElementById('liveSales')) return;
-      sales += Math.round(18 + Math.random() * 90);
-      stock = Math.max(88, Math.min(97, stock + (Math.random() > .5 ? 1 : -1)));
-      demand = Math.max(12, Math.min(26, demand + (Math.random() > .5 ? 1 : -1)));
-      if (salesEl) salesEl.textContent = '€' + sales.toLocaleString('en-US');
-      if (stockEl) stockEl.textContent = stock + '%';
-      if (stockBar) stockBar.style.width = stock + '%';
-      if (demandEl) demandEl.textContent = '+' + demand + '% demand signal';
-    }, 1100);
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
@@ -477,7 +457,7 @@
     '<header class="app-titlebar"><div class="app-title-main">' +
       '<h1 class="app-title">Data AI Specialist Job application - Lidl - Faul Henrik</h1>' +
       '<p class="app-title-sub">Fresh Forecast — a playable retail Data &amp; AI portfolio: forecasting, lakehouse design, ' +
-      'MLOps, security incidents and a live store, all running in your browser.</p></div>' +
+      'MLOps, security exercises and a simulated store. Models and sample files are labelled by source.</p></div>' +
       '</header>' +
     '<section class="hero">' +
       '<div>' +
@@ -490,6 +470,7 @@
           '<button class="btn btn-ghost" id="playFull">Full pilot · 3 days</button>' +
           '<button class="btn btn-blue" id="landingCopilot">✦ Ask the AI Copilot</button>' +
           '<button class="btn btn-ghost" data-nav="how">? How it works</button>' +
+          '<a class="btn btn-ghost" href="?tour=1">Guided tour</a>' +
         '</div>' +
         (loadSave() ? '<div class="continue-row"><button class="btn btn-green" id="continueBtn">▶ Continue saved pilot · Day ' +
           ((loadSave().dayIndex || 0) + 1) + ' · ' + esc(PHASE_LABELS[loadSave().phase] || loadSave().phase) +
@@ -517,11 +498,10 @@
         '</div>' +
       '</div>' +
       '<div class="hero-art">' +
-        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261221ac" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
-        '<div class="float-card fc-weather"><small>☀ Budapest now · Open-Meteo live</small><b id="liveWeather">21°C</b> <span class="up" id="liveWeatherSub">seeded · updating live</span></div>' +
-        '<div class="float-card fc-stock"><small>▥ Stock availability</small><b id="liveStock">92%</b> <span class="up" id="liveDemand">+18% demand signal</span><div class="mini-bar"><i id="liveStockBar" style="width:92%"></i></div></div>' +
-        '<div class="float-card fc-today"><small>🧾 Today\'s sales · live</small><b id="liveSales">€12,480</b> <span class="up">counting…</span></div>' +
-        '<div class="float-card fc-sales"><small>💱 EUR/HUF · Frankfurter live</small><b id="liveFx">Ft 366</b> <span class="up">no API key</span></div>' +
+        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261221-integrated1" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
+        '<div class="float-card fc-weather"><small>☀ Budapest weather · Open-Meteo</small><b id="liveWeather">21°C</b> <span class="up" id="liveWeatherSub">Seeded fallback</span></div>' +
+        '<div class="float-card fc-stock"><small>▥ Source</small><b>Simulated store</b> <span class="up">No live retail feed</span></div>' +
+        '<div class="float-card fc-sales"><small>💱 EUR/HUF · Frankfurter</small><b id="liveFx">Ft 366</b> <span class="up" id="liveFxSub">Seeded fallback</span></div>' +
       '</div>' +
     '</section>' +
     '<section class="game-showcase" aria-label="Play the Fresh Forecast game">' +
@@ -532,7 +512,7 @@
       '<div class="hero-ctas"><button class="btn btn-primary" id="showcaseLive">🏪 Open LÉDA Live Store</button>' +
       '<button class="btn btn-blue" id="showcasePlay">▶ Play Recruiter Mode · 3 min</button>' +
       '<button class="btn btn-ghost" id="showcaseFull">Full pilot · 3 days</button></div></div>' +
-      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261221ac" alt="Fresh Forecast isometric store game">' +
+      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261221-integrated1" alt="Fresh Forecast isometric store game">' +
       '<span class="fx-burst b3" aria-hidden="true">AKCIÓ<br>-30%</span><span class="game-play-badge">▶ PLAY</span></button></section>' +
     parksideStripHtml() +
     '<section class="journey" aria-label="Recruiter journey"><h2>Start here — the recruiter journey</h2>' +
@@ -740,60 +720,29 @@
             : '');
       }).join('') + '</div>';
   }
-  function drSqlHtml() {
-    var K = function (t) { return '<span class="sql-kw">' + t + '</span>'; };
-    var F = function (t) { return '<span class="sql-fn">' + t + '</span>'; };
-    var T = function (t) { return '<span class="sql-tbl">' + t + '</span>'; };
-    var N = function (t) { return '<span class="sql-num">' + t + '</span>'; };
-    var C = function (t) { return '<span class="sql-com">' + t + '</span>'; };
-    var lines = [
-      C('-- 01_bronze_to_silver.sql · dedup + quality gate'),
-      K('CREATE OR REPLACE TABLE') + ' ' + T('silver.pos_transactions') + ' ' + K('AS'),
-      K('SELECT') + ' * ' + K('EXCEPT') + ' (rn) ' + K('FROM') + ' (',
-      '  ' + K('SELECT') + ' *, ' + F('ROW_NUMBER') + '() ' + K('OVER') + ' (',
-      '    ' + K('PARTITION BY') + ' transaction_id',
-      '    ' + K('ORDER BY') + ' ingested_at ' + K('DESC') + ') ' + K('AS') + ' rn',
-      '  ' + K('FROM') + ' ' + T('bronze.pos_transactions'),
-      '  ' + K('WHERE') + ' quantity &gt; ' + N('0') + ' ' + K('AND') + ' unit_price &gt; ' + N('0'),
-      '    ' + K('AND') + ' store_id ' + K('IS NOT NULL'),
-      ') ' + K('WHERE') + ' rn = ' + N('1') + ';',
-      '',
-      C('-- 02_gold_daily_sales.sql · BI + feature aggregates'),
-      K('SELECT') + ' sale_date, store_id, product_id,',
-      '       ' + F('SUM') + '(quantity)        ' + K('AS') + ' units_sold,',
-      '       ' + F('SUM') + '(quantity * unit_price) ' + K('AS') + ' revenue_huf,',
-      '       ' + F('AVG') + '(on_shelf_flag)   ' + K('AS') + ' availability_rate',
-      K('FROM') + ' ' + T('silver.pos_transactions'),
-      K('GROUP BY') + ' sale_date, store_id, product_id;'
-    ];
-    return '<div class="dr-sql"><div class="dr-sql-head"><span class="dr-sql-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
-      '<code>sql/01_bronze_to_silver.sql</code><span class="dr-sql-lang">Spark SQL · Databricks dialect</span>' +
-      '<button class="dr-copy" id="drCopySql" type="button">Copy SQL</button></div>' +
-      '<pre class="dr-code"><code>' + lines.map(function (l) {
-        return '<span class="sql-line">' + (l || ' ') + '</span>';
-      }).join('') + '</code></pre>' +
-      '<div class="dr-sql-result"><span><b>17,986</b> rows kept</span><span><b>434</b> quarantined</span>' +
-      '<span><b>72</b> gold aggregates</span><span class="dr-sql-ok">✓ DQ gate passed</span></div></div>';
-  }
-  var DR_SQL_PLAIN = '-- 01_bronze_to_silver.sql (excerpt)\n' +
-    'CREATE OR REPLACE TABLE silver.pos_transactions AS\n' +
+  var DR_SQL_PLAIN = '-- Concept excerpt. See repo/sql for validation and conflict quarantine.\n' +
     'SELECT * EXCEPT (rn) FROM (\n' +
     '  SELECT *, ROW_NUMBER() OVER (\n' +
-    '    PARTITION BY transaction_id\n' +
-    '    ORDER BY ingested_at DESC) AS rn\n' +
-    '  FROM bronze.pos_transactions\n' +
-    '  WHERE quantity > 0 AND unit_price > 0\n' +
-    '    AND store_id IS NOT NULL\n' +
+    '    PARTITION BY business_date, store_id, transaction_id, line_id\n' +
+    '    ORDER BY ingested_at, event_ts) AS rn\n' +
+    '  FROM validated_non_conflicting_pos_lines\n' +
     ') WHERE rn = 1;';
+  function drSqlHtml() {
+    return '<div class="dr-sql"><div class="dr-sql-head"><code>POS receipt + line identity</code>' +
+      '<span class="dr-sql-lang">Concept excerpt · not a Spark run</span>' +
+      '<button class="dr-copy" id="drCopySql" type="button">Copy SQL</button></div>' +
+      '<pre class="dr-code"><code>' + esc(DR_SQL_PLAIN) + '</code></pre>' +
+      '<div class="dr-sql-result"><span>Distinct line IDs keep repeated SKUs in the same receipt. Conflicts are excluded before replay deduplication.</span></div></div>';
+  }
   function screenDataRoom() {
     var counts = { impl: 0, sim: 0, nb: 0 };
     COMPETENCIES.forEach(function (c) { counts[c[2]] = (counts[c[2]] || 0) + 1; });
     var kpis = [
-      ['18,420', 'rows ingested / day', 'POS + inventory + weather'],
-      ['97.6%', 'DQ pass rate', '434 rows quarantined in Silver'],
-      ['72', 'gold aggregates', '12 hero SKUs × 6 departments'],
-      ['5', 'models governed', 'registry · shadow · drift guard'],
-      ['06:10 → 07:42', 'pipeline window', 'ingest to order proposal'],
+      ['18,420', 'example rows / day', 'Illustrative dataset, not a pipeline run'],
+      ['97.6%', 'example DQ rate', 'Illustrative: 434 rows quarantined'],
+      ['72', 'example Gold rows', 'Illustrative pipeline output'],
+      ['5', 'model cards', 'Demo registry · shadow model · drift examples'],
+      ['06:10 → 07:42', 'example pipeline window', 'Not an observed SLA'],
       ['501', 'catalogue lines', '13 categories · 44 Parkside']
     ];
     render(
@@ -813,12 +762,12 @@
     '<section class="card panel dr-panel"><div class="dr-panel-head"><div>' +
       '<h3>Production design — Databricks lakehouse</h3>' +
       '<p>Medallion architecture as it would run for a LÉDA-scale retailer. In the game the pipeline is ' +
-      '<b>simulated</b> (job states, incident choices); the transforms and models behind it really execute in your browser.</p></div>' +
-      '<span class="badge-sim">Simulated pipeline · real models</span></div>' +
+      '<b>illustrative</b> (job states and counters). The browser models run locally; the companion Spark SQL is not a Databricks runtime claim.</p></div>' +
+      '<span class="badge-sim">Illustrative pipeline · browser simulation</span></div>' +
       drPipelineHtml() +
       '<div class="dr-pipe-foot"><span>⏱ <b>06:10</b> POS load lands</span><span>🧪 <b>06:24</b> DQ gate + quarantine</span>' +
       '<span>✨ <b>06:41</b> Gold published</span><span>📈 <b>07:42</b> forecast scoring</span>' +
-      '<span>🔔 <b>07:45</b> manager alerts</span><span class="dr-pipe-note">SLA: order proposal before doors open, every day</span></div></section>' +
+      '<span>🔔 <b>07:45</b> manager alerts</span><span class="dr-pipe-note">Illustrative target: order proposal before doors open</span></div></section>' +
     '<section class="dr-section-head"><h3>Model cards</h3><p>Five governed models, each with inputs, outputs and a guardrail — ' +
       'the same cards the MLOps Control Tower tracks through shadow scoring and drift review.</p>' +
       '<span class="badge-impl">Implemented in engine.js</span></section>' +
@@ -1139,6 +1088,7 @@
       '</aside>' +
     '</div>' +
     ensembleCardHtml(p) +
+    '<ff-shift-panel view="forecast"></ff-shift-panel>' +
     '<div class="insight-banner"><div><h3>Recommendation: order <u>' + fmtNum(G.decisions[p.id].orderQty) + ' × ' + esc(pName(p)) + '</u>' +
       (uplift !== 0 ? ' (' + (uplift > 0 ? '+' : '') + uplift + '% vs yesterday)' : '') + '</h3>' +
       '<p>' + esc(DAY_DISPLAY[G.dayIndex].headline) + ' Confidence reflects backtest MAPE of ' + fmtPct(fc.mape) + '.</p></div>' +
@@ -1275,6 +1225,7 @@
         'Expected margin: <b class="num" id="sumMargin">' + fmtHUF(sum.expectedMargin) + '</b></p>' +
         '<button class="btn btn-ghost" id="aiReset" style="padding:10px 16px">Reset to AI proposal</button></section>' +
     '</div>' +
+    '<ff-shift-panel view="decision"></ff-shift-panel>' +
     '<div class="coupon-banner"><div><h3>🎟 Loyalty coupon — fresh &amp; bakery −10%</h3>' +
       '<p>Generic loyalty-program mechanic (no real brand): app coupon on produce and bakery lines. ' +
       'Stacks with shelf promotion up to −30%. Watch elasticity vs margin tonight.</p></div>' +
@@ -1624,7 +1575,7 @@
       hudCard('#d97706', '≡', 'Queue', 'hudQueue', '0', 'at ' + G.checkouts + ' checkouts') +
       hudCard('#b4232a', '!', 'Waste risk', 'hudWaste', 'Low', 'near-expiry lines') +
     '</div>' +
-    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261221ac" alt="LÉDA store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>LÉDA Budapest pilot store — visualization</figcaption></figure>' +
+    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261221-integrated1" alt="LÉDA store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>LÉDA Budapest pilot store — visualization</figcaption></figure>' +
     '<div class="store-layout">' +
       '<div class="store-stage" id="stage"><canvas id="storeCanvas" aria-label="Isometric live store simulation"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">Day ' + (G.dayIndex + 1) + ' · 08:00</span>' +
@@ -1762,7 +1713,7 @@
        older Samsung Internet lacks importmap and silently fell back). */
     (window.FF3D ? Promise.resolve() : new Promise(function (resolve, reject) {
       var sc = document.createElement('script');
-      sc.src = 'store3d.bundle.js?v=20261221ac';
+      sc.src = 'store3d.bundle.js?v=20261221-integrated1';
       sc.onload = resolve;
       sc.onerror = function () { reject(new Error('store3d.bundle.js failed to load')); };
       document.head.appendChild(sc);
@@ -4086,7 +4037,7 @@
         '<button class="btn btn-primary" id="boardNext" disabled>' +
         (G.dayIndex < 2 ? 'Start Day ' + (G.dayIndex + 2) + ' →' : 'See final evaluation →') + '</button></div>' +
       '</section>' +
-      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261221ac" alt="Leadership review meeting with an analyst presenting results"></div>' +
+      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261221-integrated1" alt="Leadership review meeting with an analyst presenting results"></div>' +
         '<div class="card panel" style="margin-top:14px"><h3>What leadership is testing</h3>' +
         '<p>Can you translate MAPE, PSI and p-values into decisions about money, availability and waste — ' +
         'without hiding uncertainty? That translation is the Data &amp; AI Specialist job.</p></div></div>' +
@@ -4652,11 +4603,13 @@
     instrumentedFetch(EXTERNAL_APIS[0]).then(function (r) {
       var el = document.getElementById('liveWeather'), sub = document.getElementById('liveWeatherSub');
       if (el) el.textContent = Math.round(r.data.tempC) + '°C';
-      if (sub) sub.textContent = r.data.source === 'live' ? 'live demand signal' : 'fallback signal';
+      if (sub) sub.textContent = r.data.source === 'live' ? 'External weather feed' : 'Seeded fallback';
     });
     instrumentedFetch(EXTERNAL_APIS[2]).then(function (r) {
       var el = document.getElementById('liveFx');
       if (el) el.textContent = 'Ft ' + Math.round(r.data.rate);
+      var sub = document.getElementById('liveFxSub');
+      if (sub) sub.textContent = r.data.source === 'live' ? 'External FX feed' : 'Seeded fallback';
     });
   }
 
@@ -4665,17 +4618,17 @@
       desc: 'Service health, version and dependency status.',
       local: function () { return { status: 'ok', version: '1.0.0', services: { engine: 'ok', externalApis: 'keyless' } }; } },
     { id: 'products', name: 'GET /api/products', method: 'GET', path: '/api/products',
-      desc: 'Product catalog: 12 SKUs, 6 departments, HUF prices.',
+      desc: 'Server model catalog: 12 SKUs in 6 departments. Separate from the 501-item browser catalog.',
       local: function () { return { count: E.PRODUCTS.length,
         sample: E.PRODUCTS.slice(0, 3).map(function (p) { return p.nameEn + ' · Ft ' + p.price; }) }; } },
     { id: 'forecast', name: 'POST /api/forecast', method: 'POST', path: '/api/forecast',
-      desc: 'Demand forecast with backtest MAPE from the same engine as the game.',
+      desc: 'Server demand model for the 12 supported SKUs, with a synthetic backtest. The browser pilot uses a separate engine.',
       local: function () { var p = productById('water');
         var f = E.forecastAll(E.generateHistory(20261219, p, 28), p, E.DAYS[2],
           { weekday: true, temp: true, promo: true, price: true, payday: true, event: true });
         return { product: 'water', forecast: Math.round(f.regression.forecast), mape: +f.regression.mape.toFixed(1) }; } },
     { id: 'simulate', name: 'POST /api/simulate', method: 'POST', path: '/api/simulate',
-      desc: 'Run one simulated trading day; returns profit, availability, waste, A/B result.',
+      desc: 'Server daily-SKU simulation: margin, availability and waste. Checkout and A/B policies are not supported here.',
       local: function () { var fc = {}, dec = { products: {}, checkouts: 4, abTestEnabled: true };
         E.PRODUCTS.forEach(function (p) { fc[p.id] = p.baseDemand;
           dec.products[p.id] = { orderQty: p.baseDemand, discountPct: 10 }; });
@@ -4700,9 +4653,9 @@
       var data0 = api.local();
       var entry0 = opsRecord({ id: id, ts: new Date().toISOString(), service: 'Fresh Forecast API (local mock)',
         endpoint: api.path, status: 'MOCK', latencyMs: 2, bytes: JSON.stringify(data0).length, retry: 0, source: 'mock',
-        error: 'Opened from file:// — identical engine executed locally. Serve over http(s)/Vercel for live HTTP.',
+        error: 'Opened from file:// — separate browser example executed. Serve over http(s)/Vercel for live HTTP.',
         spans: [{ name: 'engine.local', start: 0, dur: 2 }] });
-      return { data: data0, entry: entry0, mode: 'local mock (same engine)' };
+      return { data: data0, entry: entry0, mode: 'local mock (separate browser model)' };
     });
     return fetch(api.path, { method: api.method, headers: { 'Content-Type': 'application/json' },
       body: api.method === 'POST' ? JSON.stringify(payloads[api.id] || {}) : undefined })
@@ -4721,9 +4674,9 @@
         var entry = opsRecord({ id: id, ts: new Date().toISOString(), service: 'Fresh Forecast API (local mock)',
           endpoint: api.path, status: 'MOCK', latencyMs: Math.round(performance.now() - started),
           bytes: JSON.stringify(data).length, retry: 0, source: 'mock',
-          error: 'No serverless runtime here — identical engine executed locally. Deploy repo/api to Vercel for live HTTP.',
+          error: 'No serverless runtime here — separate browser example executed. Deploy repo/api to Vercel for live HTTP.',
           spans: [{ name: 'engine.local', start: 0, dur: Math.max(2, Math.round(performance.now() - started)) }] });
-        return { data: data, entry: entry, mode: 'local mock (same engine)' };
+        return { data: data, entry: entry, mode: 'local mock (separate browser model)' };
       });
   }
 
@@ -4808,7 +4761,7 @@
       }).join('') +
     '</div>' +
     '<section class="card panel" style="margin-top:22px"><h3>🔌 MCP provider</h3>' +
-      '<p>The same engine is exposed as a Model Context Protocol server (<code>repo/integrations/mcp-server/server.mjs</code>, stdio JSON-RPC): ' +
+      '<p>A companion analytical model is exposed as a Model Context Protocol server (<code>repo/integrations/mcp-server/server.mjs</code>, stdio JSON-RPC): ' +
       'tools <b>list_products · forecast_demand · simulate_day · evaluate_ab_test · check_data_quality · get_observability_status</b>; ' +
       'resources <b>catalog · model-cards · architecture</b>. Smoke-tested with real JSON-RPC calls; client config in <code>repo/integrations/mcp-server/README.md</code>.</p></section>' +
     techMatrixHtml(), 'ops');
@@ -4907,7 +4860,7 @@
       ['Canvas isometric store + SVG charts', 'Implemented', 'Moving agents, shelf states, queues, truck; dependency-free.'],
       ['JavaScript state machine + seeded engine', 'Implemented', 'Deterministic simulation, OLS/logistic/z-test/drift in engine.js.'],
       ['Live keyless APIs (Open-Meteo, Nager.Date, Frankfurter, Open Food Facts)', 'Implemented', 'Timeout, cache, retry, circuit breaker, seeded fallback.'],
-      ['REST API + OpenAPI (repo/api, openapi.yaml)', 'Implemented', 'Vercel serverless handlers; local mock uses identical engine.'],
+      ['REST API + OpenAPI (repo/api, openapi.yaml)', 'Implemented', 'Vercel serverless handlers; the local mock is a separate browser example.'],
       ['MCP server (stdio JSON-RPC)', 'Implemented', '6 tools, 3 resources, smoke-tested.'],
       ['Observability: tracing, structured logs, service map', 'Implemented', 'Dynatrace-style; not production Dynatrace.'],
       ['PWA: manifest + service worker + localStorage', 'Implemented', 'Offline shell, persisted ops log.'],
@@ -6945,8 +6898,6 @@
   initCopilot();
   initFromParams();
   if (!params.get('screen')) {
-    var onboarded = false;
-    try { onboarded = localStorage.getItem('ff-onboarded') === '1'; } catch (e) {}
-    if (!onboarded || params.get('tour') === '1') setTimeout(function () { showTour(0); }, 450);
+    if (params.get('tour') === '1') setTimeout(function () { showTour(0); }, 450);
   }
 })();

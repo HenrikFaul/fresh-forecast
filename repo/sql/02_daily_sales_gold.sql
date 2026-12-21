@@ -10,6 +10,7 @@
 -- share, so every number in the room reconciles to the same table.
 -- ============================================================================
 
+-- Existing Delta targets need a versioned schema migration for the renamed metric.
 -- Reference dimensions (Silver, conformed). In production these come from
 -- master data; in the demo they mirror the game's 6 categories / 12 products.
 CREATE TABLE IF NOT EXISTS silver.dim_product (
@@ -67,7 +68,6 @@ COMMENT 'Daily stock and waste per store x product.';
 -- Gold: daily sales by store x category
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS gold.daily_sales_by_category (
-    business_date       DATE,
     store_id            STRING,
     category            STRING,
     units_sold          BIGINT,
@@ -76,21 +76,20 @@ CREATE TABLE IF NOT EXISTS gold.daily_sales_by_category (
     promo_units         BIGINT,
     promo_revenue_share DOUBLE,   -- 0..1, how promo-driven was the day?
     transactions        BIGINT,
-    avg_basket_revenue  DECIMAL(10, 2),
+    avg_category_spend_per_purchasing_receipt DECIMAL(14, 2),
     forecast_units      DOUBLE,   -- summed product forecasts, as issued
     forecast_error_pct  DOUBLE,   -- (actual - forecast) / forecast * 100
     waste_units         BIGINT,
     waste_rate          DOUBLE,   -- waste / (sold + waste): fresh-goods KPI
-    stockout_products   BIGINT,   -- products that sold out (sold >= stock)
+    stockout_products   BIGINT,   -- zero at open or opening units exhausted (proxy)
     products_tracked    BIGINT,
-    availability_rate   DOUBLE    -- 1 - stockout_products / products_tracked
+    availability_rate   DOUBLE,   -- 1 - stockout_products / products_tracked
+    business_date       DATE
 )
 USING DELTA
 PARTITIONED BY (business_date)
 COMMENT 'Gold daily KPIs per store x category. Dashboard + backtest source.';
 
-INSERT OVERWRITE gold.daily_sales_by_category
-PARTITION (business_date = DATE '2026-12-18')   -- :business_date in the job
 WITH sales AS (
     SELECT
         p.business_date,
@@ -139,8 +138,8 @@ inventory AS (
         COUNT(*)                  AS products_tracked,
         -- Sold-out proxy at daily grain: sold everything that was stocked.
         -- (Intraday shelf sensors would refine this in production.)
-        SUM(CASE WHEN sold.units_sold >= i.stock_units
-                  AND i.stock_units > 0 THEN 1 ELSE 0 END) AS stockout_products
+        SUM(CASE WHEN i.stock_units = 0 OR
+                  (i.stock_units > 0 AND sold.units_sold >= i.stock_units) THEN 1 ELSE 0 END) AS stockout_products
     FROM silver.daily_inventory i
     JOIN silver.dim_product d ON i.product_id = d.product_id
     LEFT JOIN (
@@ -150,36 +149,38 @@ inventory AS (
         GROUP BY store_id, product_id
     ) sold
       ON sold.store_id = i.store_id AND sold.product_id = i.product_id
-    WHERE i.business_date = DATE '2026-12-18'
+    WHERE i.business_date = DATE '2026-12-18' AND i.stock_units >= 0
     GROUP BY i.business_date, i.store_id, d.category
+),
+category_keys AS (
+    SELECT store_id, category FROM sales
+    UNION SELECT store_id, category FROM forecast
+    UNION SELECT store_id, category FROM inventory
 )
+INSERT OVERWRITE TABLE gold.daily_sales_by_category PARTITION (business_date = '2026-12-18')
 SELECT
-    s.business_date,
-    s.store_id,
-    s.category,
-    s.units_sold,
-    s.revenue,
-    s.gross_margin,
-    s.promo_units,
+    k.store_id,
+    k.category,
+    COALESCE(s.units_sold, 0),
+    COALESCE(s.revenue, 0),
+    COALESCE(s.gross_margin, 0),
+    COALESCE(s.promo_units, 0),
     s.promo_revenue_share,
-    s.transactions,
-    s.revenue / NULLIF(s.transactions, 0)              AS avg_basket_revenue,
+    COALESCE(s.transactions, 0),
+    s.revenue / NULLIF(s.transactions, 0),
     f.forecast_units,
-    (s.units_sold - f.forecast_units)
-        / NULLIF(f.forecast_units, 0) * 100            AS forecast_error_pct,
-    COALESCE(inv.waste_units, 0)                       AS waste_units,
-    COALESCE(inv.waste_units, 0)
-        / NULLIF(s.units_sold + COALESCE(inv.waste_units, 0), 0) AS waste_rate,
-    COALESCE(inv.stockout_products, 0)                 AS stockout_products,
-    COALESCE(inv.products_tracked, 0)                  AS products_tracked,
-    1 - COALESCE(inv.stockout_products, 0)
-        / NULLIF(inv.products_tracked, 0)              AS availability_rate
-FROM sales s
-LEFT JOIN forecast f
-  ON f.store_id = s.store_id AND f.category = s.category
-LEFT JOIN inventory inv
-  ON inv.store_id = s.store_id AND inv.category = s.category
- AND inv.business_date = s.business_date;
+    (COALESCE(s.units_sold, 0) - f.forecast_units)
+        / NULLIF(f.forecast_units, 0) * 100,
+    inv.waste_units,
+    inv.waste_units
+        / NULLIF(COALESCE(s.units_sold, 0) + inv.waste_units, 0),
+    inv.stockout_products,
+    COALESCE(inv.products_tracked, 0),
+    1 - inv.stockout_products / NULLIF(inv.products_tracked, 0)
+FROM category_keys k
+LEFT JOIN sales s ON s.store_id = k.store_id AND s.category = k.category
+LEFT JOIN forecast f ON f.store_id = k.store_id AND f.category = k.category
+LEFT JOIN inventory inv ON inv.store_id = k.store_id AND inv.category = k.category;
 
 -- ----------------------------------------------------------------------------
 -- Dashboard queries on Gold (the evening report in the game)

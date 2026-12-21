@@ -44,17 +44,16 @@ COMMENT 'Planned promotions per store x product x day.';
 -- Training / scoring feature table: one row per store x product x day
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS gold.stockout_risk_features (
-    business_date       DATE,
     store_id            STRING,
     product_id          STRING,
     category            STRING,
     -- Features (all known before open) --------------------------------------
     stock_units         INT,      -- units available at open
     forecast_units      DOUBLE,   -- demand forecast as issued (see 02_*.sql)
-    stock_cover         DOUBLE,   -- stock / trailing-7d mean demand
+    stock_cover         DOUBLE,   -- stock / trailing-7d mean observed sales
     cover_vs_forecast   DOUBLE,   -- stock / forecast: <1 means plan to sell out
     demand_lag1         BIGINT,   -- yesterday's units sold
-    demand_lag7_mean    DOUBLE,   -- trailing 7-day mean demand (excl. today)
+    demand_lag7_mean    DOUBLE,   -- trailing 7-day mean observed sales (excl. today)
     demand_trend_7d     DOUBLE,   -- lag7 mean vs prior 7d mean - 1
     promo_flag          BOOLEAN,
     discount_pct        DOUBLE,
@@ -68,45 +67,48 @@ CREATE TABLE IF NOT EXISTS gold.stockout_risk_features (
     lead_time_days      INT,      -- replenishment lead time: longer = riskier
     shelf_life_days     INT,      -- fresh + long lead time = hardest trade-off
     -- Label (training only; NULL when scoring tomorrow) ----------------------
-    stockout_label      INT       -- 1 if demand exceeded stock that day
+    stockout_label      INT,      -- 1 = opened at zero or sold all opening units (proxy)
+    business_date       DATE
 )
 USING DELTA
 PARTITIONED BY (business_date)
-COMMENT 'Stockout classifier features. Point-in-time correct; see header.';
+COMMENT 'Feature design: requires cutoff-versioned POS, inventory and signals; see header.';
 
-INSERT OVERWRITE gold.stockout_risk_features
-PARTITION (business_date = DATE '2026-12-18')   -- :business_date in the job
-WITH daily_product_sales AS (
-    SELECT
-        business_date,
-        store_id,
-        product_id,
-        SUM(quantity) AS units_sold
-    FROM silver.pos_transactions
-    WHERE business_date BETWEEN DATE '2026-12-18' - INTERVAL 21 DAYS
-                            AND DATE '2026-12-18'
-    GROUP BY business_date, store_id, product_id
+-- Gold history requires closed, complete POS partitions; do not run a
+-- production backtest without a source readiness/ingestion-watermark gate.
+-- Missing inventory days remain missing; a tracked day with no POS rows is
+-- zero sales only after that day's POS partition is independently complete.
+WITH run_config AS (
+    SELECT DATE '2026-12-18' AS target_date,
+           TIMESTAMP '2026-12-18 00:00:00' AS feature_cutoff,
+           FALSE AS outcome_complete  -- scoring default; set TRUE only after confirmed close
+),
+daily_product_sales AS (
+    SELECT p.business_date, p.store_id, p.product_id, SUM(p.quantity) AS units_sold
+    FROM silver.pos_transactions p CROSS JOIN run_config r
+    WHERE p.business_date BETWEEN DATE_SUB(r.target_date, 14) AND r.target_date
+      AND ((p.business_date < r.target_date AND p.ingested_at < r.feature_cutoff)
+           OR (p.business_date = r.target_date AND r.outcome_complete))
+    GROUP BY p.business_date, p.store_id, p.product_id
 ),
 history AS (
-    -- Trailing windows EXCLUDE the current day (ROWS BETWEEN ... AND 1 PRECEDING)
-    SELECT
-        business_date,
-        store_id,
-        product_id,
-        units_sold,
-        LAG(units_sold) OVER w                        AS demand_lag1,
-        AVG(units_sold) OVER (
-            PARTITION BY store_id, product_id
-            ORDER BY business_date
-            ROWS BETWEEN 7 PRECEDING AND 1 PRECEDING
-        )                                             AS demand_lag7_mean,
-        AVG(units_sold) OVER (
-            PARTITION BY store_id, product_id
-            ORDER BY business_date
-            ROWS BETWEEN 14 PRECEDING AND 8 PRECEDING
-        )                                             AS demand_prior7_mean
-    FROM daily_product_sales
-    WINDOW w AS (PARTITION BY store_id, product_id ORDER BY business_date)
+    SELECT inv.store_id, inv.product_id,
+        MAX(CASE WHEN DATEDIFF(r.target_date, inv.business_date) = 1
+                 THEN COALESCE(s.units_sold, 0) END) AS demand_lag1,
+        CASE WHEN COUNT(DISTINCT CASE WHEN DATEDIFF(r.target_date, inv.business_date)
+                  BETWEEN 1 AND 7 THEN inv.business_date END) = 7 THEN
+             AVG(CASE WHEN DATEDIFF(r.target_date, inv.business_date) BETWEEN 1 AND 7
+                 THEN COALESCE(s.units_sold, 0) END) END AS demand_lag7_mean,
+        CASE WHEN COUNT(DISTINCT CASE WHEN DATEDIFF(r.target_date, inv.business_date)
+                  BETWEEN 8 AND 14 THEN inv.business_date END) = 7 THEN
+             AVG(CASE WHEN DATEDIFF(r.target_date, inv.business_date) BETWEEN 8 AND 14
+                 THEN COALESCE(s.units_sold, 0) END) END AS demand_prior7_mean
+    FROM silver.daily_inventory inv
+    CROSS JOIN run_config r
+    LEFT JOIN daily_product_sales s ON s.store_id = inv.store_id
+        AND s.product_id = inv.product_id AND s.business_date = inv.business_date
+    WHERE inv.business_date BETWEEN DATE_SUB(r.target_date, 14) AND DATE_SUB(r.target_date, 1)
+    GROUP BY inv.store_id, inv.product_id
 ),
 forecast_latest AS (
     SELECT store_id, product_id, forecast_units
@@ -123,8 +125,8 @@ forecast_latest AS (
     )
     WHERE rn = 1
 )
+INSERT OVERWRITE TABLE gold.stockout_risk_features PARTITION (business_date = '2026-12-18')
 SELECT
-    inv.business_date,
     inv.store_id,
     inv.product_id,
     d.category,
@@ -147,19 +149,23 @@ SELECT
     inv.lead_time_days,
     d.shelf_life_days,
     -- Label: sold everything stocked (daily-grain proxy for a stockout).
-    -- NULL-safe: unknown stock -> unknown label, excluded from training.
+    -- Zero-at-open or depleted opening units is not proof of lost sales.
+    -- Unknown/unclosed outcome is not assigned a training label.
     CASE
-        WHEN inv.stock_units IS NULL OR h.units_sold IS NULL THEN NULL
-        WHEN h.units_sold >= inv.stock_units AND inv.stock_units > 0 THEN 1
+        WHEN NOT r.outcome_complete OR inv.stock_units IS NULL OR inv.stock_units < 0 THEN NULL
+        WHEN inv.stock_units = 0 OR COALESCE(today.units_sold, 0) >= inv.stock_units THEN 1
         ELSE 0
     END                                                    AS stockout_label
 FROM silver.daily_inventory inv
+CROSS JOIN run_config r
 JOIN silver.dim_product d
   ON inv.product_id = d.product_id
 LEFT JOIN history h
   ON h.store_id = inv.store_id
  AND h.product_id = inv.product_id
- AND h.business_date = inv.business_date
+LEFT JOIN daily_product_sales today
+  ON today.store_id = inv.store_id AND today.product_id = inv.product_id
+ AND today.business_date = inv.business_date
 LEFT JOIN forecast_latest f
   ON f.store_id = inv.store_id AND f.product_id = inv.product_id
 LEFT JOIN silver.promotion_calendar p
@@ -169,7 +175,7 @@ LEFT JOIN silver.promotion_calendar p
 LEFT JOIN silver.daily_signals s
   ON s.store_id = inv.store_id
  AND s.business_date = inv.business_date
-WHERE inv.business_date = DATE '2026-12-18';
+WHERE inv.business_date = r.target_date;
 
 -- ----------------------------------------------------------------------------
 -- Sanity checks before training / scoring

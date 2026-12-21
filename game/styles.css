@@ -1950,3 +1950,28 @@ button.step{border:0;cursor:pointer;font:inherit}button.step:hover{filter:bright
 .ls-zoom button{border:0;background:transparent;box-shadow:none;padding:4px 8px;font-size:17px;line-height:1;color:#16335e;cursor:pointer}
 .ls-zoom input[type=range]{width:92px;accent-color:#0b4ea2;cursor:pointer}
 @media (max-width:560px){.ls-zoom input[type=range]{width:58px}.ls-zoom button{padding:3px 6px}}
+
+/* Embedded shift-planning example; deliberately isolated from the pilot UI. */
+ff-shift-panel { display:block; min-width:0; margin:16px 0; }
+.ff-shift { min-width:0; padding:16px; }
+.ff-shift summary { cursor:pointer; font-weight:800; }
+.ff-shift :is(p,dl,fieldset) { margin:10px 0; }
+.ff-shift-source { color:#52657a; font-size:.86rem; }
+.ff-shift-store { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:10px 0; }
+.ff-shift-store select { max-width:100%; padding:6px; }
+.ff-shift .choices { border:1px solid #d5e0eb; padding:10px; border-radius:8px; }
+.ff-shift .choices label { display:inline-block; padding:6px; }
+.ff-shift small { display:block; color:#52657a; }
+.ff-shift :is(.metrics,.trace) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:8px; margin:10px 0; }
+.ff-shift :is(.metric,.trace > div) { border:1px solid #d5e0eb; border-radius:8px; padding:10px; min-width:0; overflow-wrap:anywhere; }
+.ff-shift .metric h3 { font-size:.9rem; margin:0 0 4px; }
+.ff-shift .metric strong { font-size:1.3rem; }
+.ff-shift .trace span { display:block; }
+.ff-shift .good { color:#186943; }
+.ff-shift :is(.hold,.bad) { color:#852e16; }
+.ff-shift .chart { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px; align-items:end; max-width:900px; }
+.ff-shift .slot { text-align:center; font-size:clamp(.57rem,2vw,.82rem); }
+.ff-shift .slot-track { display:block; height:56px; width:80%; margin:auto; position:relative; }
+.ff-shift .bar { position:absolute; bottom:0; left:0; width:100%; height:var(--height); background:#a9c5e7; border-radius:3px 3px 0 0; }
+.ff-shift .bar.med { width:68%; left:16%; background:#195497; }
+.ff-shift .peak .bar.med { background:#965e0b; }

@@ -60,7 +60,7 @@ async function overflow(page) {
 
 /* ---------- desktop full playthrough ---------- */
 const page = await newPage({ width: 1440, height: 1000 });
-await page.goto(BASE, { waitUntil: 'networkidle' });
+await page.goto(BASE + (BASE.includes('?') ? '&' : '?') + 'tour=1', { waitUntil: 'networkidle' });
 try {
   await page.waitForSelector('#tourSkip', { timeout: 4000 });
   await shot(page, 'desktop-onboarding.png');

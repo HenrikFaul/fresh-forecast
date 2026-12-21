@@ -5,9 +5,9 @@ We also **provide** data over an API, not only consume it.
 | Route | Description |
 |---|---|
 | `GET /api/health` | Liveness, version, route catalogue |
-| `GET /api/products?dept=dairy` | 12-SKU catalogue |
+| `GET /api/products?dept=dairy` | Filter the 12 hero model SKUs |
 | `POST /api/forecast` | Demand forecast (model, features, interval, MAPE) |
-| `POST /api/simulate` | Simulate one trading day |
+| `POST /api/simulate` | Simulate one model trading day for the 12 hero SKUs |
 | `POST /api/ab-test` | A/B evaluation (z-test, CI, verdict) |
 | `POST /api/data-quality` | Bronze→Silver checks |
 | `GET /api/observability` | Traces, service map, logs, lineage |
@@ -15,7 +15,21 @@ We also **provide** data over an API, not only consume it.
 
 Contract: `../openapi.yaml` (OpenAPI 3.0.3, with examples).
 Envelope: `{ ok, requestId, traceId, data }` / `{ ok:false, error:{code,message,details} }`.
-CORS open, `x-request-id` propagated, validation with 400/404/405 semantics.
+CORS restricted to configured allowlisted origins; `x-request-id` propagated, validation with 400/404/405 semantics.
+
+## Scope and compatibility
+
+The HTTP catalogue and the forecast/trading-day model cover 12 synthetic hero
+SKUs. The separate 501-item assortment catalogue and its browser analytics are
+not served by these model endpoints. The catalogue response exposes the model
+scope and unfiltered model count even when a department filter is used.
+
+`POST /api/simulate` accepts per-hero-SKU order and discount decisions. It does
+not run shoppers, checkout capacity, or experiment assignment. Older handlers
+accepted and silently ignored `checkouts` and `abTestEnabled`; clients must now
+omit them, as either field returns HTTP 400 (`unsupported_policy_fields`). Use
+the browser store simulation for checkout, and `POST /api/ab-test` to evaluate
+aggregated visitor/conversion counts (fixed alpha 0.05).
 
 ## Layout
 
