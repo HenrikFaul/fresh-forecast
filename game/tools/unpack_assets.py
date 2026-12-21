@@ -60,3 +60,26 @@ for webp in (root / "assets").rglob("*.webp"):
 print(f"unpacked {len(chunks)} chunks, {written} asset files")
 if written < 100:
     raise SystemExit(f"only {written} assets unpacked - refusing broken deploy")
+
+# Manual PDFs ship the same way (binary, text-only connector):
+# game/manual-pack/manual-*.b64 -> zip of manual/*.pdf
+mchunks = sorted((root / "manual-pack").glob("manual-*.b64")) if (root / "manual-pack").exists() else []
+if mchunks:
+    mnums = [int(re.fullmatch(r"manual-(\d+)\.b64", c.name).group(1)) for c in mchunks]
+    if mnums != list(range(len(mnums))):
+        raise SystemExit(f"manual pack chunk sequence not contiguous: {mnums}")
+    mdata = base64.b64decode(b"".join(b"".join(c.read_bytes().split()) for c in mchunks), validate=True)
+    mz = zipfile.ZipFile(io.BytesIO(mdata))
+    if mz.testzip() is not None:
+        raise SystemExit("manual pack CRC failure")
+    mwritten = 0
+    for info in mz.infolist():
+        name = info.filename.replace("\\", "/")
+        if not name.startswith("manual/") or name.endswith("/") or ".." in pathlib.PurePosixPath(name).parts:
+            continue
+        dest = root / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(mz.read(info)); mwritten += 1
+    print(f"unpacked manual pack: {mwritten} PDFs")
+    if mwritten < 2:
+        raise SystemExit("manual pack incomplete")

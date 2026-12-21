@@ -1911,3 +1911,34 @@ main>*{width:100%;max-width:none;min-width:0}
   .hero,.mode-strip,.dr-wrap,.cat-layout,.ffc-grid{max-width:100%}
   html,body{overflow-x:clip}
 }
+
+.topnav button.nav-help{border:2px solid var(--navy,#003b7a);background:#fff}
+.topnav button.nav-help.active{background:var(--navy,#003b7a);color:#fff}
+.manual-downloads{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+
+/* UX redesign 2026-12-21: non-blocking toasts, journey IA, purpose banners */
+.toast-stack{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:94vw}
+.toast-stack .toast{position:static;transform:none;pointer-events:none;display:flex;gap:10px;align-items:center}
+.toast-x{pointer-events:auto;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:50%;width:28px;height:28px;min-width:28px;font-size:17px;line-height:1;cursor:pointer}
+.chip-btn{cursor:pointer;font:inherit}
+.chip-btn:hover{outline:2px solid var(--navy,#003b7a)}
+.journey{margin:26px 0}
+.journey h2{font-size:clamp(22px,3vw,32px);margin:0 0 14px;color:var(--navy,#06265c)}
+.journey-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.journey-card{text-align:left;background:#fff;border:1.5px solid #d7e5f5;border-top:5px solid #0050aa;border-radius:16px;padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:7px;font:inherit;min-height:118px}
+.journey-card:hover{border-color:#0050aa;box-shadow:0 10px 26px rgba(4,26,61,.14)}
+.journey-card b{color:#06265c;font-size:16px}
+.journey-card span{color:#43536e;line-height:1.45}
+.journey-card em{font-style:normal;font-weight:800;color:#b3001b;margin-top:auto}
+.purpose-banner{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;background:#eef4fc;border-left:6px solid #fce300;border-radius:12px;padding:12px 16px;margin:0 0 16px}
+.purpose-banner b{color:#06265c}
+.purpose-banner span{color:#43536e}
+@media (max-width:640px){
+  .toast-stack{bottom:calc(150px + env(safe-area-inset-bottom));width:94vw}
+  .journey-grid{grid-template-columns:1fr}
+  .fab-help{width:48px;height:48px;min-width:48px;min-height:48px}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+
+.driver-tag{display:inline-block;background:#eef4fc;color:#33415e;border-radius:6px;padding:3px 8px;margin:2px;font-size:12.5px}
+@media (max-width:640px){ .fab-copilot{display:none!important} }

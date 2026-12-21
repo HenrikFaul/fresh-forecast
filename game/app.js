@@ -5,8 +5,8 @@
   var I = window.FreshForecastIntelligence;
   var app = document.getElementById('app');
   var params = new URLSearchParams(location.search);
-  var ASSET_V = '?v=20261220u';
-  var FF_VERSION = '20261220u';
+  var ASSET_V = '?v=20261221w';
+  var FF_VERSION = '20261221w';
   /* Version check: if server has newer build than this cached app.js,
      reload once (guards against stale Samsung Internet cache). */
   try {
@@ -17,7 +17,7 @@
       }
     }).catch(function () {});
   } catch (e) {}
-  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220u'; }
+  function assetUrl(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=20261221w'; }
 
   /* ---------------- helpers ---------------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -73,10 +73,14 @@
   }
 
   function toast(msg) {
-    var t = document.querySelector('.toast');
-    if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
-    t.textContent = msg; t.classList.add('show');
-    clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 3200);
+    var stack = document.querySelector('.toast-stack');
+    if (!stack) { stack = document.createElement('div'); stack.className = 'toast-stack'; stack.setAttribute('aria-live','polite'); document.body.appendChild(stack); }
+    var t = document.createElement('div'); t.className = 'toast show';
+    var span = document.createElement('span'); span.textContent = msg; t.appendChild(span);
+    var x = document.createElement('button'); x.className='toast-x'; x.textContent='×'; x.setAttribute('aria-label','Dismiss notification');
+    x.onclick=function(){ t.remove(); }; t.appendChild(x); stack.appendChild(t);
+    while (stack.children.length > 3) stack.firstChild.remove();
+    setTimeout(function () { if (t.parentNode) t.remove(); }, 4200);
   }
   function riskPill(risk) {
     var pct = Math.round(risk * 100);
@@ -302,18 +306,7 @@
       '<p class="muted" style="font-size:13px;margin:8px 0 0">Difficulty: <b>' + difficulty().label +
       '</b> — ' + esc(difficulty().description) + '</p></div>';
   }
-  function guidedHtml() {
-    if (!G || G.mode !== 'recruiter') return '';
-    var steps = [['briefing', 'Briefing'], ['forecast', 'Forecast'], ['decision', 'Decide'],
-      ['copilot', '✦ AI Copilot'], ['store', 'Live store'], ['dashboard', 'Dashboard']];
-    var now = G.phase;
-    return '<div class="guided-strip" aria-label="Recruiter guided path"><b>Recruiter path · ~3 min</b>' +
-      steps.map(function (s) {
-        var active = s[0] === now || (s[0] === 'copilot' && now === 'decision');
-        return '<span class="guided-step' + (active ? ' now' : '') + '">' + s[1] + '</span>';
-      }).join('<span class="guided-arrow">→</span>') +
-      '<span class="muted">The Copilot station is optional but highlighted — ask it to optimize your plan.</span></div>';
-  }
+  function guidedHtml() { return ''; }
 
   function stepsHtml() {
     var now = PHASES.indexOf(G.phase);
@@ -333,6 +326,19 @@
   function render(html, nav) {
     stopStoreSim();
     if (typeof stopSecTimer === 'function') stopSecTimer();
+    var PURPOSE = {
+      livestore:['2 · Live Store simulation','Watch shoppers and staff react to price, promotion and staffing. Try: one cashier, high footfall, low patience.'],
+      catalog:['3 · Catalogue & pricing','501 products with editable Ft prices. Try: raise the whole price level 10%, then check one Parkside line.'],
+      dataroom:['4 · Data Room technology','Bronze to Gold, model cards and SQL. Try: copy the SQL and follow one lineage path.'],
+      security:['5 · Security & Trust Center','Posture, incidents and audit. Try: run a timed drill, then verify the audit chain.'],
+      help:['6 · Help & Guide','Search a topic or download the magazine manual in Hungarian or English.'],
+      how:['How it works','The competency map behind the demo, screen by screen.'],
+      mlops:['MLOps Control Tower','Registry, shadow scoring and drift. Try: promote the challenger, then roll back.'],
+      intelligence:['Intelligence engine','Ensemble forecast, optimizer and drift maths. Try: change a driver and watch the interval move.'],
+      ops:['API & Observability','Live external APIs, our REST API and traces. Try: simulate an incident and watch fallback recover.'],
+      integration:['Integration report','What is connected, what is simulated, and what is roadmap — honestly labelled.']
+    };
+    if (nav && PURPOSE[nav]) html = '<section class="purpose-banner"><b>' + PURPOSE[nav][0] + '</b><span>' + PURPOSE[nav][1] + '</span></section>' + html;
     app.innerHTML = html;
     if (G && ['briefing', 'forecast', 'decision', 'store', 'dashboard', 'boardroom', 'final'].indexOf(G.phase) >= 0) saveGame();
     setNav(nav || '');
@@ -438,9 +444,7 @@
       '<h1 class="app-title">Data AI Specialist Job application - Lidl - Faul Henrik</h1>' +
       '<p class="app-title-sub">Fresh Forecast — a playable retail Data &amp; AI portfolio: forecasting, lakehouse design, ' +
       'MLOps, security incidents and a live store, all running in your browser.</p></div>' +
-      '<div class="app-title-meta"><span class="app-meta-chip"><i class="dr-dot"></i>Playable demo · 3 min</span>' +
-      '<span class="app-meta-chip">Budapest · LÉDA pilot store</span>' +
-      '<span class="app-meta-chip">501 products · 5 models · SQL + Python</span></div></header>' +
+      '</header>' +
     '<section class="hero">' +
       '<div>' +
         '<span class="eyebrow">▣ Unofficial portfolio concept · Budapest</span>' +
@@ -463,17 +467,14 @@
               E.DIFFICULTIES[d].label + '</button>';
           }).join('') + '</div><span class="muted" id="difficultyDesc">' +
           esc(E.DIFFICULTIES[difficultyChoice || 'standard'].description) + '</span></div>' +
-        '<div class="hero-chips">' +
-          '<span class="chip">📈 Forecasting</span><span class="chip">🧪 A/B Testing</span>' +
-          '<span class="chip">🗄 SQL</span><span class="chip">🐍 Python</span>' +
-          '<span class="chip">🧱 Databricks architecture</span><span class="chip">🌐 Live APIs</span><span class="chip">🔌 MCP</span>' +
-          '<span class="chip">✦ AI Copilot + optimizer</span><span class="chip">🗼 MLOps Control Tower</span>' +
-          '<span class="chip">🛡 Security &amp; Trust Center</span><span class="chip">🚨 Timed incident response</span>' +
-          '<span class="chip">🛒 501-product catalogue · 44 Parkside</span>' +
+        '<div class="hero-chips" aria-label="Jump to a feature">' +
+          '<button class="chip chip-btn" data-jump="intelligence">📈 Forecasting →</button><button class="chip chip-btn" data-jump="decision">🧪 A/B Testing →</button>' +
+          '<button class="chip chip-btn" data-jump="dataroom">🗄 SQL &amp; Python →</button>' +
+          '<button class="chip chip-btn" data-jump="dataroom">🧱 Databricks architecture →</button><button class="chip chip-btn" data-jump="ops">🌐 Live APIs &amp; MCP →</button>' +
+          '<button class="chip chip-btn" data-jump="copilot">✦ AI Copilot + optimizer →</button><button class="chip chip-btn" data-jump="mlops">🗼 MLOps →</button>' +
+          '<button class="chip chip-btn" data-jump="security">🛡 Security &amp; incidents →</button>' +
+          '<button class="chip chip-btn" data-jump="catalog">🛒 501-product catalogue →</button>' +
         '</div>' +
-        '<p class="hero-note">You act as the Data &amp; AI Specialist for a LÉDA Budapest pilot store. Forecast demand, set orders and prices, ' +
-        'operate the store live, handle a data incident, model drift and timed security incidents (phishing, credential stuffing, exfiltration…) — then defend the numbers to leadership. ' +
-        'Every model in this game really runs in your browser.</p>' +
         '<div class="hero-stats">' +
           '<div><b>501</b><span>products · 13 categories</span></div>' +
           '<div><b>12</b><span>hero SKUs, deep simulation</span></div>' +
@@ -482,7 +483,7 @@
         '</div>' +
       '</div>' +
       '<div class="hero-art">' +
-        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261220u" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
+        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261221w" alt="Isometric Fresh Forecast store with produce, bakery, dairy, frozen and drinks departments, checkouts and a delivery truck">' + heroFxHtml() + '</div>' +
         '<div class="float-card fc-weather"><small>☀ Budapest now · Open-Meteo live</small><b id="liveWeather">21°C</b> <span class="up" id="liveWeatherSub">seeded · updating live</span></div>' +
         '<div class="float-card fc-stock"><small>▥ Stock availability</small><b id="liveStock">92%</b> <span class="up" id="liveDemand">+18% demand signal</span><div class="mini-bar"><i id="liveStockBar" style="width:92%"></i></div></div>' +
         '<div class="float-card fc-today"><small>🧾 Today\'s sales · live</small><b id="liveSales">€12,480</b> <span class="up">counting…</span></div>' +
@@ -497,9 +498,18 @@
       '<div class="hero-ctas"><button class="btn btn-primary" id="showcaseLive">🏪 Open LÉDA Live Store</button>' +
       '<button class="btn btn-blue" id="showcasePlay">▶ Play Recruiter Mode · 3 min</button>' +
       '<button class="btn btn-ghost" id="showcaseFull">Full pilot · 3 days</button></div></div>' +
-      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261220u" alt="Fresh Forecast isometric store game">' +
+      '<button class="game-showcase-art" id="showcaseArt" aria-label="Play Fresh Forecast"><img src="assets/key-art-store.webp?v=20261221w" alt="Fresh Forecast isometric store game">' +
       '<span class="fx-burst b3" aria-hidden="true">AKCIÓ<br>-30%</span><span class="game-play-badge">▶ PLAY</span></button></section>' +
     parksideStripHtml() +
+    '<section class="journey" aria-label="Recruiter journey"><h2>Start here — the recruiter journey</h2>' +
+      '<div class="journey-grid">' +
+      '<button class="journey-card" id="journeyPlay"><b>1 · Start here</b><span>3-minute Recruiter path: forecast, decide, run the store, defend the numbers.</span><em>Play now →</em></button>' +
+      '<button class="journey-card" data-nav="livestore"><b>2 · Live Store</b><span>360° simulation. People with budgets, patience and queues.</span><em>Open the store →</em></button>' +
+      '<button class="journey-card" data-nav="catalog"><b>3 · Catalogue &amp; pricing</b><span>501 products, editable prices, scientific elasticity.</span><em>Browse &amp; reprice →</em></button>' +
+      '<button class="journey-card" data-nav="dataroom"><b>4 · Data Room</b><span>Lakehouse, model cards, SQL and lineage.</span><em>Inspect the tech →</em></button>' +
+      '<button class="journey-card" data-nav="security"><b>5 · Security</b><span>Flagship trust center and timed incident drills.</span><em>Run a drill →</em></button>' +
+      '<button class="journey-card" data-nav="help"><b>6 · Help &amp; Guide</b><span>Searchable guide plus the magazine manual, HU and EN.</span><em>Get help →</em></button>' +
+      '</div></section>' +
     '<section class="mode-strip">' +
       '<button class="card mode-card featured" id="modeRecruiter"><div class="mode-ico">⏱</div>' +
         '<h3>Recruiter Mode — 3 minutes</h3><p>Guided, fast-forwarded pilot: one forecast decision, live store, A/B test, ' +
@@ -539,6 +549,20 @@
     document.getElementById('modeFull').onclick = function () { startGame('full'); };
     document.getElementById('landingCopilot').onclick = function () { openCopilot('ask'); };
     document.getElementById('modeCopilot').onclick = function () { openCopilot('optimizer'); };
+    document.getElementById('journeyPlay').onclick = function () { startGame('recruiter'); };
+    document.querySelectorAll('[data-jump]').forEach(function (el) {
+      el.onclick = function () {
+        var t = el.getAttribute('data-jump');
+        if (t === 'copilot') openCopilot('optimizer');
+        else if (t === 'decision') { startGame('recruiter'); }
+        else if (t === 'intelligence') screenIntelligence();
+        else if (t === 'dataroom') screenDataRoom();
+        else if (t === 'ops') screenOps();
+        else if (t === 'mlops') screenMlops();
+        else if (t === 'security') screenSecurity();
+        else if (t === 'catalog') screenCatalog();
+      };
+    });
     var cont = document.getElementById('continueBtn');
     if (cont) cont.onclick = continueGame;
     var disc = document.getElementById('discardSave');
@@ -1532,7 +1556,7 @@
       hudCard('#d97706', '≡', 'Queue', 'hudQueue', '0', 'at ' + G.checkouts + ' checkouts') +
       hudCard('#b4232a', '!', 'Waste risk', 'hudWaste', 'Low', 'near-expiry lines') +
     '</div>' +
-    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261220u" alt="LÉDA store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>LÉDA Budapest pilot store — visualization</figcaption></figure>' +
+    '<figure class="store-keyart"><img src="assets/key-art-store.webp?v=20261221w" alt="LÉDA store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck"><figcaption>LÉDA Budapest pilot store — visualization</figcaption></figure>' +
     '<div class="store-layout">' +
       '<div class="store-stage" id="stage"><canvas id="storeCanvas" aria-label="Isometric live store simulation"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">Day ' + (G.dayIndex + 1) + ' · 08:00</span>' +
@@ -1670,7 +1694,7 @@
        older Samsung Internet lacks importmap and silently fell back). */
     (window.FF3D ? Promise.resolve() : new Promise(function (resolve, reject) {
       var sc = document.createElement('script');
-      sc.src = 'store3d.bundle.js?v=20261220u';
+      sc.src = 'store3d.bundle.js?v=20261221w';
       sc.onload = resolve;
       sc.onerror = function () { reject(new Error('store3d.bundle.js failed to load')); };
       document.head.appendChild(sc);
@@ -3994,7 +4018,7 @@
         '<button class="btn btn-primary" id="boardNext" disabled>' +
         (G.dayIndex < 2 ? 'Start Day ' + (G.dayIndex + 2) + ' →' : 'See final evaluation →') + '</button></div>' +
       '</section>' +
-      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261220u" alt="Leadership review meeting with an analyst presenting results"></div>' +
+      '<div><div class="board-img"><img src="assets/boardroom.webp?v=20261221w" alt="Leadership review meeting with an analyst presenting results"></div>' +
         '<div class="card panel" style="margin-top:14px"><h3>What leadership is testing</h3>' +
         '<p>Can you translate MAPE, PSI and p-values into decisions about money, availability and waste — ' +
         'without hiding uncertainty? That translation is the Data &amp; AI Specialist job.</p></div></div>' +
@@ -6230,6 +6254,12 @@
       '<li><b>Live store:</b> use Open checkout / Restock / Near-expiry markdown, then Skip to results.</li>' +
       '<li><b>Dashboard + Boardroom:</b> read profit, availability, waste, A/B p-value — then pick the headline leadership should hear.</li>' +
       '<li>Repeat for 3 days. Your grade (S–D) and score breakdown close the pilot.</li></ol>' },
+    { tag: 'Live Store 3D', title: 'LÉDA Live Store — 360° store, people with a brain', body:
+      '<p>Drag to orbit the full 360°, scroll or pinch to zoom, WASD/QE to move and turn. Shoppers carry a budget, price sensitivity, patience and a list; they compare, substitute, chat, pick a queue and sometimes walk away. Cashiers scan, pack, restock when their till is quiet and take breaks when tired. Shelves, walls and people are collision polygons — nobody walks through furniture or each other. Try: one cashier, high footfall, low patience, and watch the queue, reputation and margin react.</p>' },
+    { tag: 'Pricing', title: 'Catalogue prices & scientific elasticity', body:
+      '<p>The price level is not a magic dial: it moves every catalogue price, and you can override any single product in Ft. Demand reacts with category elasticities from the literature (Andreyeva, Green/BMJ, Bijmolt, van Heerde, Nijs) calibrated with Hungarian KSH data — staples barely move, Parkside tools move a lot. Price rises bite harder than cuts help (reference-price asymmetry), promotions stockpile storable goods, and a dearer basket also means fewer trips. Sources and the full table are in the manual and on the catalogue screen.</p>' },
+    { tag: 'Manual', title: 'Magazine manual — Hungarian & English PDF', body:
+      '<p>The full user manual was rewritten for the current build: every menu, what to try in it, and how the technology works underneath, in plain language. Download it below from this screen (HU and EN editions).</p>' },
     { tag: 'Concepts', title: 'Forecasting & MAPE', body:
       '<p><b>MAPE</b> (mean absolute percentage error) is the average forecast miss as a percentage of actual demand. ' +
       'Lower is better. The Lab backtests each model on the last 7 days before forecasting today, so the comparison is honest. ' +
@@ -6363,6 +6393,8 @@
       '<h2 style="margin-top:12px">Everything, <span class="accent">explained</span></h2>' +
       '<p>Search the guide: forecasting, A/B tests, data layers, APIs, MCP, observability, controls and troubleshooting.</p></div>' +
       '<button class="btn btn-primary" id="helpPlay"><span class="play-dot">▶</span> Play Recruiter Mode</button></div>' +
+    '<div class="manual-downloads"><a class="btn btn-primary" href="manual/fresh-forecast-manual-hu.pdf" download>📖 Kézikönyv letöltése (magyar PDF)</a>' +
+    '<a class="btn btn-ghost" href="manual/fresh-forecast-manual-en.pdf" download>📖 Download the manual (English PDF)</a></div>' +
     '<input class="help-search" id="helpSearch" type="search" placeholder="Search topics… e.g. MAPE, drift, MCP, offline" aria-label="Search help topics">' +
     '<div class="help-grid" id="helpGrid">' + helpTopicsHtml('') + '</div>', 'help');
     document.getElementById('helpPlay').onclick = function () { startGame('recruiter'); };
@@ -6476,7 +6508,7 @@
         fmtPct(m.backtestMape) + '</td><td>' + Math.round(m.weight * 100) + '%</td></tr>';
     }).join('');
     var drivers = e.featureImportance.slice(0, 3).map(function (f) {
-      return '<span class="chip">' + esc(f.feature) + ' · ' + esc(f.direction) + '</span>';
+      return '<span class="driver-tag">' + esc(f.feature) + ' · ' + esc(f.direction) + '</span>';
     }).join(' ');
     return '<section class="card" style="margin-top:16px;padding:20px 22px"><h3>🧠 Ensemble forecast (implemented)</h3>' +
       '<p class="muted" style="font-size:13.5px">Seasonal naive + naive + moving average + log-target ridge + gradient-boosting stumps, ' +
@@ -6680,15 +6712,16 @@
       'elasticity forecast. The 12 hero SKUs drive the deep day simulation; the wider catalogue is the ' +
       'assortment layer around them, including the Parkside DIY range on the promo island.</p></div>' +
       '<div class="cat-stats">' +
-      '<span class="chip">🛒 ' + catalog.length + ' products</span>' +
-      '<span class="chip">🗂 ' + cats.length + ' categories</span>' +
-      '<span class="chip">🛠 ' + parkside + ' Parkside</span>' +
-      '<span class="chip">⭐ ' + heroes + ' hero SKUs</span></div></div>' +
+      '<button class="chip chip-btn" data-catjump="all">🛒 ' + catalog.length + ' products →</button>' +
+      '<button class="chip chip-btn" data-catjump="all">🗂 ' + cats.length + ' categories →</button>' +
+      '<button class="chip chip-btn" data-catjump="parkside">🛠 ' + parkside + ' Parkside →</button>' +
+      '<button class="chip chip-btn" data-catjump="all">⭐ ' + heroes + ' hero SKUs →</button></div></div>' +
     '<div class="cat-layout"><section class="card cat-browser"><div id="catalogRoot"></div>' +
       '<p class="muted" style="font-size:12.5px;margin:14px 0 0">Parkside model names come from public ' +
       'listings (lidl.de and Hungarian tool retailers); all prices are indicative / simulated HUF values, ' +
       'not live shelf prices. The in-game store brand is LÉDA. No Lidl logo is used — this is an unofficial portfolio concept.</p></section>' +
     '<aside class="cat-side" id="catSide">' + catalogAnalysisHtml() + '</aside></div>', 'catalog');
+    document.querySelectorAll('[data-catjump]').forEach(function(el){ el.onclick=function(){ screenCatalog(el.getAttribute('data-catjump')); }; });
     function bindAnalysis() {
       var slider = document.getElementById('catPrice');
       if (slider) slider.addEventListener('input', function () {
