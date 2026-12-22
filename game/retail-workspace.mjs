@@ -4,6 +4,7 @@ import {SAMPLE} from './retail-sample.mjs';
 const options={
   forecast:[
     ['traffic','Mikor várható csúcs?','When does each store peak?','Wann ist der Andrang am größten?','demand','traffic'],
+    ['coverage','Hol fedik egymást a vonzáskörzetek?','Where do catchments overlap?','Wo überschneiden sich die Einzugsgebiete?','coverage',null],
     ['mix','Mit tesznek a kosárba?','What goes into the basket?','Was landet im Einkaufskorb?','segments','mix'],
     ['month','Hol látszik hóvégi visszaesés?','Where does spending dip at month-end?','Wo sinken die Ausgaben zum Monatsende?','segments','month'],
   ],
@@ -20,6 +21,7 @@ const imports={
   demand:suffix=>import('./retail-demand-ui.mjs?v='+version+suffix),
   segments:suffix=>import('./retail-segments-ui.mjs?v='+version+suffix),
   bundle:suffix=>import('./recipe-bundle-ui.mjs?v='+bundleVersion+suffix),
+  coverage:suffix=>import('./geo-coverage-ui.mjs?v=20261222-plan6'+suffix),
   sample:()=>import('./retail-sample.mjs'),
 };
 const panes=new Map(), failures=new Map();
@@ -70,7 +72,7 @@ class RetailWorkspace extends HTMLElement {
         load(module).then(()=>{
           slot.dataset.state='ready';
           slot.replaceChildren();
-          const panel=document.createElement({demand:'ff-retail-demand',segments:'ff-retail-segments',bundle:'ff-recipe-bundle'}[module]);
+          const panel=document.createElement({demand:'ff-retail-demand',segments:'ff-retail-segments',bundle:'ff-recipe-bundle',coverage:'ff-geo-coverage'}[module]);
           if(module==='demand')panel.setAttribute('kind',config);
           if(module==='segments'){panel.setAttribute('view',config);panel.setAttribute('embedded','');}
           slot.append(panel);
