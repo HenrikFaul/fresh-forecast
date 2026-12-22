@@ -10,13 +10,16 @@ const options={
   decision:[
     ['baskets','Mit és mikor töltsünk fel?','What should we restock, and when?','Was sollte wann nachgefüllt werden?','demand','baskets'],
     ['assortment','Hol próbáljunk ki új terméket?','Where should we trial a new product?','Wo lohnt sich ein Produkttest?','segments','assortment'],
+    ['bundle','Mi állítható össze a készletből?','What can we bundle from stock?','Welche Pakete sind aus dem Bestand möglich?','bundle',null],
     ['promotion','Megéri-e a hóvégi akció?','Is a month-end promotion worth it?','Lohnt sich eine Monatsendaktion?','segments','promotion'],
   ],
 };
 const version='20261221-retail2';
+const bundleVersion='20261222-plan5';
 const imports={
   demand:suffix=>import('./retail-demand-ui.mjs?v='+version+suffix),
   segments:suffix=>import('./retail-segments-ui.mjs?v='+version+suffix),
+  bundle:suffix=>import('./recipe-bundle-ui.mjs?v='+bundleVersion+suffix),
   sample:()=>import('./retail-sample.mjs'),
 };
 const panes=new Map(), failures=new Map();
@@ -36,7 +39,11 @@ function title(view){
     ?tr('Üzletek és vásárlási szokások','Stores and shopping patterns','Filialen und Einkaufsverhalten')
     :tr('Bolti döntések próbája','Test a store decision','Filialentscheidungen testen');
 }
-const note=()=>tr(
+const note=view=>view==='decision'?tr(
+  'A bolti elemzések szintetikus mintákon futnak. A készletcsomag külön pillanatképet használ. Egyik próba sem módosítja a játékban leadott rendelést.',
+  'Store analyses use synthetic samples. The bundle check uses a separate inventory snapshot. None of these checks changes your pilot order.',
+  'Die Filialanalysen nutzen synthetische Stichproben. Die Paketprüfung verwendet einen separaten Bestandsabzug. Keine dieser Prüfungen ändert Ihre Bestellung im Pilotversuch.'
+):tr(
   'Négy fiktív budapesti üzlet, három hónapnyi szintetikus minta. Ezek az elemzések nem módosítják a játékban leadott rendelést.',
   'Four fictional Budapest stores and three months of synthetic data. These analyses do not change your pilot order.',
   'Vier fiktive Budapester Filialen, drei Monate synthetische Daten. Diese Analysen ändern Ihre Bestellung im Pilotversuch nicht.');
@@ -63,10 +70,9 @@ class RetailWorkspace extends HTMLElement {
         load(module).then(()=>{
           slot.dataset.state='ready';
           slot.replaceChildren();
-          const isDemand=module==='demand';
-          const panel=document.createElement(isDemand?'ff-retail-demand':'ff-retail-segments');
-          panel.setAttribute(isDemand?'kind':'view', config);
-          if(!isDemand)panel.setAttribute('embedded','');
+          const panel=document.createElement({demand:'ff-retail-demand',segments:'ff-retail-segments',bundle:'ff-recipe-bundle'}[module]);
+          if(module==='demand')panel.setAttribute('kind',config);
+          if(module==='segments'){panel.setAttribute('view',config);panel.setAttribute('embedded','');}
           slot.append(panel);
         }).catch(()=>{
           slot.dataset.state='failed';
@@ -91,7 +97,7 @@ class RetailWorkspace extends HTMLElement {
     this.renderLabels=()=>{
       this.querySelector('[data-kicker]').textContent=tr('ÜZLETHÁLÓZATI ELEMZÉS','STORE NETWORK ANALYSIS','FILIALNETZANALYSE');
       this.querySelector('h3').textContent=title(view);
-      this.querySelector('[data-note]').textContent=note();
+      this.querySelector('[data-note]').textContent=note(view);
       this.translateRows.forEach(fn=>fn());
     };
     this.renderLabels();
