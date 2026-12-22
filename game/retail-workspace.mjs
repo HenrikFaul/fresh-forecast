@@ -60,7 +60,7 @@ class RetailWorkspace extends HTMLElement {
     const requested=new URLSearchParams(location.search).get('analysis');
     options[view].forEach(([id,hu,en,de,module,config])=>{
       const details=document.createElement('details');
-      details.dataset.analysis=id;
+      details.dataset.analysis=id;details.id='analysis-'+id;
       details.innerHTML='<summary></summary><div class="ff-retail-slot"></div>';
       details.open=shown[view].has(id)||requested===id;
       this.append(details);
@@ -148,5 +148,31 @@ class RetailEvidence extends LocalizedCase {
     });
   }
 }
+// Navigation is an isolated example link, not a phase change in the saved pilot.
+const analysisLinks=[
+ ['forecast','traffic','Forgalmi csúcsok','Traffic peaks','Spitzenzeiten','15 perc · P50/P90','15 min · P50/P90','15 Min. · P50/P90'],
+ ['forecast','coverage','Vonzáskörzetek','Catchment overlap','Einzugsgebiete','Elérhetőség és átfedés','Access and overlap','Erreichbarkeit und Überlappung'],
+ ['forecast','mix','Termékmix','Product mix','Sortimentsmix','Korcsoport és lokáció','Age and location','Alter und Standort'],
+ ['forecast','month','Hóvégi költés','Month-end spending','Ausgaben zum Monatsende','Kiadások változása','Spending changes','Ausgabenverlauf'],
+ ['decision','baskets','Kosarak és feltöltés','Baskets and restocking','Warenkörbe und Auffüllung','Készletkockázat és párok','Stock risk and pairs','Bestandsrisiko und Paare'],
+ ['decision','assortment','Termékbevezetési próba','Product trial','Produkttest','Prémium termékek','Premium products','Premiumartikel'],
+ ['decision','bundle','Receptcsomag készletből','Recipe bundle from stock','Rezeptpaket aus Bestand','Készlet és helyettesítés','Inventory and substitutions','Bestand und Ersatzartikel'],
+ ['decision','promotion','Hóvégi akciópróba','Month-end promotion','Monatsendaktion','Fedezet és megtérülés','Margin and break-even','Deckungsbeitrag und Schwelle'],
+ ['decision','friday','Péntek 16:00 – műszakdöntés','Friday 16:00 – staffing decision','Freitag 16 Uhr – Personalentscheidung','Kassa vagy feltöltés','Checkout or restocking','Kasse oder Auffüllung'],
+ ['decision','replay','Futás visszaellenőrzése','Verify a run','Lauf überprüfen','JSON és bizonyíték','JSON and evidence','JSON und Nachweise']
+];
+class AnalysisNav extends LocalizedCase{
+ paintCase(){
+  this.id='retail-analysis-index';
+  this.className='ff-analysis-nav card';
+  const lang=globalThis.FFL10n?.locale||'hu',active=new URLSearchParams(location.search).get('analysis');
+  this.innerHTML='<header><h2>'+esc(tr('Üzlethálózati elemzések','Store network analyses','Filialnetzanalysen'))+'</h2><p>'+
+   esc(tr('Válassz önálló, szintetikus példát. A megnyitása nem módosítja a mentett pilotot.','Choose an independent synthetic example. Opening it does not change your saved pilot.','Wähle ein eigenständiges synthetisches Beispiel. Beim Öffnen bleibt dein gespeicherter Pilot unverändert.'))+'</p></header>'+
+   '<nav aria-label="'+esc(tr('Elemzések','Analyses','Analysen'))+'">'+analysisLinks.map(([screen,id,hu,en,de,huNote,enNote,deNote])=>
+    '<a data-analysis-link="'+id+'" '+(active===id?' aria-current="location"':'')+' href="?screen='+screen+'&amp;analysis='+id+'&amp;lang='+encodeURIComponent(lang)+'#analysis-'+id+'"><b>'+
+    esc(tr(hu,en,de))+'</b><small>'+esc(tr(huNote,enNote,deNote))+'</small><span aria-hidden="true">→</span></a>').join('')+'</nav>';
+ }
+}
+customElements.define('ff-analysis-nav',AnalysisNav);
 customElements.define('ff-retail-workspace',RetailWorkspace);
 customElements.define('ff-retail-evidence',RetailEvidence);

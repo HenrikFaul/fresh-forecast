@@ -7,7 +7,7 @@
   var params = new URLSearchParams(location.search);
   var L = window.FFL10n, tr = function(text){ return L ? L.t(text) : text; };
   var ASSET_V = '?v=20261221-locations1';
-  var FF_VERSION = '20261222-basket1';
+  var FF_VERSION = '20261222-nav1';
   document.documentElement.dataset.ffBuild = FF_VERSION;
   /* Version check: if server has newer build than this cached app.js,
      reload once (guards against stale Samsung Internet cache). */
@@ -531,6 +531,7 @@
           '<button class="chip chip-btn" data-jump="copilot">✦ AI Copilot + optimizer →</button><button class="chip chip-btn" data-jump="mlops">🗼 MLOps →</button>' +
           '<button class="chip chip-btn" data-jump="security">🛡 Security &amp; incidents →</button>' +
           '<button class="chip chip-btn" data-jump="catalog">🛒 501-product catalogue →</button>' +
+          '<a class="chip chip-btn ff-analysis-hero" data-analysis-home href="#retail-analysis-index">Store network analyses →</a>' +
         '</div>' +
         '<div class="hero-stats">' +
           '<div><b>501</b><span>products · 13 categories</span></div>' +
@@ -540,12 +541,13 @@
         '</div>' +
       '</div></div>' +
       '<div class="hero-art">' +
-        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261221-locations1" alt="Illustration of the fictional LÉDA store">' + heroFxHtml() + '</div>' +
+        '<div class="frame kenburns"><img src="assets/key-art-store.webp?v=20261221-locations1" width="1219" height="1083" alt="Illustration of the fictional LÉDA store">' + heroFxHtml() + '</div>' +
         '<div class="float-card fc-weather"><small>☀ Budapest weather · Open-Meteo</small><b id="liveWeather">21°C</b> <span class="up" id="liveWeatherSub">Seeded fallback</span></div>' +
         '<div class="float-card fc-stock"><small>▥ Source</small><b>Simulated store</b> <span class="up">No live retail feed</span></div>' +
         '<div class="float-card fc-sales"><small>💱 EUR/HUF · Frankfurter</small><b id="liveFx">Ft 366</b> <span class="up" id="liveFxSub">Seeded fallback</span></div>' +
       '</div>' +
     '</section>' +
+    '<ff-analysis-nav></ff-analysis-nav>' +
     '<section class="game-showcase" aria-label="Play the Fresh Forecast game">' +
       '<div class="game-showcase-copy"><span class="eyebrow">🎮 The game · LÉDA Live Store</span>' +
       '<h2>Run the Budapest store yourself</h2>' +
@@ -564,7 +566,7 @@
       '<button class="journey-card" data-nav="catalog"><b>3 · Catalogue &amp; pricing</b><span>Compare estimated demand and stock cover as you change prices.</span><em>Browse &amp; reprice →</em></button>' +
       '<button class="journey-card" data-nav="dataroom"><b>4 · Data Room</b><span>Lakehouse, model cards, SQL and lineage.</span><em>Inspect the tech →</em></button>' +
       '<button class="journey-card" data-nav="security"><b>5 · Security</b><span>Practise responding to incidents and inspect the audit trail.</span><em>Run a drill →</em></button>' +
-      '<button class="journey-card" data-nav="help"><b>6 · Help &amp; Guide</b><span>Searchable guide plus the magazine manual, HU and EN.</span><em>Get help →</em></button>' +
+      '<button class="journey-card" data-nav="help"><b>6 · Help &amp; Guide</b><span>Searchable guide to simulation and analysis.</span><em>Get help →</em></button>' +
       '</div></section>' +
     '<section class="mode-strip">' +
       '<button class="card mode-card featured" id="modeRecruiter"><div class="mode-ico">⏱</div>' +
@@ -834,8 +836,7 @@
       '<p>Production-shaped Spark SQL from the repo. The dedup window and quality predicates are exactly what the ' +
       'Day-2 incident asks you to defend.</p></div><span class="badge-nb">Notebook equivalent</span></div>' +
       drSqlHtml() +
-      '<p class="dr-links"><button class="linklike" data-nav="integration">Integration report →</button> · ' +
-      '<a href="https://github.com/HenrikFaul/fresh-forecast" target="_blank" rel="noopener">Python + SQL in GitHub repo →</a></p></article>' +
+      '<p class="dr-links"><button class="linklike" data-nav="integration">Integration report →</button></p></article>' +
       '<article class="card panel dr-panel"><div class="dr-panel-head"><div><h3>Illustrative quality rules &amp; governance</h3>' +
       '<p>Example production rules and KPI targets. The replay above shows actual outcomes for the synthetic browser fixture, not a live pipeline.</p></div></div>' +
       '<div class="dr-gates">' +
@@ -1082,6 +1083,7 @@
     var uplift = Math.round((G.forecasts[p.id] / Math.max(1, G.historyCache[p.id][27].demand) - 1) * 100);
 
     render(
+    (params.has('analysis')?'<ff-analysis-nav></ff-analysis-nav>':'') +
     '<div class="screen-head"><div><span class="eyebrow">Forecast Lab · Day ' + (G.dayIndex + 1) + ' demand planning</span>' +
       '<h2 style="margin-top:12px">Demand <span class="accent">forecast</span></h2>' +
       '<p>Three real models, backtested on the last 7 days. Toggle features and watch MAPE respond — ' +
@@ -1137,7 +1139,7 @@
     '</div>' +
     ensembleCardHtml(p) +
     '<ff-retail-workspace view="forecast"></ff-retail-workspace>' +
-    '<ff-shift-panel view="forecast"></ff-shift-panel>' +
+    '<ff-shift-panel id="analysis-friday-forecast" view="forecast"></ff-shift-panel>' +
     '<ff-month-end view="forecast"></ff-month-end>' +
     '<div class="insight-banner"><div><h3>Recommendation: order <u>' + fmtNum(G.decisions[p.id].orderQty) + ' × ' + esc(pName(p)) + '</u>' +
       (uplift !== 0 ? ' (' + (uplift > 0 ? '+' : '') + uplift + '% vs yesterday)' : '') + '</h3>' +
@@ -1209,6 +1211,7 @@
     var expNow = expectedCurrent().totals;
     var expBase = expectedBaseline().totals;
     render(
+    (params.has('analysis')?'<ff-analysis-nav></ff-analysis-nav>':'') +
     '<div class="screen-head"><div><span class="eyebrow">Decision board · Day ' + (G.dayIndex + 1) + '</span>' +
       '<h2 style="margin-top:12px">Orders, prices <span class="accent">&amp; staffing</span></h2>' +
       '<p>AI proposes, you decide. Overrides are logged — tonight we compare your call against the model baseline.</p></div>' +
@@ -1276,7 +1279,7 @@
         '<button class="btn btn-ghost" id="aiReset" style="padding:10px 16px">Reset to AI proposal</button></section>' +
     '</div>' +
     '<ff-retail-workspace view="decision"></ff-retail-workspace>' +
-    '<ff-shift-panel view="decision"></ff-shift-panel>' +
+    '<ff-shift-panel id="analysis-friday" view="decision"></ff-shift-panel>' +
     '<ff-assortment-pilot view="setup"></ff-assortment-pilot>' +
     '<ff-month-end view="decision"></ff-month-end>' +
     '<div class="coupon-banner"><div><h3>🎟 Loyalty coupon — fresh &amp; bakery −10%</h3>' +
@@ -1600,7 +1603,6 @@
       '<p>Everything below runs in this deployment or in the companion repo — implemented vs simulated is labelled, ' +
       'nothing is overclaimed.</p></div>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
-      '<a class="btn btn-primary" href="https://github.com/HenrikFaul/fresh-forecast" target="_blank" rel="noopener">GitHub repo →</a>' +
       '<button class="btn btn-ghost" data-nav="ops">API &amp; Observability</button></div></div>' +
     '<section class="two-col">' +
       '<article class="card panel"><h3>🌐 Key-free external APIs <span class="badge-impl">Implemented</span></h3><ul>' +
@@ -4282,9 +4284,7 @@
       '<p>This demo was built as a portfolio piece for the Data &amp; AI Specialist role: real forecasting, elasticity, ' +
       'stockout-risk, A/B testing, data-quality and drift mechanics in the browser, mirrored by Python and SQL in the companion repo. ' +
       'Implemented vs simulated is labelled honestly in the Data Room — the same standard applies to every claim behind it.</p>' +
-      '<p><a href="https://github.com/HenrikFaul/fresh-forecast" target="_blank" rel="noopener">GitHub repo →</a> · ' +
-      '<a href="https://github.com/HenrikFaul/fresh-forecast" target="_blank" rel="noopener">Python + SQL in GitHub repo →</a> · ' +
-      '<a href="https://github.com/HenrikFaul/fresh-forecast" target="_blank" rel="noopener">SQL Gold layer in repo →</a></p></section>');
+      '<p><button class="linklike" data-nav="dataroom">Inspect the Data Room</button> · <button class="linklike" data-nav="integration">Integration report →</button></p></section>');
     document.getElementById('againBtn').onclick = function () { startGame(G.mode); };
     bindNav();
     window.__FF_SCORE__ = score;
@@ -6464,8 +6464,8 @@
       '<p>Drag to orbit the full 360°, scroll or pinch to zoom, WASD/QE to move and turn. Shoppers carry a budget, price sensitivity, patience and a list; they compare, substitute, chat, pick a queue and sometimes walk away. Cashiers scan, pack, restock when their till is quiet and take breaks when tired. Shelves, walls and people are collision polygons — nobody walks through furniture or each other. Try: one cashier, high footfall, low patience, and watch the queue, reputation and margin react.</p>' },
     { tag: 'Pricing', title: 'Catalogue prices & scientific elasticity', body:
       '<p>The price level is not a magic dial: it moves every catalogue price, and you can override any single product in Ft. Demand reacts with category elasticities from the literature (Andreyeva, Green/BMJ, Bijmolt, van Heerde, Nijs) calibrated with Hungarian KSH data — staples barely move, Parkside tools move a lot. Price rises bite harder than cuts help (reference-price asymmetry), promotions stockpile storable goods, and a dearer basket also means fewer trips. Sources and the full table are in the manual and on the catalogue screen.</p>' },
-    { tag: 'Manual', title: 'Magazine manual — Hungarian & English PDF', body:
-      '<p>The full user manual was rewritten for the current build: every menu, what to try in it, and how the technology works underneath, in plain language. Download it below from this screen (HU and EN editions).</p>' },
+    { tag: 'Guide', title: 'Store network analyses', body:
+      '<p>Open the store network analyses from the overview or More tools. The independent examples do not change your saved pilot.</p>' },
     { tag: 'Concepts', title: 'Forecasting & MAPE', body:
       '<p><b>MAPE</b> (mean absolute percentage error) is the average forecast miss as a percentage of actual demand. ' +
       'Lower is better. The Lab backtests each model on the last 7 days before forecasting today, so the comparison is honest. ' +
@@ -6600,8 +6600,7 @@
       '<h2 style="margin-top:12px">Everything, <span class="accent">explained</span></h2>' +
       '<p>Search the guide: forecasting, A/B tests, data layers, APIs, MCP, observability, controls and troubleshooting.</p></div>' +
       '<button class="btn btn-primary" id="helpPlay"><span class="play-dot">▶</span> Play Recruiter Mode</button></div>' +
-    '<div class="manual-downloads"><a class="btn btn-primary" href="manual/fresh-forecast-manual-hu.pdf" download>📖 Kézikönyv letöltése (magyar PDF)</a>' +
-    '<a class="btn btn-ghost" href="manual/fresh-forecast-manual-en.pdf" download>📖 Download the manual (English PDF)</a></div>' +
+    '<ff-analysis-nav></ff-analysis-nav>' +
     '<input class="help-search" id="helpSearch" type="search" placeholder="Search topics… e.g. MAPE, drift, MCP, offline" aria-label="Search help topics">' +
     '<div class="help-grid" id="helpGrid">' + helpTopicsHtml('') + '</div>', 'help');
     document.getElementById('helpPlay').onclick = function () { startGame('recruiter'); };
@@ -7062,6 +7061,7 @@
         else if (target === 'catalog') screenCatalog(params.get('cat') || undefined);
         else if (target === 'livestore') screenLiveStore();
         else if (target === 'integration') screenIntegration();
+        else if (target === 'retail') location.assign('?screen=forecast&analysis=nav&lang='+encodeURIComponent(window.FFL10n.locale)+'#retail-analysis-index');
       };
     });
   }
@@ -7103,6 +7103,21 @@
       G.boardroomTotal = 3; G.boardroomCorrect = 3; G.dataQualityScore = 100;
       screenFinal();
     } else screenLanding();
+    var analysis = params.get('analysis');
+    if(analysis&&location.hash===(analysis==='nav'?'#retail-analysis-index':'#analysis-'+analysis)){
+      var targetId=analysis==='nav'?'retail-analysis-index':'analysis-'+analysis;
+      // Custom elements are loaded as modules after the classic app script.
+      Promise.all([customElements.whenDefined('ff-analysis-nav'),customElements.whenDefined('ff-retail-workspace'),customElements.whenDefined('ff-shift-panel')]).then(function(){
+        requestAnimationFrame(function(){requestAnimationFrame(function(){
+          var target=document.getElementById(targetId);
+          if(!target)return;
+          if(target.tagName==='DETAILS')target.open=true;
+          var focus=target.querySelector('summary')||target;
+          focus.setAttribute('tabindex','-1');focus.focus({preventScroll:true});
+          target.scrollIntoView({block:'start',behavior:'auto'});
+        });});
+      });
+    }
     var copTab = params.get('copilot');
     if (copTab) {
       openCopilot(copTab === '1' ? 'ask' : copTab);

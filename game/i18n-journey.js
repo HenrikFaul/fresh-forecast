@@ -235,6 +235,11 @@ Basket artwork represents the department; live prices are simulated in euros. Th
 Waiting for payment|Fizetésre vár|Wartet auf Zahlung
 Shopping|Vásárol|Beim Einkauf
 No unpaid baskets yet|Még nincs fizetésre váró kosár|Noch keine unbezahlten Warenkörbe
+Store network analyses|Üzlethálózati elemzések|Filialnetzanalysen
+Store network analyses →|Üzlethálózati elemzések →|Filialnetzanalysen →
+Searchable guide to simulation and analysis.|Kereshető útmutató a szimulációhoz és az elemzésekhez.|Durchsuchbare Anleitung zu Simulation und Analyse.
+Guide|Útmutató|Anleitung
+Open the store network analyses from the overview or More tools. The independent examples do not change your saved pilot.|Az áttekintő oldalon vagy a További eszközök menüben nyisd meg az üzlethálózati elemzéseket. Az önálló példák nem módosítják a mentett pilotot.|Öffne die Filialnetzanalysen über die Übersicht oder Weitere Werkzeuge. Die eigenständigen Beispiele ändern deinen gespeicherten Pilot nicht.
 Sales rate|Forgalom percenként|Umsatz pro Minute
 Conversion|Vásárlási arány|Kaufquote
 Items picked|Kosárba tett tételek|In den Korb gelegte Artikel

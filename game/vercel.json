@@ -152,5 +152,17 @@
   ],
   "buildCommand": "python3 tools/unpack_assets.py",
   "outputDirectory": ".",
-  "ignoreCommand": "sh tools/vercel-ignore-build.sh"
+  "ignoreCommand": "sh tools/vercel-ignore-build.sh",
+  "redirects": [
+    {
+      "source": "/manual/fresh-forecast-manual-hu.pdf",
+      "destination": "/?screen=help&lang=hu",
+      "permanent": false
+    },
+    {
+      "source": "/manual/fresh-forecast-manual-en.pdf",
+      "destination": "/?screen=help&lang=en",
+      "permanent": false
+    }
+  ]
 }
