@@ -1,4 +1,4 @@
-import {POLICIES,locationComparison,shiftReceiptName,compare,receipt,basketProfile} from './decision-lab-engine.mjs?v=20261221-monthend1';
+import {POLICIES,locationComparison,shiftReceiptName,compare,receipt,basketProfile,verifyReceipt,MAX_RECEIPT_BYTES} from './decision-lab-engine.mjs?v=20261222-plan3';
 import {LocalizedCase,tr,number,percent,money,escape} from './i18n-cases.mjs';
 const seed=42;
 const labels={
@@ -25,6 +25,18 @@ const storeOptions=()=>Object.entries(labels).map(([id,label])=>'<option value="
 const storeLabel=id=>tr(...labels[id]);
 
 const scenario={store:'ff-07',reference:'ff-12',policy:'cashier'};
+const replayCopy={
+ match:['Az újbóli futtatás eredménye egyezik a fájlban lévő eredménnyel.','The replay matches the result in the file.','Die Nachberechnung stimmt mit dem Ergebnis in der Datei überein.'],
+ runHeld:['A korlátozás újrafuttatva is érvényes. Ehhez a tervhez nincs összehasonlítható eredmény.','The constraint still applies on replay. There is no comparable result for this plan.','Die Einschränkung gilt auch bei Wiederholung. Für diesen Plan gibt es kein vergleichbares Ergebnis.'],
+ missingOrigin:['A fájlból hiányzik a változat vagy a bemenet. Tölts le új futási fájlt.','The file is missing its build or input information. Download a new run file.','In der Datei fehlen Versions- oder Eingabeangaben. Lade einen neuen Simulationslauf herunter.'],
+ differentBuild:['A fájl nem ehhez a kiadáshoz vagy mintához tartozik.','This file is for a different build or fixture.','Diese Datei gehört zu einer anderen Version oder Stichprobe.'],
+ invalidFile:['A fájl nem olvasható futási JSON-ként.','The file could not be read as run JSON.','Die Datei konnte nicht als Lauf-JSON gelesen werden.'],
+ tooLarge:['A fájl meghaladja az 512 KiB-os korlátot.','The file exceeds the 512 KiB limit.','Die Datei überschreitet die Grenze von 512 KiB.'],
+ invalidInput:['A bolt, a műszakterv vagy a szimulációs kezdőérték érvénytelen.','The store, shift plan or simulation seed is invalid.','Filiale, Schichtplan oder Zufallsstartwert sind ungültig.'],
+ inputChanged:['A fájl bemenete nem egyezik a megadott mintával.','The inputs in the file do not match the specified fixture.','Die Eingaben in der Datei stimmen nicht mit der angegebenen Stichprobe überein.'],
+ resultChanged:['A fájl mutatói, nyugtái vagy azonosítói eltérnek a friss számítástól.','The metrics, receipts or identifiers differ from the new calculation.','Kennzahlen, Kassenbons oder Kennungen weichen von der Neuberechnung ab.']
+};
+const build=()=>document.documentElement.dataset.ffBuild||null;
 customElements.define('ff-shift-panel',class extends LocalizedCase {
   paintCase(){
     const node=this;
@@ -49,7 +61,13 @@ customElements.define('ff-shift-panel',class extends LocalizedCase {
        <dl><dt>${tr("Soridő P90","Checkout wait · P90","Kassenwartezeit · P90")}</dt><dd>${tr("A fizető vásárlók nagyjából 90%-a eddig vagy ennél rövidebb ideig várt a kiszolgálás kezdetéig.","Around 90% of paying shoppers waited this long or less before checkout service began.","Rund 90 % der zahlenden Kunden warteten höchstens so lange, bis sie an der Kasse bedient wurden.")}</dd>
        <dt>${tr("Elérhetőség","Availability","Verfügbarkeit")}</dt><dd>${tr("Az azonnal megtalált kért egységek aránya; a helyettesítés külön tétel.","Share of requested units found in stock immediately. Substitutes are counted separately.","Anteil der gewünschten Stücke, die sofort verfügbar waren. Ersatzartikel werden separat gezählt.")}</dd>
        <dt>${tr("Nettó hozzájárulás","Net contribution","Nettodeckungsbeitrag")}</dt><dd>${tr("Nyugtabevétel mínusz beszerzés és többletmunka; nem üzleti profit.","Sales on paid receipts less product and extra labour costs. This is not store profit.","Umsatz aus bezahlten Kassenbons abzüglich Wareneinsatz und zusätzlicher Personalkosten. Kein Filialgewinn.")}</dd></dl>
-       <button class="btn btn-blue" type="button" data-shift="export">${tr("Futás letöltése · JSON","Download run · JSON","Simulationslauf herunterladen · JSON")}</button></details>
+       <p data-shift="provenance" class="ff-shift-source"></p>
+       <button class="btn btn-blue" type="button" data-shift="export">${tr("Futás letöltése · JSON","Download run · JSON","Simulationslauf herunterladen · JSON")}</button>
+       <label class="ff-shift-store">${tr("Letöltött futás ellenőrzése","Check a downloaded run","Heruntergeladenen Lauf prüfen")}
+         <input data-shift="replay-file" type="file" accept=".json,application/json" style="max-width:100%">
+       </label>
+       <p data-shift="replay-result" aria-live="polite"></p>
+       <p class="ff-shift-source">${tr("A fájl helyben marad, az ellenőrzés a böngészőben fut. Az egyezés nem hitelesíti a fájl eredetét, és nem igazol éles bolti eredményt.","The file stays on this device. The browser reruns the trial locally. A match does not authenticate the file or validate results from a real store.","Die Datei bleibt auf diesem Gerät. Der Browser berechnet den Lauf lokal neu. Eine Übereinstimmung bestätigt weder die Herkunft der Datei noch Ergebnisse einer realen Filiale.")}</p></details>
       `:`
       <label class="ff-shift-store">${tr("Összehasonlított bolt","Comparison store","Vergleichsfiliale")}<select data-shift="reference">
         <option value="ff-07">07 · Városi csomópont</option><option value="ff-12">12 · Lakónegyed</option>
@@ -139,12 +157,15 @@ function render(){
     $('catchment').textContent=tr(...contexts[store][0]);$('drivers').textContent=contexts[store].slice(1).map(a=>tr(...a)).join(' · ');graph(store);return;
   }
   current=compare(store,seed,policy);
+  const proof=receipt(current,build());
+  $('provenance').textContent=tr('Futás: ','Run: ','Lauf: ')+proof.comparisonId+
+    ' · '+tr('Kiadás: ','Build: ','Version: ')+(proof.build||'—');
+  $('export').disabled=!proof.build;
   $('metrics').replaceChildren();$('trace').replaceChildren();$('scope').textContent='';
   const status=$('decision-status');
   const held=current.status!=='READY';
   status.classList.toggle('hold',held);
   $('basket-insights').hidden=held;
-  $('export').disabled=false;
   if(held){
     const reason=current.alternative.reason||current.baseline.reason;
     const reasons={
@@ -183,10 +204,32 @@ node.querySelectorAll('input[name=ff-shift-policy]').forEach(x=>{
  x.addEventListener('change',()=>{if(x.checked){scenario.policy=x.value;render();}});
 });
 $('export')?.addEventListener('click',()=>{
-  const data=JSON.stringify(receipt(current),null,2);
+  const data=JSON.stringify(receipt(current,build()),null,2);
   const link=el('a'); const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));
   link.href=url;link.download=shiftReceiptName(current);link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 });
+function paintReplay(){
+ const target=$('replay-result'), state=node.replayResult;
+ if(!target||!state)return;
+ target.dataset.status=state.status;
+ target.textContent=state.status+' · '+tr(...replayCopy[state.reason])+
+   (state.comparisonId?' '+state.comparisonId+'.':'');
+}
+$('replay-file')?.addEventListener('change',async event=>{
+ const input=event.currentTarget,file=input.files?.[0];
+ if(!file)return;
+ const generation=(node.replayGeneration||0)+1;
+ node.replayGeneration=generation;
+ let outcome;
+ try{
+   outcome=file.size>MAX_RECEIPT_BYTES?{status:'FAIL',reason:'tooLarge'}:verifyReceipt(await file.text(),build());
+ }catch{outcome={status:'FAIL',reason:'invalidFile'};}
+ if(node.replayGeneration!==generation)return;
+ node.replayResult=outcome;
+ input.value='';
+ paintReplay();
+});
 render();
+paintReplay();
   }
 });

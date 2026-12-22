@@ -115,10 +115,61 @@ export function compare(storeId,seed,policyId){
     difference:baseline.status==='READY'&&alternative.status==='READY'?
       Object.fromEntries(['waitSeconds','availability','contribution','paid','abandoned'].map(k=>[k, Number.isFinite(baseline.metrics[k])&&Number.isFinite(alternative.metrics[k])?alternative.metrics[k]-baseline.metrics[k]:null])):null};
 }
-export function receipt(result){
-  return {schemaVersion:'1.0',fixtureVersion:VERSION,dataClass:'synthetic',origin:'local browser simulation',comparison:'same seed; same exogenous arrival and basket fixtures; only operating policy differs',
+const RECEIPT_SCHEMA='2.0';
+export const MAX_RECEIPT_BYTES=512*1024;
+function comparisonInput({storeId,seed,policyId}){
+  const s=store(storeId);
+  const plan=id=>{
+    const p=POLICIES[id];
+    return {extraTillSeconds:[...p.extra],restockSecond:p.stockAt,
+      refill:[...p.refill],laborHuf:p.labor,flexibleMinutes:p.flexibleMinutes};
+  };
+  return {
+    fixtureVersion:VERSION,storeId,seed,policyId,durationSeconds:DURATION,
+    nominalArrivals:[...s.arrival],openingUnits:[...s.opening],stockReady:s.dataReady,extraCashierQualified:s.qualified,
+    catalog:PRODUCTS.map(({id,price,cost})=>({id,priceHuf:price,costHuf:cost})),
+    baselinePlan:plan('baseline'),alternativePlan:plan(policyId)
+  };
+}
+export function receipt(result,build){
+  const input=comparisonInput(result.alternative);
+  return {schemaVersion:RECEIPT_SCHEMA,fixtureVersion:VERSION,build:build||null,dataClass:'synthetic',origin:'local browser simulation',
+    comparisonId:[VERSION,input.storeId,input.seed,input.policyId].join('-'),
+    input,
+    comparison:'same seed; same exogenous arrival and basket fixtures; only operating policy differs',
     metricRules:{waitSeconds:'P90 queue join→service start across paid receipts only; excluded/abandoned shown separately',availability:'requested units found as requested, excludes substitutions',contribution:'simulated net sales minus COGS minus incremental execution cost; no claimed profit, tax, full overhead or measured store impact'},
-    sourceMap:{arrival:'seeded interval arrivals',capacity:'explicit cashier/filler schedule and qualification fixture',stock:'opening and timed replenishment fixture',sales:'paid receipt headers and per-item lines'},result};
+    sourceMap:{arrival:'seeded interval arrivals',capacity:'explicit cashier/filler schedule and qualification fixture',stock:'opening and timed replenishment fixture',sales:'paid receipt headers and per-item lines'},
+    evidence:{kind:'deterministic local replay',releaseCertification:'NOT_RUN'},result};
+}
+function sameJson(expected,actual){
+  if(expected===actual)return true;
+  if(!expected||!actual||typeof expected!=='object'||typeof actual!=='object'||Array.isArray(expected)!==Array.isArray(actual))return false;
+  const keys=Object.keys(expected);
+  return keys.length===Object.keys(actual).length&&keys.every(k=>Object.hasOwn(actual,k)&&sameJson(expected[k],actual[k]));
+}
+export function verifyReceipt(raw,build){
+  if(typeof raw!=='string')return {status:'FAIL',reason:'invalidFile'};
+  if(raw.length>MAX_RECEIPT_BYTES||new TextEncoder().encode(raw).length>MAX_RECEIPT_BYTES)return {status:'FAIL',reason:'tooLarge'};
+  let imported;
+  try {imported=JSON.parse(raw);} catch {return {status:'FAIL',reason:'invalidFile'};}
+  if(!imported||typeof imported!=='object'||Array.isArray(imported))return {status:'FAIL',reason:'invalidFile'};
+  const {input}=imported;
+  if(typeof build!=='string'||!build||!imported.schemaVersion||!imported.fixtureVersion||!imported.build||!input||
+    typeof input!=='object'||!['storeId','seed','policyId'].every(k=>Object.hasOwn(input,k)))
+    return {status:'HOLD',reason:'missingOrigin'};
+  if(imported.schemaVersion!==RECEIPT_SCHEMA||imported.fixtureVersion!==VERSION||imported.build!==build)
+    return {status:'HOLD',reason:'differentBuild'};
+  let result;
+  try {
+    seedValue(input.seed);
+    if(typeof input.storeId!=='string'||typeof input.policyId!=='string')return {status:'FAIL',reason:'invalidInput'};
+    result=compare(input.storeId,input.seed,input.policyId);
+  } catch {return {status:'FAIL',reason:'invalidInput'};}
+  const expected=receipt(result,build);
+  if(!sameJson(expected.input,input))return {status:'FAIL',reason:'inputChanged'};
+  if(!sameJson(expected,imported))return {status:'FAIL',reason:'resultChanged'};
+  return {status:result.status==='READY'?'PASS':'HOLD',
+    reason:result.status==='READY'?'match':'runHeld',comparisonId:expected.comparisonId,build};
 }
 /** Receipt-grain KPIs. SKU co-occurrence counts a basket once, even with repeated SKU lines. */
 export function basketProfile(ledger){

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateForecast,compare,run,receipt,basketProfile,PRODUCTS,SLOT_NAMES} from '../decision-lab-engine.mjs';
+import {generateForecast,compare,run,receipt,verifyReceipt,MAX_RECEIPT_BYTES,basketProfile,PRODUCTS,SLOT_NAMES} from '../decision-lab-engine.mjs';
 test('same fixture replay is identical, policy changes only measured outcomes',()=>{
  const a=compare('ff-07',42,'cashier'), b=compare('ff-07',42,'cashier');
  assert.deepEqual(a,b);assert.equal(a.status,'READY');
@@ -46,4 +46,48 @@ test('qualified cashier constraint blocks only plans that require the extra cash
  assert.equal(b.baseline.status,'READY');
  assert.equal(b.alternative.reason,'HOLD_NO_CASHIER_CERTIFICATION');
  assert.equal(compare('ff-25',42,'refill').status,'READY');
+});
+
+test('FF-205/410: independent same-build replay checks canonical setup, KPIs and every receipt',()=>{
+ const build='build-example-r1', actual=compare('ff-07',42,'cashier');
+ const normal=receipt(actual,build);
+ assert.equal(normal.comparisonId,'friday-fixture-1-ff-07-42-cashier');
+ assert.deepEqual(normal.input.openingUnits,actual.alternative.opening);
+ assert.equal(normal.evidence.releaseCertification,'NOT_RUN');
+ const check=r=>verifyReceipt(JSON.stringify(r),build);
+ assert.equal(check(normal).status,'PASS');
+ assert.equal(check(Object.fromEntries(Object.entries(normal).reverse())).status,'PASS','JSON object key order is irrelevant');
+ for(const change of [
+   r=>r.result.alternative.ledger[0].lines[0].price++,
+   r=>r.result.difference.waitSeconds=0,
+   r=>r.result.alternative.metrics.contribution++,
+   r=>r.result.baseline.runId+='x',
+   r=>r.comparisonId+='x',
+   r=>r.evidence.releaseCertification='PASS',
+   r=>r.extra='unsupported'
+ ]){
+   const tampered=structuredClone(normal);change(tampered);
+   assert.deepEqual(check(tampered),{status:'FAIL',reason:'resultChanged'});
+ }
+ const changed=structuredClone(normal);changed.input.openingUnits[0]++;
+ assert.deepEqual(check(changed),{status:'FAIL',reason:'inputChanged'});
+ const invalid=structuredClone(normal);invalid.input.seed=-1;
+ assert.deepEqual(check(invalid),{status:'FAIL',reason:'invalidInput'});
+});
+
+test('FF-205/410: blocked or unavailable provenance cannot become a green replay',()=>{
+ const build='build-example-r1';
+ for(const [store,policy] of [['ff-19','cashier'],['ff-25','balanced']]){
+   const held=receipt(compare(store,42,policy),build);
+   assert.equal(verifyReceipt(JSON.stringify(held),build).reason,'runHeld');
+   assert.equal(verifyReceipt(JSON.stringify(held),build).status,'HOLD');
+   held.result.difference={waitSeconds:0};
+   assert.equal(verifyReceipt(JSON.stringify(held),build).status,'FAIL');
+ }
+ const ready=receipt(compare('ff-12',42,'refill'),build);
+ assert.equal(verifyReceipt(JSON.stringify(ready),'a-newer-build').reason,'differentBuild');
+ delete ready.input;
+ assert.equal(verifyReceipt(JSON.stringify(ready),build).reason,'missingOrigin');
+ assert.equal(verifyReceipt('not json',build).status,'FAIL');
+ assert.equal(verifyReceipt('x'.repeat(MAX_RECEIPT_BYTES+1),build).reason,'tooLarge');
 });
