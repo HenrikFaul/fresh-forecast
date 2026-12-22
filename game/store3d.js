@@ -2306,8 +2306,10 @@ function start(canvas,simObj,hooksObj){
   sim.entered=initial;sim.agents=agents;
   clock.last=performance.now();clock.startReal=clock.last;clock.frames=0;clock.fpsAt=clock.last;
   let acc=0;
+  const activeRenderer=renderer;
+  const isCurrentRun=()=>renderer===activeRenderer&&sim===simObj;
   const frame=now=>{
-    if(!renderer)return;
+    if(!isCurrentRun())return;
     raf=requestAnimationFrame(frame);
     const realDt=clamp(now-clock.last,0,1000);const rawDt=clamp(realDt,0,100);clock.last=now;
     clock.frames++;
@@ -2358,6 +2360,9 @@ function start(canvas,simObj,hooksObj){
       while(acc>=step&&guard++<8){stepAgents(step/1000);acc-=step;}
       if(guard>=8)acc=0;
       hooks.onTick(rawDt);
+      // A completed pilot day navigates to results synchronously and disposes
+      // this renderer. Do not draw the retired scene (or another run).
+      if(!isCurrentRun())return;
     }
     if(postOn&&postRT){postMat.uniforms.uTime.value=now/1000;
       renderer.setRenderTarget(postRT);renderer.render(scene,camera);

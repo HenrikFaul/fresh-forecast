@@ -33,3 +33,8 @@
 
 ### Live Store camera input lifecycle, 20261222-debug5
 In actual WebGL the camera kept rotating when Q was released after focus moved off the canvas. Camera keys now clear on loss of focus or page visibility; window keyup does not swallow keystrokes outside the canvas. Canvas focus does not scroll the page; keyboard and pointer listeners are removed on teardown. Touch pinch counts only touch pointers; mixed mouse/touch input no longer throws in the camera controls. Pinch rebases when the number of fingers changes, and clears on capture loss or cancellation. Browser coverage uses Chromium software WebGL and emulated touch, not a physical phone GPU.
+
+### Live Store session lifecycle (debug6)
+- Actual Chromium software WebGL reproduced two issues: completing a pilot day on the render tick synchronously removed the renderer, then the old tick tried to call `render` on null; pressing S with camera focus both panned and invoked the app's Security shortcut, unexpectedly closing the store.
+- The active render callback now checks ownership before drawing after the tick callback. The global app shortcuts respect the focused control's cancellation, so S outside the canvas still opens Security.
+- `tests/live-store-lifecycle-browser.mjs` advances the real rendering callback over the simulation boundary, validates that the dashboard result is created once, and checks focused S, normal app S and clean 3D re-entry at desktop and mobile widths. Software rendering and emulated viewport only.
