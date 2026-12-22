@@ -52,7 +52,7 @@ try{
   assert.equal(await mix.locator('tbody tr').count(),4);
   await mix.locator('select[data-seg-key="mixAge"]').selectOption('60+');
   assert.equal(await mix.locator('tbody tr').count(),1);
-  assert.match(await mix.locator('tbody tr').innerText(),/FF-19.*Déli irodapark/s);
+  assert.match(await mix.locator('tbody tr').innerText(),/Budapest – Váci út/s);
   await page.locator('#ff-language').selectOption('de');
   await mix.getByText('Frei von',{exact:true}).waitFor();
   assert.equal(await mix.locator('select[data-seg-key="mixAge"]').inputValue(),'60+');
@@ -65,12 +65,12 @@ try{
   assert.ok(await end.locator('[data-signal="insufficient"]').count()>0);
   await end.locator('select[data-seg-key="store"]').selectOption('FF-12');
   await end.locator('select[data-seg-key="age"]').selectOption('18–29');
-  assert.match(await end.locator('h3').innerText(),/FF-12.*18–29/);
+  assert.match(await end.locator('h3').innerText(),/Budapest – Gazdagrét.*18–29/);
   assert.match(await end.locator('.ff-seg-cards').innerText(),/−|-/);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await nav('decision');
   const assortment=await open('assortment');
-  assert.match(await assortment.locator('tbody tr').first().innerText(),/FF-19.*Déli irodapark/s);
+  assert.match(await assortment.locator('tbody tr').first().innerText(),/Budapest – Váci út/s);
   const promotion=await open('promotion');
   const first=await promotion.locator('.ff-seg-cards').first().innerText();
   await promotion.locator('input[data-seg-key="uplift"]').fill('25');

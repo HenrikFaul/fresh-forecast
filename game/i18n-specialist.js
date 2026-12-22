@@ -25,7 +25,7 @@ window.FFL10n.add({
     "de": "Umfang der Demo:"
   },
   "no live SOC, SIEM or WAF runs here — simulated parts say so; implemented controls run in code and are tested.": {
-    "hu": "Itt nincs éles biztonsági felügyelet vagy webalkalmazás-tűzfal. A szimulált elemeket külön jelöljük; a megvalósított ellenőrzések futnak és teszteltek.",
+    "hu": "A biztonsági felügyelet és a webalkalmazás-tűzfal itt csak bemutatópélda. A programban ténylegesen futó ellenőrzéseket külön jelöljük.",
     "de": "Hier gibt es weder ein produktives SOC noch ein produktives SIEM oder eine Web Application Firewall. Simulierte Teile sind gekennzeichnet; implementierte Prüfungen laufen im Code und sind getestet."
   },
   "Posture score · simulated model": {
@@ -69,7 +69,7 @@ window.FFL10n.add({
     "de": "Simuliertes SOC"
   },
   "Seeded events with MITRE ATT&CK / OWASP labels — this is what a SOC queue looks like, not a live feed.": {
-    "hu": "Mintaesemények MITRE ATT&CK- és OWASP-jelölésekkel. Nem éles eseményfolyam.",
+    "hu": "Kitalált biztonsági események MITRE ATT&CK- és OWASP-azonosítókkal. Nem valódi biztonsági riasztások.",
     "de": "Beispielereignisse mit MITRE-ATT&CK- und OWASP-Kennzeichnungen. Kein Live-Datenstrom."
   },
   "Severity filter": {
@@ -237,7 +237,7 @@ window.FFL10n.add({
     "de": "Prüfbares Audit-Protokoll"
   },
   "SHA-256 chain over game/security events (persisted locally). Editing any past entry breaks every later link. Production would sign chain heads to WORM storage / a SIEM.": {
-    "hu": "A böngészőben tárolt SHA-256 lánc összefűzi a játék- és biztonsági eseményeket. Az ellenőrzés kimutatja, ha egy bejegyzés utólag megváltozott. Élesben a lánc végét aláírással védenénk és változtathatatlan tárba vagy SIEM-be mentenénk.",
+    "hu": "A böngészőben a naplóbejegyzéseket SHA-256 lenyomatok kapcsolják össze. Az ellenőrzés jelzi az utólagos módosítást; a teljes napló hitelességéhez éles környezetben további védelemre lenne szükség.",
     "de": "Eine lokal gespeicherte SHA-256-Kette verknüpft Spiel- und Sicherheitsereignisse. Die Prüfung erkennt nachträgliche Änderungen an Einträgen. Im Produktivbetrieb würden signierte Kettenköpfe unveränderlich gespeichert oder an ein SIEM übergeben."
   },
   "Entries:": {
@@ -337,7 +337,7 @@ window.FFL10n.add({
     "de": "Optionen zur Vorfallbehandlung"
   },
   "No decision — the clock expired (delay)": {
-    "hu": "Nem született döntés időben",
+    "hu": "Lejárt a döntési idő",
     "de": "Keine Entscheidung innerhalb des Zeitlimits"
   },
   "In incident response, delay is a decision — and usually the most expensive one. Containment windows close in minutes, not meetings.": {
@@ -497,7 +497,7 @@ window.FFL10n.add({
     "de": "API-Anfrageprotokoll"
   },
   "Persisted in localStorage · newest first · the game stays playable on seeded fallback when APIs fail.": {
-    "hu": "A böngészőben tárolva, a legújabb kéréssel elöl. Ha egy API nem elérhető, a demó mintaadatokkal tovább működik.",
+    "hu": "A kérésnapló ebben a böngészőben marad, a legfrissebb bejegyzések vannak felül. Kieséskor a bemutató külön jelölt mintaadatokra válthat.",
     "de": "Lokal im Browser gespeichert, neueste Anfrage zuerst. Bei einem API-Ausfall läuft die Demo mit reproduzierbaren Beispieldaten weiter."
   },
   "Request": {
@@ -541,7 +541,7 @@ window.FFL10n.add({
     "de": "Eigene API von Fresh Forecast"
   },
   "— REST + OpenAPI, Vercel serverless in repo/api": {
-    "hu": "· REST és OpenAPI, szerver nélküli Vercel-végpontok a repo/api mappában",
+    "hu": "· REST és OpenAPI, Vercelen futó kiszolgálóoldali végpontok",
     "de": "· REST und OpenAPI, serverlose Vercel-Endpunkte unter repo/api"
   },
   "Try it": {
@@ -569,7 +569,7 @@ window.FFL10n.add({
     "de": "Reproduzierbare Ersatzdaten"
   },
   "MLOps Control Tower · MLflow-style (simulated platform)": {
-    "hu": "Modellüzemeltetés · szimulált MLflow-felület",
+    "hu": "Modellüzemeltetési gyakorlat · MLflow-minta",
     "de": "Modellbetrieb · simulierte MLflow-Oberfläche"
   },
   "Models under": {
@@ -585,7 +585,7 @@ window.FFL10n.add({
     "de": "✦ Assistenten fragen"
   },
   "Data Room": {
-    "hu": "Adatközpont",
+    "hu": "Adatfolyam és modellek",
     "de": "Datenraum"
   },
   "Model registry": {
@@ -721,7 +721,7 @@ window.FFL10n.add({
     "de": "Version registrieren"
   },
   "Drift governance: a human approves retraining before compute is spent. The candidate is validated and shadow-scored before it can serve.": {
-    "hu": "Az újratanítást jóvá kell hagyni. A jelölt modellt ellenőrizzük és párhuzamosan értékeljük, mielőtt átvehetné az előrejelzést.",
+    "hu": "A gyakorlatban jóváhagyhatod az újratanítási kérelmet, majd összehasonlíthatod a jelöltet az aktív modelllel. A művelet nem cseréli le a bolti próba valódi modelljét.",
     "de": "Das erneute Training erfordert eine Freigabe. Bevor das Kandidatenmodell Prognosen liefern darf, wird es geprüft und im Schattenbetrieb bewertet."
   },
   "Request retraining": {
@@ -885,7 +885,7 @@ window.FFL10n.add({
     "de": "Fragen"
   },
   "Pick a question above. I will call the real forecasting, simulation and optimization tools and show every step — no black box.": {
-    "hu": "Válassz egy kérdést. Az asszisztens lefuttatja a megfelelő előrejelzést, szimulációt vagy optimalizálást, és megmutatja a számítás lépéseit.",
+    "hu": "Válassz az előre megadott kérdések közül, vagy kérdezz saját szavaiddal a támogatott témákról. Az asszisztens megmutatja a válaszhoz használt számításokat.",
     "de": "Wähle eine Frage. Der Assistent führt die passende Prognose, Simulation oder Optimierung aus und zeigt die einzelnen Rechenschritte."
   },
   "Prescriptive optimization: search order × price/promo combinations under your constraints, then apply the recommended plan in one click (undo included).": {
@@ -913,7 +913,7 @@ window.FFL10n.add({
     "de": "Letzte Änderung rückgängig machen"
   },
   "No run yet. The Pareto front will plot expected profit against waste, with point size/colour showing availability.": {
-    "hu": "Még nem futott optimalizálás. A diagram a várható eredményt és selejtet veti össze; a pont mérete és színe jelzi az áruelérhetőséget.",
+    "hu": "Indítsd el az optimalizálást! A diagramon a várható eredményt és a selejtet hasonlíthatod majd össze. A pontok mérete és színe az áruelérhetőséget jelzi.",
     "de": "Die Optimierung ist noch nicht gelaufen. Das Diagramm vergleicht erwarteten Gewinn und Abschriften. Größe und Farbe der Punkte zeigen die Verfügbarkeit."
   },
   "Drag the levers — the expected impact updates live against your current plan.": {
@@ -941,7 +941,7 @@ window.FFL10n.add({
     "de": "Was-wäre-wenn-Werte zurücksetzen"
   },
   "Leadership-ready summary from today’s numbers. Generated locally; review before sending.": {
-    "hu": "Vezetői összefoglaló a napi adatokból. A böngésződ állítja össze; megosztás előtt olvasd át.",
+    "hu": "A program a napi számokból vezetői összefoglalót készít. Megosztás előtt ellenőrizd az adatokat és a megállapításokat.",
     "de": "Management-Zusammenfassung aus den Tageszahlen. Sie wird im Browser erstellt; prüfe sie vor dem Weitergeben."
   },
   "Executive summary": {
@@ -1029,7 +1029,7 @@ window.FFL10n.add({
     "de": "Hilfethemen durchsuchen"
   },
   "No topic matches. Try “MAPE”, “drift” or “API”.": {
-    "hu": "Nincs találat. Próbáld a „MAPE”, „drift” vagy „API” kifejezést.",
+    "hu": "Nem találtunk ilyen témát. Próbálkozz például ezekkel: előrejelzés, MAPE, drift, API.",
     "de": "Keine Treffer. Suche nach „MAPE“, „Drift“ oder „API“."
   },
   "Context help": {
@@ -1189,7 +1189,7 @@ window.FFL10n.add({
     "de": "Sitzungen beenden, Konto sperren sowie Rollenregeln und Audit-Protokoll prüfen"
   },
   "Least privilege held — now treat it as a possible compromised account and prove scope from the audit chain.": {
-    "hu": "A hozzáférés-korlátozás működött. Kezeld a fiókot lehetséges kompromittálódásként, és az auditnaplóból határozd meg az érintettséget.",
+    "hu": "A jogosulatlan kéréseket a rendszer blokkolta. Ellenőrizd, hogy illetéktelen személy használhatta-e a fiókot, és vizsgáld át a naplót.",
     "de": "Die Zugriffsbeschränkung hat gegriffen. Behandle das Konto als möglicherweise kompromittiert und ermittle den Umfang anhand des Audit-Protokolls."
   },
   "Email the user to stop": {
@@ -1337,7 +1337,7 @@ window.FFL10n.add({
     "de": "Datenquelle:"
   },
   "When not to trust this: if PSI crosses 0.25, data quality drops below 90%, or live signals fall back to seeded values.": {
-    "hu": "Ne támaszkodj a javaslatra, ha a PSI meghaladja a 0,25-öt, az adatminőség 90% alá esik, vagy az élő adatforrásokat mintaadatok helyettesítik.",
+    "hu": "Kezeld óvatosan a javaslatot, ha a PSI 0,25 fölé emelkedik, az adatminőség 90% alá csökken, vagy a külső adatok helyett csak mintaadat áll rendelkezésre.",
     "de": "Verlasse dich nicht auf die Empfehlung, wenn der PSI über 0,25 steigt, die Datenqualität unter 90 % fällt oder Beispieldaten die Live-Signale ersetzen."
   },
   "(SHAP-style factor attribution)": {
@@ -1369,7 +1369,7 @@ window.FFL10n.add({
     "de": "Pareto-Diagramm öffnen"
   },
   "Expected-value model: it optimises the mean, not one lucky seed. Uncertainty remains — check guardrails below before applying.": {
-    "hu": "A modell a várható eredményt optimalizálja, nem egyetlen szimulációs futást. A bizonytalanság megmarad; alkalmazás előtt nézd meg az ellenőrzési megjegyzéseket.",
+    "hu": "Az optimalizáló a várható eredményre keres jobb tervet. Egy futás nem garantálja ugyanazt az üzleti eredményt: alkalmazás előtt ellenőrizd a feltételezéseket.",
     "de": "Das Modell optimiert den Erwartungswert, nicht einen einzelnen Simulationslauf. Prüfe vor dem Übernehmen die Hinweise zur verbleibenden Unsicherheit."
   },
   "Levers: trim fresh orders, earlier near-expiry markdown, or let the optimizer rebalance under a waste ceiling.": {
@@ -1981,7 +1981,7 @@ window.FFL10n.add({
     "de": ". Es gibt keine Laufzeitpakete. Die Maßnahmen sind Themen aus Anhang A von ISO 27001 und Art. 21 NIS2 zugeordnet. Das ist eine Zuordnung,"
   },
   "MLflow-style registry (simulated). v1–v3 MAPE computed live from engine backtests; v4 simulated. Promotion, retraining and rollback are human-gated decisions — exactly the operating model a Data & AI Specialist runs in production.": {
-    "hu": "A modellnyilvántartás szimulált MLflow-felület. A v1–v3 MAPE-értékeit a demó visszatesztből számolja, a v4 szimulált. A modellváltásról, az újratanításról és a visszaállításról te döntesz.",
+    "hu": "Ez egy MLflow-szerű modellnyilvántartási gyakorlat. A v1–v3 hibamutatói számítottak, a v4 példaként szerepel. A jóváhagyást és visszaállítást itt gyakorolhatod; a bolti próba modelljét nem cseréli le.",
     "de": "Das Modellregister simuliert eine MLflow-Oberfläche. Der MAPE für v1 bis v3 wird im Backtest berechnet; v4 ist simuliert. Über Modellwechsel, erneutes Training und Rückkehr entscheidest du."
   },
   "Naive (last value)": {
@@ -2089,7 +2089,7 @@ window.FFL10n.add({
     "de": "Aktives Standardmodell im Spiel mit interpretierbaren Koeffizienten und aufgeschlüsselten Faktorbeiträgen."
   },
   "No requests yet — call a live API above.": {
-    "hu": "Még nincs kérés. Indíts egy élő API-hívást a fenti gombbal.",
+    "hu": "Még nem futott le API-hívás. Indíts egy kérést a fenti gombbal.",
     "de": "Noch keine Anfragen. Starte oben einen Live-API-Aufruf."
   },
   "Requests logged": {
@@ -2337,7 +2337,7 @@ window.FFL10n.add({
     "de": "· Verfügbarkeit unverändert"
   },
   "Incident simulation ON: external calls will fail, retry, then fall back.": {
-    "hu": "Hibaszimuláció bekapcsolva: a külső hívások sikertelenek, újrapróbálkozás után tartalék adat jön.",
+    "hu": "A hibaszimuláció aktív. A külső kérések sikertelenek, ezért a program újrapróbálkozik, majd mintaadatokra vált.",
     "de": "Ausfallsimulation eingeschaltet: Nach fehlgeschlagenen externen Aufrufen und Wiederholungen werden Ersatzdaten verwendet."
   },
   "Incident simulation OFF: live APIs reachable again.": {
@@ -2369,7 +2369,7 @@ window.FFL10n.add({
     "de": "→ Datenqualität und Drift wurden nach dem Beheben erneut geprüft. Die im Protokoll erfasste Fehlerquote liegt wieder auf dem Ausgangsniveau."
   },
   "✅ Closed loop complete: incident → diagnosis → fix → re-measurement. That audit trail is what leadership and regulators ask for.": {
-    "hu": "✅ Az incidensgyakorlat kész. A hiba, az okfeltárás, a javítás és a visszamérés visszakövethető.",
+    "hu": "✅ Befejezted az incidensgyakorlatot. A naplóban ellenőrizheted a hibát, az okát, a beavatkozást és az utóellenőrzés eredményét.",
     "de": "✅ Vorfallübung abgeschlossen. Ausfall, Diagnose, Korrektur und Nachmessung sind nachvollziehbar."
   },
   "⛔ Guardrail blocked this input": {
@@ -2497,11 +2497,11 @@ window.FFL10n.add({
     "de": "Als Nächstes: Starte die Optimierung, übernimm oder ändere den Plan und öffne die Filialsimulation."
   },
   "Next: watch queues and shelf gaps; intervene early.": {
-    "hu": "Következő lépés: figyeld a sorokat és a polchiányt; szükség esetén avatkozz be időben.",
+    "hu": "Következő lépés: figyeld a pénztári sorokat és a fogyó készletet, szükség esetén avatkozz be.",
     "de": "Als Nächstes: Beobachte Warteschlangen und Regallücken und greife bei Bedarf frühzeitig ein."
   },
   "Next: read the dashboard score breakdown and prepare the boardroom headline.": {
-    "hu": "Következő lépés: nézd át az eredmény pontbontását, és fogalmazd meg a vezetői tanulságot.",
+    "hu": "Következő lépés: nézd át a pontszám összetevőit, és válaszd ki, melyik eredményt emelnéd ki a vezetőségnek.",
     "de": "Als Nächstes: Prüfe die Punkteaufschlüsselung und formuliere die wichtigste Erkenntnis für die Leitung."
   },
   "Pareto front: expected profit versus waste percentage": {
@@ -2617,7 +2617,7 @@ window.FFL10n.add({
     "de": "wird vor einem simulierten Wechsel im Schattenbetrieb bewertet."
   },
   "Changing the registry does not replace the forecasting model you chose in the pilot.": {
-    "hu": "A nyilvántartás módosítása nem cseréli le a próbában kiválasztott előrejelzési modellt.",
+    "hu": "Az itt elvégzett modellváltás csak a nyilvántartási gyakorlatot érinti, a háromnapos próba előrejelzését nem.",
     "de": "Eine Änderung im Register ersetzt nicht das im Probelauf ausgewählte Prognosemodell."
   },
   "Start here": {
@@ -2665,7 +2665,7 @@ window.FFL10n.add({
     "de": "Filialsimulation:"
   },
   "use Open checkout / Restock / Near-expiry markdown, then Skip to results.": {
-    "hu": "Nyiss kasszát, tölts fel polcot vagy árazz le lejáratközeli árut. Ezután ugorj az eredményekhez.",
+    "hu": "Nyiss újabb pénztárat, hozd előre a feltöltést, vagy árazz le hamarosan lejáró árut. Utána nézd meg a napi eredményeket.",
     "de": "Öffne eine Kasse, fülle ein Regal nach oder setze Artikel vor Ablauf herab. Springe dann zu den Ergebnissen."
   },
   "Dashboard + Boardroom:": {
@@ -2677,7 +2677,7 @@ window.FFL10n.add({
     "de": "Prüfe Gewinn, Verfügbarkeit, Abschriften und den p-Wert des A/B-Tests. Wähle dann die wichtigste Botschaft für die Leitung."
   },
   "Repeat for 3 days. Your grade (S–D) and score breakdown close the pilot.": {
-    "hu": "A teljes próba három napig tart. A végén S–D besorolást és részletes pontbontást kapsz.",
+    "hu": "A teljes játék három szimulált üzletnapot követ végig. A végén S–D besorolást és részletes értékelést kapsz.",
     "de": "Der vollständige Probelauf dauert drei Tage. Am Ende erhältst du eine Bewertung von S bis D und die Punkteaufschlüsselung."
   },
   "Live Store 3D": {
@@ -2713,7 +2713,7 @@ window.FFL10n.add({
     "de": "Handbuch auf Ungarisch und Englisch (PDF)"
   },
   "The full user manual was rewritten for the current build: every menu, what to try in it, and how the technology works underneath, in plain language. Download it below from this screen (HU and EN editions).": {
-    "hu": "A kézikönyv menünként mutatja be, mit érdemes kipróbálni, és mi történik a háttérben. Magyar és angol PDF tölthető le.",
+    "hu": "A súgó témánként mutatja be a kezelőszerveket, a számításokat és a példákat. Használd a keresőt, vagy nyisd meg a témák valamelyikét.",
     "de": "Das Handbuch erklärt für jeden Menüpunkt, was du ausprobieren kannst und wie die Funktionen arbeiten. Die PDFs gibt es auf Ungarisch und Englisch."
   },
   "Concepts": {
@@ -2725,7 +2725,7 @@ window.FFL10n.add({
     "de": "Prognose und MAPE"
   },
   "(mean absolute percentage error) is the average forecast miss as a percentage of actual demand. Lower is better. The Lab backtests each model on the last 7 days before forecasting today, so the comparison is honest. For fresh lines, a slightly high MAPE with less waste can beat a precise forecast that stocks out.": {
-    "hu": "az átlagos abszolút százalékos hiba. A valós kereslethez viszonyítja az előrejelzés eltérését; a kisebb érték a jobb. A nézet az utolsó hét napon teszteli vissza a modelleket. Friss áruknál az alacsonyabb selejt néha fontosabb, mint a pontosabb előrejelzés.",
+    "hu": "az átlagos abszolút százalékos hiba. A valós kereslethez viszonyítja az előrejelzés eltérését; a kisebb érték a jobb. A végső pontosságot az elkülönített utolsó hét nap alapján számoljuk. Friss áruknál az alacsonyabb selejt néha fontosabb, mint a pontosabb előrejelzés.",
     "de": "ist der mittlere absolute prozentuale Fehler einer Prognose im Verhältnis zur tatsächlichen Nachfrage. Niedriger ist besser. Die Modelle werden an den letzten sieben Tagen rückgetestet. Bei Frischeware können geringere Abschriften wichtiger sein als eine etwas genauere Prognose."
   },
   "Price elasticity": {
@@ -2773,7 +2773,7 @@ window.FFL10n.add({
     "de": "entfernt Duplikate, validiert Daten und vereinheitlicht Schlüssel. Der Vorfall an Tag zwei betrifft diese Schicht."
   },
   "holds business-ready aggregates for dashboards and ML features. This is the Databricks Lakehouse pattern, simulated in-game and specified in SQL in the repo.": {
-    "hu": "tárolja a riportokhoz és modellekhez előkészített összesítéseket. A játék szimulálja a Databricks Lakehouse-mintát; a feldolgozás SQL-leírása a projektben található.",
+    "hu": "tárolja a riportokhoz és modellekhez előkészített összesítéseket. A játék egy Databricks-szerű adatfeldolgozást mutat be; nem hajt végre tényleges Databricks-feladatot.",
     "de": "hält für Berichte und Modelle aufbereitete Kennzahlen bereit. Das Databricks-Lakehouse-Muster wird hier simuliert und im Projekt als SQL beschrieben."
   },
   "Model drift & retraining": {
@@ -2837,7 +2837,7 @@ window.FFL10n.add({
     "de": "(health, products, forecast, simulate, ab-test, data-quality, observability). Die Schnittstellenbeschreibung steht in"
   },
   ". Try them in API & Observability; locally a mock runs the identical engine when no serverless runtime exists.": {
-    "hu": ". Próbáld ki az API-k és működéskövetés nézetben. Statikus kiszolgálásnál a demó a böngészőbeli mintafutást jelöli.",
+    "hu": ". Próbáld ki az API-k és üzemállapot nézetben. Ha a kiszolgálóoldali végpont nem érhető el, a felület külön jelölt böngészőbeli példát mutat.",
     "de": ". Probiere die Endpunkte unter „APIs und Observability“ aus. Bei statischem Hosting kennzeichnet die Demo die lokale Beispielantwort."
   },
   "MCP server — tools for AI assistants": {
@@ -3221,7 +3221,7 @@ window.FFL10n.add({
     "de": "Tastatur, Maus und Touchbedienung"
   },
   "switch main screens: Play · How it works · Data Room · MLOps · API & Observability · Help.": {
-    "hu": "a főnézetek között vált: próba, működés, adatközpont, modellüzemeltetés, API-k, súgó.",
+    "hu": "a főnézetek között vált: próba, Így működik, Adatfolyam és modellek, Modellüzemeltetés, API-k és üzemállapot, Súgó.",
     "de": "wechselt zwischen Start, Funktionsweise, Datenraum, Modellbetrieb, APIs und Hilfe."
   },
   "opens/closes the AI Copilot.": {
@@ -3509,6 +3509,11 @@ window.FFL10n.pattern([
     "^Response cost (.+) · availability hit \\(longer queues\\)$",
     "Kezelési költség: $1 · hosszabb várakozás",
     "Reaktionskosten: $1 · längere Warteschlangen"
+  ],
+  [
+    "^Response cost (.+) is in today’s profit\\. Pilot security score:$",
+    "Az intézkedések költsége: $1 (a mai nyereségben már szerepel). Biztonsági pontszám:",
+    "Die Reaktionskosten von $1 sind im heutigen Gewinn enthalten. Sicherheitspunktzahl:"
   ],
   [
     "^Response cost (.+)$",

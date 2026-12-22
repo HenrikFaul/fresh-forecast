@@ -1,11 +1,12 @@
+import {storeLocation} from './store-locations.mjs';
 /** Synthetic point-of-sale and door-counter fixture, not real retail evidence. */
 export const SAMPLE = Object.freeze({id:'leda-retail-2026-autumn-v1', seed:20260901, start:'2026-09-01', end:'2026-11-30',
   timezone:'Europe/Budapest', binMinutes:15, opens:8*60, closes:21*60, synthetic:true});
 export const STORES = Object.freeze([
-  {id:'FF-07',name:'Korona tér',location:'transit',base:4.7,ages:[.34,.33,.23,.10],mix:[.76,.08,.07,.09]},
-  {id:'FF-12',name:'Fenyves lakótelep',location:'residential',base:4.0,ages:[.18,.34,.26,.22],mix:[.72,.11,.09,.08]},
-  {id:'FF-19',name:'Déli irodapark',location:'office',base:3.6,ages:[.30,.38,.24,.08],mix:[.58,.12,.10,.20]},
-  {id:'FF-23',name:'Kertvárosi kapu',location:'suburban',base:4.2,ages:[.15,.42,.26,.17],mix:[.66,.15,.11,.08]},
+  {id:'FF-07',name:storeLocation('FF-07'),location:'transit',base:4.7,ages:[.34,.33,.23,.10],mix:[.76,.08,.07,.09]},
+  {id:'FF-12',name:storeLocation('FF-12'),location:'residential',base:4.0,ages:[.18,.34,.26,.22],mix:[.72,.11,.09,.08]},
+  {id:'FF-19',name:storeLocation('FF-19'),location:'office',base:3.6,ages:[.30,.38,.24,.08],mix:[.58,.12,.10,.20]},
+  {id:'FF-23',name:storeLocation('FF-23'),location:'suburban',base:4.2,ages:[.15,.42,.26,.17],mix:[.66,.15,.11,.08]},
 ].map(s=>Object.freeze({...s,ages:Object.freeze(s.ages),mix:Object.freeze(s.mix)})));
 export const AGE_GROUPS=Object.freeze(['18–29','30–44','45–59','60+']);
 const CATEGORIES=Object.freeze(['produce','bakery','dairy','meat','frozen','drinks','pantry']);

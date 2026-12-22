@@ -7,7 +7,7 @@
   var params = new URLSearchParams(location.search);
   var L = window.FFL10n, tr = function(text){ return L ? L.t(text) : text; };
   var ASSET_V = '?v=20261221-locations1';
-  var FF_VERSION = '20261222-nav1';
+  var FF_VERSION = '20261222-copy1';
   document.documentElement.dataset.ffBuild = FF_VERSION;
   /* Version check: if server has newer build than this cached app.js,
      reload once (guards against stale Samsung Internet cache). */
@@ -498,8 +498,8 @@
     var saved = loadSave();
     render(
     '<header class="app-titlebar"><div class="app-title-main">' +
-      '<h1 class="app-title">Data &amp; AI Specialist portfolio · Faul Henrik</h1>' +
-      '<p class="app-title-sub">Forecast demand, make a plan and see how your decisions play out in a simulated store.</p></div>' +
+      '<h1 class="app-title" translate="no">Lidl - Data &amp; Ai Specialist job application  - Faul Henrik - 2026.12.22.</h1>' +
+      '</div>' +
       '</header>' +
     '<section class="hero">' +
       '<div class="hero-copy"><div class="hero-leading">' +

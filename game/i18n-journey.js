@@ -15,9 +15,9 @@ Thursday|csütörtök|Donnerstag
 Friday|péntek|Freitag
 Saturday|szombat|Samstag
 Sunday|vasárnap|Sonntag
-Baseline & promotion launch|Kiinduló nap és az akció kezdete|Vergleichstag und Aktionsstart
+Baseline & promotion launch|Az akció első napja|Vergleichstag und Aktionsstart
 Data quality incident|Adatminőségi incidens|Störung der Datenqualität
-Heatwave, competitor, drift|Hőhullám, új versenytársi akció és modellromlás|Hitzewelle, Konkurrenzaktion und Modelldrift
+Heatwave, competitor, drift|Hőhullám, versenytársi akció és romló előrejelzés|Hitzewelle, Konkurrenzaktion und Modelldrift
 Sunny|napos|sonnig
 Rain|eső|Regen
 Heatwave|hőhullám|Hitzewelle
@@ -33,25 +33,25 @@ Baseline Monday|Hétfői kiinduló helyzet|Ausgangslage am Montag
 Promotion week opens|Indul az akciós hét|Die Aktionswoche beginnt
 Pipeline healthy|Az adatfeldolgozás rendben lefutott|Die Datenpipeline lief fehlerfrei
 Rainy Thursday|Esős csütörtök|Regnerischer Donnerstag
-POS incident in Bronze|Pénztáradat-hiba a nyers adatokban|Kassendatenfehler in der Bronze-Schicht
+POS incident in Bronze|Hibás pénztári adatok|Kassendatenfehler in der Bronze-Schicht
 Your call|Döntsd el, melyik megoldást választod|Du entscheidest über das Vorgehen
 Friday heatwave|Pénteki hőhullám|Hitzewelle am Freitag
 Competitor promotion|Versenytársi akció|Aktion eines Wettbewerbers
 Model drift alert|Riasztás: megváltozott a kereslet mintázata|Alarm: Die Nachfragemuster haben sich verändert
 Monday baseline: the pilot starts as promotion week opens.|Hétfőn indul a próba és vele együtt az akciós hét.|Der Pilot startet am Montag, zeitgleich mit der Aktionswoche.
-Missing and duplicated POS data in the morning pipeline.|A reggeli feldolgozásban hiányos és többször beérkezett pénztáradatok vannak.|In der morgendlichen Datenverarbeitung fehlen Kassendaten; andere liegen doppelt vor.
-34°C, payday, a competitor promotion — and the model is drifting.|34 °C, fizetésnap és versenytársi akció: a modell egyre kevésbé követi a keresletet.|34 °C, Zahltag und eine Konkurrenzaktion: Das Modell bildet die Nachfrage immer schlechter ab.
+Missing and duplicated POS data in the morning pipeline.|A reggeli adatfeldolgozás során hiányzó és ismétlődő pénztári tételeket találtunk.|In der morgendlichen Datenverarbeitung fehlen Kassendaten; andere liegen doppelt vor.
+34°C, payday, a competitor promotion — and the model is drifting.|34 °C-os hőhullám, fizetésnap és versenytársi akció: a korábbi modell egyre pontatlanabb.|34 °C, Zahltag und eine Konkurrenzaktion: Das Modell bildet die Nachfrage immer schlechter ab.
 21°C and sunny. Monday footfall sits below the weekly average — a naive “yesterday = today” model over-forecasts after Sunday.|Napos idő, 21 °C. Hétfőn a heti átlagnál kevesebben jönnek. A vasárnapi értéket változatlanul továbbvivő modell ezért túlbecsüli a keresletet.|Sonnig bei 21 °C. Am Montag kommen weniger Menschen als im Wochenschnitt. Wer den Sonntagswert unverändert übernimmt, überschätzt die Nachfrage.
-Several categories go on offer. Price elasticity and promo visibility move demand together — keep both features on in the Forecast Lab.|Több termékkategória akciós. Az ár és az akció láthatósága együtt alakítja a keresletet. Az előrejelzésnél mindkettőt vedd figyelembe.|Mehrere Warengruppen sind im Angebot. Preis und Sichtbarkeit der Aktion wirken zusammen. Berücksichtige beides in der Prognose.
+Several categories go on offer. Price elasticity and promo visibility move demand together — keep both features on in the Forecast Lab.|Több termékkategóriában indul akció. A kedvezmény és a termékek kihelyezése egyaránt hat a keresletre; az előrejelzésben mindkettővel számolj.|Mehrere Warengruppen sind im Angebot. Preis und Sichtbarkeit der Aktion wirken zusammen. Berücksichtige beides in der Prognose.
 Bronze → Silver → Gold completed cleanly; data freshness 05:40. Today the model takes centre stage.|A Bronze, Silver és Gold réteg feldolgozása hibátlanul lefutott. Az adatok 05:40-kor frissültek; ma az előrejelzésen van a hangsúly.|Bronze, Silver und Gold wurden fehlerfrei verarbeitet. Die Daten sind von 05:40 Uhr; heute steht die Prognose im Mittelpunkt.
 17°C and rain: fewer impulse trips, cold-drinks demand softens. The weather feature earns its keep today.|Eső, 17 °C: kevesebb a spontán bevásárlás, és visszaesik a hideg italok kereslete. Ma számít az időjárás az előrejelzésben.|Regen bei 17 °C: Es gibt weniger spontane Einkäufe, und die Nachfrage nach Kaltgetränken sinkt. Das Wetter ist heute für die Prognose relevant.
 About 18% of yesterday’s transactions are missing and ~6% arrived duplicated from one checkout. Train on this and the forecast is biased.|A tegnapi tranzakciók mintegy 18%-a hiányzik, és az egyik pénztárból körülbelül 6% duplán érkezett be. Ha így tanítod a modellt, torzul az előrejelzés.|Rund 18 % der gestrigen Transaktionen fehlen, und etwa 6 % sind aus einer Kasse doppelt eingegangen. Ein Training auf diesen Daten verzerrt die Prognose.
 Quarantine and dedupe, impute, roll back, or use raw data? The choice shows up in forecast accuracy and in your score.|Különítsd el a hibás adatokat és szűrd ki a duplikációkat, pótold a hiányokat, állj vissza egy korábbi verzióra, vagy használd a nyers adatokat. A döntés hat a pontosságra és a pontszámra is.|Fehlerhafte Daten isolieren und Dubletten entfernen, Lücken auffüllen, zur Vorversion zurückkehren oder Rohdaten verwenden? Die Wahl beeinflusst Prognosegüte und Punktzahl.
 34°C expected. Water, cola and ice cream surge; bakery and frozen pizza soften. Payday and a running race add footfall.|34 °C várható. A víz, a kóla és a fagylalt kereslete megugrik, a pékárué és a fagyasztott pizzáé visszaesik. A fizetésnap és a futóverseny is növeli a látogatószámot.|Es werden 34 °C erwartet. Wasser, Cola und Speiseeis sind stärker gefragt, Backwaren und Tiefkühlpizza weniger. Zahltag und Laufveranstaltung bringen mehr Kundschaft.
 A nearby rival launched a major offer today. Price-sensitive categories will leak volume unless you respond.|Egy közeli versenytárs ma nagy akciót indított. Ha nem reagálsz, az árérzékeny kategóriákban visszaeshet az eladott mennyiség.|Ein Wettbewerber in der Nähe startet heute eine große Aktion. Ohne Gegenmaßnahme kann der Absatz in preissensiblen Warengruppen sinken.
-Feature distribution shifted (PSI ≈ 0.32): shopper behaviour no longer matches the training data. Retrain, roll back, or add safety stock?|Megváltozott a bemeneti változók eloszlása (PSI ≈ 0,32): a vásárlói viselkedés eltér a tanítóadatokban megfigyelttől. Újratanítod a modellt, visszaállsz, vagy biztonsági készletet képzel?|Die Verteilung der Eingangsmerkmale hat sich verschoben (PSI ≈ 0,32). Das Kaufverhalten weicht von den Trainingsdaten ab. Neu trainieren, zur Vorversion zurückkehren oder Sicherheitsbestand aufbauen?
+Feature distribution shifted (PSI ≈ 0.32): shopper behaviour no longer matches the training data. Retrain, roll back, or add safety stock?|A PSI 0,32 körül jár: a kereslet eltér attól, amire a modellt betanítottuk. Mit tennél: kipróbálnád az újratanítást, visszaállnál egy korábbi verzióra, vagy növelnéd a biztonsági készletet?|Die Verteilung der Eingangsmerkmale hat sich verschoben (PSI ≈ 0,32). Das Kaufverhalten weicht von den Trainingsdaten ab. Neu trainieren, zur Vorversion zurückkehren oder Sicherheitsbestand aufbauen?
 City running race nearby|városi futóverseny a közelben|Stadtlauf in der Nähe
-Quarantine + dedupe + rerun|Elkülönítés, duplikációszűrés és újrafuttatás|Isolieren, Dubletten entfernen und erneut verarbeiten
+Quarantine + dedupe + rerun|Hibás adatok elkülönítése, ismétlődések kiszűrése, újrafeldolgozás|Isolieren, Dubletten entfernen und erneut verarbeiten
 Impute missing values with medians|Hiányzó értékek pótlása mediánnal|Fehlende Werte durch Mediane ersetzen
 Roll back to previous data version|Visszaállás az előző adatverzióra|Auf die vorherige Datenversion zurückgehen
 Drop the faulty day entirely|A hibás nap teljes kihagyása|Den fehlerhaften Tag vollständig ausschließen
@@ -68,21 +68,21 @@ Simple, yet throws away a full day of training signal before a promotion week.|E
 Duplicates inflate demand; the order proposal will over-order fresh lines.|A duplikációk feljebb húzzák a keresletet, így a modell túl sok frissárut rendelne.|Dubletten blähen die Nachfrage auf. Der Bestellvorschlag fällt bei Frischeartikeln zu hoch aus.
 Refit with the last 14 days weighted up, validate on yesterday, promote via MLflow if MAPE improves.|Tanítsd újra a modellt az utolsó 14 nap nagyobb súlyával. Ellenőrizd a tegnapi adatokon, és ha csökken a MAPE, léptesd elő az MLflow-ban.|Bei der Neuschätzung die letzten 14 Tage stärker gewichten und mit den gestrigen Daten validieren. Bei niedrigerem MAPE das Modell über MLflow freigeben.
 Raise cover on chilled and drinks and override the proposal by hand. Protects availability, costs waste.|Növeld a hűtött termékek és az italok készletfedezetét, és módosítsd kézzel a javaslatot. Javulhat az elérhetőség, de nőhet a selejt.|Erhöhe die Reichweite für Kühlware und Getränke und passe den Vorschlag manuell an. Das schützt die Verfügbarkeit, kann aber die Abschriften erhöhen.
-Known behaviour, but the old model knows even less about heatwave demand.|Ismert működés, de a korábbi modell még kevésbé ismeri a hőhullám alatti keresletet.|Bekanntes Verhalten, aber das ältere Modell bildet die Nachfrage bei Hitze noch schlechter ab.
+Known behaviour, but the old model knows even less about heatwave demand.|A korábbi modell működését ismerjük, de a hőhullám okozta keresletváltozásra még kevésbé felkészült.|Bekanntes Verhalten, aber das ältere Modell bildet die Nachfrage bei Hitze noch schlechter ab.
 Drift rarely heals itself during a heatwave; bias keeps compounding.|Hőhullám idején az eltérés ritkán szűnik meg magától, a torzítás tovább nőhet.|Bei einer Hitzewelle verschwindet Drift selten von selbst. Die systematische Abweichung kann sich verstärken.
 The dashboard stays green until shelves empty. Leadership will ask why.|A kijelző zöld maradhat, miközben a polcok kiürülnek. Ezt később meg kell magyarázni a vezetésnek.|Die Anzeige kann grün bleiben, während die Regale leer werden. Spätestens dann fragt die Geschäftsleitung nach.
 Nothing to undo.|Nincs visszavonható módosítás.|Keine Änderung zum Rückgängigmachen.
 Dismiss notification|Értesítés bezárása|Hinweis schließen
 Daily missions|Napi célok|Tagesziele
 Difficulty:|Nehézség:|Schwierigkeitsgrad:
-Read today's signals and resolve the incident|Olvasd el a napi jelzéseket, és kezeld az incidenst|Lies die Tagesinformationen und bearbeite die Störung
+Read today's signals and resolve the incident|Nézd át a napi körülményeket, és dönts az esetleges adat- vagy biztonsági hibáról|Lies die Tagesinformationen und bearbeite die Störung
 Compare models and pick the forecast|Hasonlítsd össze a modelleket és válassz előrejelzést|Vergleiche die Modelle und wähle eine Prognose
 Set orders, prices and checkouts|Állítsd be a rendelést, az árakat és a pénztárakat|Lege Bestellungen, Preise und Kassenbesetzung fest
 Watch the day play out in the 3D store|Kövesd a műszak alakulását a 3D üzletben|Verfolge den Tag im 3D-Markt
 Profit, availability, waste and A/B result|Nyereség, áruelérhetőség, selejt és az A/B teszt eredménye|Gewinn, Warenverfügbarkeit, Abschriften und Ergebnis des A/B-Tests
 Present the headline to leadership|Foglald össze a fő tanulságot a vezetésnek|Fasse die wichtigste Erkenntnis für die Geschäftsleitung zusammen
 Pilot steps — completed steps are clickable|A próba lépései. A kész lépésekre visszaléphetsz.|Pilotschritte: Abgeschlossene Schritte lassen sich wieder öffnen.
-Morning briefing · LÉDA Budapest pilot store|Reggeli eligazítás · budapesti LÉDA-mintabolt|Morgenbriefing · Budapester LÉDA-Testmarkt
+Morning briefing · LÉDA Budapest pilot store|Reggeli eligazítás · budapesti LÉDA-üzlet|Morgenbriefing · Budapester LÉDA-Testmarkt
 Checkout slowdown expected|Lassulás várható a pénztárnál|Mit längeren Wartezeiten an der Kasse rechnen
 One till is running degraded today: queues will be longer and satisfaction harder to protect. Consider an extra checkout on the Decision Board.|Az egyik pénztár ma lassabban működik. Hosszabb sorok és elégedetlenebb vásárlók várhatók. Fontold meg egy további pénztár megnyitását a döntési oldalon.|Eine Kasse arbeitet heute langsamer. Das verlängert die Wartezeit und belastet die Kundenzufriedenheit. Prüfe im Entscheidungsbereich, ob du eine weitere Kasse öffnest.
 ✦ Not sure? The AI Copilot can diagnose this with real tool calls.|✦ Bizonytalan vagy? A döntéstámogató a próba adataiból segít feltárni az okot.|✦ Noch unsicher? Der Entscheidungsassistent untersucht die Ursache anhand der Simulationsdaten.
@@ -119,7 +119,7 @@ Products · 12 SKUs|Termékek · 12 cikkszám|Artikel · 12 SKUs
 Actual|Tényleges|Ist-Wert
 Confidence band|Bizonytalansági sáv|Unsicherheitsband
 Model|Modell|Modell
-Backtest MAPE|Visszateszt MAPE|MAPE im Rücktest
+Backtest MAPE|MAPE a tesztidőszakon|MAPE im Rücktest
 Bias|Szisztematikus eltérés|Systematische Abweichung
 Best MAPE|Legalacsonyabb MAPE|Niedrigster MAPE
 Model comparison|Modellek összehasonlítása|Modellvergleich
@@ -132,14 +132,14 @@ yesterday|tegnap|gestern
 Recommendation: order|Javasolt rendelés:|Bestellvorschlag:
 ✦ Explain with Copilot|✦ Kérj magyarázatot|✦ Prognose erklären lassen
 Apply & open decision board →|Javaslat átvétele és tovább a döntésekhez →|Vorschlag übernehmen und weiter →
-Orders, prices|Rendelések, árak|Bestellungen, Preise
+Orders, prices|Rendelés, árak|Bestellungen, Preise
 & staffing|és létszám|und Personal
-AI proposes, you decide. Overrides are logged — tonight we compare your call against the model baseline.|A modell javaslatot ad, te döntesz. Minden módosítást rögzítünk, így a nap végén összevetheted a saját döntésedet az eredeti javaslattal.|Das Modell liefert einen Vorschlag; du entscheidest. Änderungen werden festgehalten. Am Tagesende vergleichst du deine Entscheidung mit dem ursprünglichen Vorschlag.
+AI proposes, you decide. Overrides are logged — tonight we compare your call against the model baseline.|A modell rendelést javasol, de te állítod be a végleges mennyiségeket, akciókat és kasszaszámot. Este összehasonlíthatod az eredményt az eredeti tervvel.|Das Modell liefert einen Vorschlag; du entscheidest. Änderungen werden festgehalten. Am Tagesende vergleichst du deine Entscheidung mit dem ursprünglichen Vorschlag.
 ✦ AI Copilot — prescriptive optimizer|✦ Döntéstámogató · készlet és akció optimalizálása|✦ Entscheidungsassistent · Bestand und Aktionen optimieren
 Run optimizer|Optimalizálás indítása|Optimierung starten
 ↩ Undo|↩ Visszavonás|↩ Rückgängig
 ⚠ Over budget — the optimizer can rebalance under the cap.|⚠ A terv túllépi a keretet. Az optimalizálás újraszámolhatja a rendelést a kereten belül.|⚠ Das Budget ist überschritten. Die Optimierung kann die Bestellung an das Budget anpassen.
-Within budget. The optimizer respects this cap by default.|A terv belefér a rendelési keretbe. Az optimalizálás alapból betartja ezt a határt.|Die Bestellung liegt im Budget. Die Optimierung hält diese Grenze standardmäßig ein.
+Within budget. The optimizer respects this cap by default.|A rendelés belefér a keretbe. Az optimalizáló is ebből a költségkeretből dolgozik.|Die Bestellung liegt im Budget. Die Optimierung hält diese Grenze standardmäßig ein.
 Order qty|Rendelendő mennyiség|Bestellmenge
 None|Nincs|Keine
 Checkouts open|Nyitott pénztárak|Geöffnete Kassen
@@ -172,11 +172,11 @@ Lower prices → more customers enter|Alacsonyabb ár → több látogató|Niedr
 AKCIÓ promo −30%|Akció −30%|Aktion −30 %
 Promo island stock drains fast, footfall rises|Az akció több vásárlót vonz, az akciós készlet gyorsabban fogy.|Die Aktion zieht mehr Kundschaft an; der Aktionsbestand sinkt schneller.
 Cashiers|Pénztárosok|Kassenpersonal
-Cashiers walk to tills; queues grow or shrink|A nyitott kasszák száma befolyásolja a sor hosszát.|Die Anzahl besetzter Kassen beeinflusst die Warteschlange.
+Cashiers walk to tills; queues grow or shrink|Ha több pénztár működik, általában rövidebb a sor.|Die Anzahl besetzter Kassen beeinflusst die Warteschlange.
 Restockers|Árufeltöltők|Warenverräumung
-0 = shelves empty and sales are lost|0 főnél nincs utánpótlás; a készlethiány miatt eladások maradhatnak el.|Ohne Warenverräumung bleiben Regale leer und Verkäufe können ausfallen.
+0 = shelves empty and sales are lost|Árufeltöltő nélkül kiürülhetnek a polcok, így vásárlásokat veszíthet az üzlet.|Ohne Warenverräumung bleiben Regale leer und Verkäufe können ausfallen.
 Customer patience|Vásárlók türelme|Geduld beim Warten
-Low patience → queue abandonment, reputation falls|Ha kevesebbet hajlandók várni, többen hagyják ott a sort, és romlik az üzlet megítélése.|Bei kürzerer Wartebereitschaft brechen mehr Kundinnen und Kunden ab. Das schadet dem Ruf des Markts.
+Low patience → queue abandonment, reputation falls|Ha a vásárlók kevésbé türelmesek, többen távozhatnak fizetés nélkül.|Bei kürzerer Wartebereitschaft brechen mehr Kundinnen und Kunden ab. Das schadet dem Ruf des Markts.
 Footfall|Látogatószám|Kundenfrequenz
 Demand multiplier — queues, stock and staff react|A látogatószám hat a sorokra, készletre és személyzeti terhelésre.|Die Kundenfrequenz beeinflusst Warteschlangen, Warenbestand und Personalauslastung.
 Speed|Sebesség|Tempo
@@ -186,7 +186,7 @@ Paused.|Szünetel.|Pausiert.
 Sales|Forgalom|Umsatz
 scanned at tills|Pénztárnál elszámolva|An der Kasse erfasst
 Customers in store|Vásárlók az üzletben|Kundschaft im Markt
-footfall target —|Célzott látogatószám: —|Angestrebte Kundenfrequenz: —
+footfall target —|Beállított látogatószám: —|Angestrebte Kundenfrequenz: —
 Queue|Sorban állók|Warteschlange
 wait ≈ —|Becsült várakozás: —|Geschätzte Wartezeit: —
 Shelf availability|Polci elérhetőség|Regalverfügbarkeit
@@ -204,23 +204,23 @@ Smooth zoom|Nagyítás|Zoom
 Zoom out|Kicsinyítés|Verkleinern
 Zoom level|Nagyítás mértéke|Zoomstufe
 Zoom in|Nagyítás|Vergrößern
-Live metrics|Élő üzleti mutatók|Live-Kennzahlen
+Live metrics|A szimuláció aktuális mutatói|Live-Kennzahlen
 ● LIVE|● ÉLŐ|● LIVE
 Sales and footfall sparkline|Forgalom és látogatószám alakulása|Verlauf von Umsatz und Kundenfrequenz
 Shelf stock by department|Polci készlet részlegenként|Regalbestand nach Abteilung
 Event ticker|Legutóbbi események|Letzte Ereignisse
-Test a store decision|Próbálj ki egy üzleti döntést|Eine Marktentscheidung ausprobieren
-Change prices, run a promotion, or adjust the number of open checkouts and restockers. Watch how queues, shelf stock and sales respond, then compare the trade-offs in the live metrics. The store uses simulated shoppers and stock, not live retail data.|Módosítsd az árakat, indíts akciót, vagy állítsd át a nyitott pénztárak és az árufeltöltők számát. Az élő mutatókon látod, hogyan hat a döntésed a sorokra, a polci készletre és a forgalomra. A vásárlók és a készletek szimuláltak; nem valódi üzlet adatait látod.|Ändere die Preise, starte eine Aktion oder passe die Besetzung an Kassen und Regalen an. Die Live-Kennzahlen zeigen dir, was das für Warteschlangen, Regalbestand und Umsatz bedeutet. Kundschaft und Bestände sind simuliert; es werden keine echten Marktdaten gezeigt.
+Test a store decision|Próbáld ki, hogyan változik a bolt működése|Eine Marktentscheidung ausprobieren
+Change prices, run a promotion, or adjust the number of open checkouts and restockers. Watch how queues, shelf stock and sales respond, then compare the trade-offs in the live metrics. The store uses simulated shoppers and stock, not live retail data.|Változtass az árakon vagy az akción, nyiss több kasszát, állíts be árufeltöltőket. Figyeld a sorokat, az üresedő polcokat és a fizetett forgalmat. A vásárlókat és készleteket a program szimulálja.|Ändere die Preise, starte eine Aktion oder passe die Besetzung an Kassen und Regalen an. Die Live-Kennzahlen zeigen dir, was das für Warteschlangen, Regalbestand und Umsatz bedeutet. Kundschaft und Bestände sind simuliert; es werden keine echten Marktdaten gezeigt.
 Live|Élő|Live
 operations|üzletmenet|Marktbetrieb
 Your plan meets reality. Intervene when queues or shelves demand it — every action is logged for tonight’s review.|Itt fut le a terved. Ha hosszúak a sorok vagy fogynak a készletek, közbeavatkozhatsz. A módosítások megjelennek a nap végi értékelésben.|Hier läuft dein Plan. Greife ein, wenn Kassen überlastet sind oder Regale leer werden. Deine Maßnahmen fließen in die Tagesauswertung ein.
 LÉDA store visualization: produce, bakery, dairy, frozen and drinks departments, checkouts and delivery truck|A LÉDA üzlet látványterve: zöldség-gyümölcs, pékáru, tejtermék, fagyasztott áru, italok, pénztárak és szállítójármű|Visualisierung des LÉDA-Markts: Obst und Gemüse, Backwaren, Milchprodukte, Tiefkühlware, Getränke, Kassen und Lieferfahrzeug
-LÉDA Budapest pilot store — visualization|Budapesti LÉDA-mintabolt · látványterv|Budapester LÉDA-Testmarkt · Visualisierung
+LÉDA Budapest pilot store — visualization|Budapesti LÉDA-üzlet · látványterv|Budapester LÉDA-Testmarkt · Visualisierung
 Isometric live store simulation|Üzletszimuláció térbeli nézetben|Marktsimulation in räumlicher Ansicht
 Event log|Eseménynapló|Ereignisprotokoll
 Department status|Részlegek állapota|Status der Abteilungen
 Open extra checkout|További pénztár megnyitása|Zusätzliche Kasse öffnen
-Restock priority|Árufeltöltés előre sorolása|Warenverräumung priorisieren
+Restock priority|Árufeltöltés előrehozása|Warenverräumung priorisieren
 Near-expiry markdown|Leárazás lejárat előtt|Preisnachlass vor Ablauf
 ⏸ Pause|⏸ Szünet|⏸ Pause
 Skip to results →|Ugrás az eredményekhez →|Zu den Ergebnissen →
@@ -229,9 +229,9 @@ Paused — Space to resume.|Szünetel. Folytatás a szóközzel.|Pausiert. Mit d
 Unpaid baskets|Még ki nem fizetett kosarak|Unbezahlte Warenkörbe
 Picked but not yet paid|Kosárban, fizetés előtt|Im Korb, noch nicht bezahlt
 Day revenue forecast|Napi bevétel előrejelzése|Tagesumsatzprognose
-Pilot plan · 12 modelled SKUs · HUF|Pilotterv · 12 modellezett termék · Ft|Pilotplan · 12 modellierte Artikel · HUF
+Pilot plan · 12 modelled SKUs · HUF|A napi terv becslése · 12 termék · Ft|Pilotplan · 12 modellierte Artikel · HUF
 Active basket values|Aktív kosarak értéke|Wert aktiver Warenkörbe
-Basket artwork represents the department; live prices are simulated in euros. The separate HUF pilot projection is not an extrapolation of live sales.|A kosárképek az áruosztály jellemző termékeit mutatják; a bolti árak szimulált euróértékek. A külön forintalapú pilot-előrejelzés nem az élő bevétel kivetítése.|Die Korbbilder zeigen typische Artikel der Abteilung; die Live-Preise sind simulierte Eurobeträge. Die separate HUF-Pilotprognose ist keine Hochrechnung der Live-Umsätze.
+Basket artwork represents the department; live prices are simulated in euros. The separate HUF pilot projection is not an extrapolation of live sales.|A kosárban látható képek az egyes termékkategóriákat szemléltetik. A szimulátor euróban számolja a vásárlást; a külön, forintban megadott napi bevételi terv más számításon alapul.|Die Korbbilder zeigen typische Artikel der Abteilung; die Live-Preise sind simulierte Eurobeträge. Die separate HUF-Pilotprognose ist keine Hochrechnung der Live-Umsätze.
 Waiting for payment|Fizetésre vár|Wartet auf Zahlung
 Shopping|Vásárol|Beim Einkauf
 No unpaid baskets yet|Még nincs fizetésre váró kosár|Noch keine unbezahlten Warenkörbe
@@ -239,7 +239,7 @@ Store network analyses|Üzlethálózati elemzések|Filialnetzanalysen
 Store network analyses →|Üzlethálózati elemzések →|Filialnetzanalysen →
 Searchable guide to simulation and analysis.|Kereshető útmutató a szimulációhoz és az elemzésekhez.|Durchsuchbare Anleitung zu Simulation und Analyse.
 Guide|Útmutató|Anleitung
-Open the store network analyses from the overview or More tools. The independent examples do not change your saved pilot.|Az áttekintő oldalon vagy a További eszközök menüben nyisd meg az üzlethálózati elemzéseket. Az önálló példák nem módosítják a mentett pilotot.|Öffne die Filialnetzanalysen über die Übersicht oder Weitere Werkzeuge. Die eigenständigen Beispiele ändern deinen gespeicherten Pilot nicht.
+Open the store network analyses from the overview or More tools. The independent examples do not change your saved pilot.|Az üzlethálózati elemzések az Áttekintésről és a További eszközök menüből is megnyithatók. Nem változtatják meg a mentett háromnapos próbát.|Öffne die Filialnetzanalysen über die Übersicht oder Weitere Werkzeuge. Die eigenständigen Beispiele ändern deinen gespeicherten Pilot nicht.
 Sales rate|Forgalom percenként|Umsatz pro Minute
 Conversion|Vásárlási arány|Kaufquote
 Items picked|Kosárba tett tételek|In den Korb gelegte Artikel
@@ -250,13 +250,13 @@ Reputation|Üzlet megítélése|Ruf des Markts
 Satisfaction|Elégedettség|Zufriedenheit
 Avg basket|Átlagos kosárérték|Durchschnittlicher Warenkorbwert
 Margin|Fedezet|Deckungsbeitrag
-Abandoned queues|Sorban állást feladók|Abgebrochene Wartevorgänge
+Abandoned queues|A sorból kilépők|Abgebrochene Wartevorgänge
 Substitutions|Helyettesítő vásárlások|Ersatzkäufe
 Price rejects|Ár miatt elutasított termékek|Preisbedingte Kaufverzichte
 Conversations|Beszélgetések|Gespräche
 Executive|Vezetői|Ergebnisse
 results|eredmények|im Überblick
-What the data says about today — before leadership asks.|Nézd meg, mit mutatnak az adatok a mai üzletmenetről.|Sieh dir an, was die Zahlen über den heutigen Marktbetrieb aussagen.
+What the data says about today — before leadership asks.|Nézd meg, mennyit adott el az üzlet, hol fogyott el az áru, és mekkora selejt keletkezett.|Sieh dir an, was die Zahlen über den heutigen Marktbetrieb aussagen.
 Gold layer refreshed 20:05|Gold réteg frissítve: 20:05|Gold-Schicht aktualisiert: 20:05 Uhr
 Forecast vs actual|Előrejelzés és tényadat|Prognose und Ist-Werte
 Units by SKU · dashed = forecast, solid = actual demand|Mennyiség cikkszámonként · szaggatott: előrejelzés, folytonos: tényleges kereslet|Stückzahl je Artikel · gestrichelt: Prognose, durchgezogen: tatsächliche Nachfrage
@@ -280,7 +280,7 @@ Simulated posture model|Szimulált biztonsági állapot|Simulierter Sicherheitss
 Ask why today landed here, or generate the executive summary.|Kérdezz rá az eltérések okára, vagy készíts vezetői összefoglalót.|Frage nach den Gründen für Abweichungen oder erstelle eine Zusammenfassung für die Geschäftsleitung.
 Executive summary|Vezetői összefoglaló|Zusammenfassung für die Geschäftsleitung
 MLOps Control Tower|Modellüzemeltetés|Modellbetrieb
-Open Data Room|Adatközpont megnyitása|Datenbereich öffnen
+Open Data Room|Adatfolyam és modellek megnyitása|Datenbereich öffnen
 Boardroom review →|Tovább a vezetői értékeléshez →|Zur Auswertung mit der Geschäftsleitung →
 Score transparency — where today’s points came from|Pontozás · miből állt össze a mai eredmény?|Bewertung · wie setzt sich die heutige Punktzahl zusammen?
 Day score|Napi pontszám|Tagespunktzahl
@@ -318,7 +318,7 @@ Retail Analytics Pro|Erős kiskereskedelmi elemzés|Starke Handelsanalyse
 Promising Specialist|Ígéretes eredmény|Vielversprechendes Ergebnis
 Spreadsheet Survivor|Van még mit javítani|Ergebnis mit Verbesserungspotenzial
 Empty shelves, red dashboard|Készlethiány és gyenge eredmény|Leere Regale und schwaches Ergebnis
-Pilot evaluation · Budapest store · 3 days|A próba értékelése · budapesti üzlet · 3 nap|Pilotbewertung · Budapester Markt · 3 Tage
+Pilot evaluation · Budapest store · 3 days|Háromnapos üzleti próba – eredmények|Pilotbewertung · Budapester Markt · 3 Tage
 Score|Pontszám|Punktzahl
 Profit (ops 30%)|Nyereség (üzletmenet: 30%)|Gewinn (Marktleistung: 30 %)
 Availability (ops 20%)|Áruelérhetőség (üzletmenet: 20%)|Warenverfügbarkeit (Marktleistung: 20 %)
@@ -327,9 +327,9 @@ Satisfaction (ops 15%)|Elégedettség (üzletmenet: 15%)|Zufriedenheit (Marktlei
 Forecast accuracy (ops 10%)|Előrejelzés pontossága (üzletmenet: 10%)|Prognosegüte (Marktleistung: 10 %)
 Data quality & presentation (ops 10%)|Adatminőség és bemutatás (üzletmenet: 10%)|Datenqualität und Präsentation (Marktleistung: 10 %)
 🛡 Security incidents (15% of total)|🛡 Biztonsági incidensek (az összpontszám 15%-a)|🛡 Sicherheitsvorfälle (15 % der Gesamtwertung)
-You forecast, decided, operated, handled a data incident and model drift, and defended the story to leadership. That is the end-to-end loop this role runs every week.|Előrejelzést készítettél, üzleti döntéseket hoztál, kezelted az adathibát és a modell eltérését, majd bemutattad az eredményeket a vezetésnek. A próba ezt a teljes elemzői folyamatot járja végig.|Du hast prognostiziert, Entscheidungen getroffen, auf Datenfehler und Modelldrift reagiert und die Ergebnisse der Geschäftsleitung vorgestellt. Der Pilot zeigt diesen vollständigen Analysezyklus.
+You forecast, decided, operated, handled a data incident and model drift, and defended the story to leadership. That is the end-to-end loop this role runs every week.|Elkészült az előrejelzés, a rendelés és a műszakterv. Közben adathibákról és a modell pontosságáról is döntöttél. A pontszám ezeknek a döntéseknek a következményeit összesíti.|Du hast prognostiziert, Entscheidungen getroffen, auf Datenfehler und Modelldrift reagiert und die Ergebnisse der Geschäftsleitung vorgestellt. Der Pilot zeigt diesen vollständigen Analysezyklus.
 Run the pilot again|Próba újraindítása|Pilot erneut starten
-Inspect the Data Room|Adatközpont megnyitása|Datenbereich ansehen
+Inspect the Data Room|Adatfolyam és modellek megnyitása|Datenbereich ansehen
 🛡 Security Center|🛡 Biztonsági központ|🛡 Sicherheitszentrale
 Competency map|Bemutatott szakmai készségek|Gezeigte Fachkompetenzen
 For the hiring team|A kiválasztást végző csapatnak|Für das Recruiting-Team
@@ -374,7 +374,7 @@ Shelf check|Polckészlet ellenőrzése|Regalcheck
 Forecast tracking|Előrejelzés követése|Prognosekontrolle
 Actual demand vs forecast updated in Gold layer.|A tényleges kereslet és az előrejelzés összevetése frissült a Gold rétegben.|Der Vergleich von Ist-Nachfrage und Prognose wurde in der Gold-Schicht aktualisiert.
 Evening markdown window|Esti leárazási időszak|Zeitfenster für den Abendrabatt
-Near-expiry lines flagged for review.|Ellenőrzésre jelöltük a közeli lejáratú termékeket.|Artikel mit kurzer Restlaufzeit wurden zur Prüfung markiert.
+Near-expiry lines flagged for review.|Ellenőrizd a hamarosan lejáró termékeket.|Artikel mit kurzer Restlaufzeit wurden zur Prüfung markiert.
 Extra checkout opened — queue draining faster.|Újabb pénztár nyílt, gyorsabban rövidül a sor.|Eine weitere Kasse ist offen. Die Schlange wird schneller kürzer.
 Restock priority set — warehouse team moving fresh lines to shelves.|Az árufeltöltés elsőbbséget kapott: frissáru érkezik a polcokra.|Die Warenverräumung hat Vorrang: Frischeware wird aus dem Lager ins Regal gebracht.
 Near-expiry markdown live — waste risk falling, margin under pressure.|Elindult a közeli lejáratú termékek leárazása. Csökkenhet a selejt, de az egységenkénti fedezet is alacsonyabb.|Der Rabatt für Artikel nahe am Ablauf gilt. Abschriften können sinken, aber auch der Deckungsbeitrag pro Stück fällt.
@@ -387,7 +387,7 @@ Waste risk|Selejtkockázat|Abschriftenrisiko
 Low|Alacsony|Niedrig
 Medium|Közepes|Mittel
 High|Magas|Hoch
-near-expiry lines|Közeli lejáratú áruk|Artikel nahe am Ablauf
+near-expiry lines|Hamarosan lejáró áruk|Artikel nahe am Ablauf
 Promo|Akciós kihelyezés|Aktionsfläche
 Promo island|Akciós kihelyezés|Aktionsfläche
 Produce|Zöldség-gyümölcs|Obst und Gemüse
@@ -431,7 +431,7 @@ Model drift — decision required|Megváltozott a kereslet mintázata · dönté
 The drift monitor reports|A modellfigyelés jelzése:|Die Drift-Überwachung meldet
 PSI 0.31|PSI 0,31|PSI 0,31
 (threshold 0.25) and rising forecast bias on chilled and drinks since the competitor promotion launched. The model was trained on pre-heatwave behaviour.|(küszöb: 0,25). A versenytársi akció kezdete óta nő a hűtött termékek és az italok előrejelzési eltérése. A modellt még a hőhullám előtti adatokon tanítottuk.|(Schwellenwert: 0,25). Seit Beginn der Konkurrenzaktion nimmt die systematische Prognoseabweichung bei Kühlware und Getränken zu. Das Modell wurde mit Daten vor der Hitzewelle trainiert.
-Drift decision|Döntés a modellromlás kezeléséről|Entscheidung zum Umgang mit Modelldrift
+Drift decision|Mit tegyünk a pontatlanabbá váló modellel?|Entscheidung zum Umgang mit Modelldrift
 Finish the day profit-positive|Zárd a napot nyereséggel|Schließe den Tag mit Gewinn ab
 Stay within the order budget|Tartsd be a rendelési keretet|Halte das Bestellbudget ein
 Ask the AI Copilot or apply an optimized plan|Kérdezd a döntéstámogatót, vagy alkalmazd az optimalizált tervet|Frage den Entscheidungsassistenten oder übernimm einen optimierten Plan
@@ -442,7 +442,7 @@ Act on drift: retrain or safety-stock override|Kezeld a modell eltérését: tan
 Recruiter|Gyors bemutató|Kurzdemo
 Standard|Normál|Standard
 Expert|Haladó|Fortgeschritten
-Calmer demand, generous budget, no surprise incidents. Built for a 3-minute review.|Kiegyenlítettebb kereslet, nagyobb rendelési keret és előre nem látható fennakadás nélküli, rövid bemutató.|Ruhigere Nachfrage, großzügiges Budget und keine unerwarteten Störungen. Für einen kurzen Einblick gedacht.
+Calmer demand, generous budget, no surprise incidents. Built for a 3-minute review.|Rövid bemutató, kiegyenlítettebb kereslettel, nagyobb rendelési kerettel és váratlan fennakadások nélkül.|Ruhigere Nachfrage, großzügiges Budget und keine unerwarteten Störungen. Für einen kurzen Einblick gedacht.
 Realistic volatility and budget; occasional mini-incidents during trading.|Reálisabb ingadozás és keret, időnként kisebb fennakadás nyitvatartás közben.|Realistischere Schwankungen und ein realistisches Budget; gelegentlich kleinere Störungen im Betrieb.
 Volatile demand, tight budget, frequent mini-incidents. Every forint of waste hurts.|Ingadozó kereslet, szűk keret és gyakoribb fennakadások. A selejt minden forintja számít.|Volatile Nachfrage, knappes Budget und häufige Störungen. Jede Abschrift zählt.
 Profit|Nyereség|Gewinn
@@ -459,7 +459,7 @@ Forecast MAPE|Előrejelzés MAPE-értéke|Prognose-MAPE
 ▼ strong|▼ Alacsony hiba|▼ Geringer Fehler
 ▲ review features|▲ Ellenőrizd a bemeneti változókat|▲ Eingangsmerkmale prüfen
 forecast vs actual demand|Előrejelzés és tényleges kereslet alapján|Prognose im Vergleich zur tatsächlichen Nachfrage
-Retraining recommended before the next planning cycle. Your decision this morning is reflected in today’s forecast.|A következő tervezési kör előtt érdemes újratanítani a modellt. A mai előrejelzés a reggeli döntésedet tükrözi.|Vor der nächsten Planung sollte das Modell neu trainiert werden. Deine Entscheidung von heute Morgen ist in die heutige Prognose eingeflossen.
+Retraining recommended before the next planning cycle. Your decision this morning is reflected in today’s forecast.|A következő napra érdemes megvizsgálni az újratanítást. A mai előrejelzést még a reggel kiválasztott modellel számoltuk.|Vor der nächsten Planung sollte das Modell neu trainiert werden. Deine Entscheidung von heute Morgen ist in die heutige Prognose eingeflossen.
 Monitor tomorrow; no retrain triggered yet.|Holnap ellenőrizd újra. Egyelőre nem indult újratanítás.|Morgen erneut prüfen. Ein Nachtraining wurde noch nicht ausgelöst.
 Extra checkout opened — queues and waiting time fell.|További pénztár nyílt: rövidültek a sorok és a várakozás.|Eine weitere Kasse wurde geöffnet. Warteschlangen und Wartezeit gingen zurück.
 Warehouse restock moved fresh lines to shelves during trading.|Az árufeltöltők nyitvatartás közben vitték ki a frissárut a raktárból.|Die Warenverräumung brachte während der Öffnungszeit Frischeware aus dem Lager ins Regal.
@@ -479,9 +479,9 @@ Ensemble weight|A modell súlya|Modellgewicht
 Seasonal naive|Szezonális naiv modell|Saisonales naives Modell
 Log-target ridge|Ridge-regresszió (logaritmikus célváltozó)|Ridge-Regression (logarithmierte Zielgröße)
 Gradient boosting|Gradiensalapú boosting|Gradient Boosting
-This demo was built as a portfolio piece for the Data & AI Specialist role: real forecasting, elasticity, stockout-risk, A/B testing, data-quality and drift mechanics in the browser, mirrored by Python and SQL in the companion repo. Implemented vs simulated is labelled honestly in the Data Room — the same standard applies to every claim behind it.|A portfólióbemutató megmutatja, hogyan kapcsolható össze az előrejelzés, az árrugalmasság, a készlethiány, az A/B teszt, az adatminőség és a modellfigyelés. A számítások a böngészőben futnak; a kapcsolódó Python- és SQL-kód a GitHubon érhető el. Az Adatközpont jelzi, mi működik ténylegesen, és mi szimuláció.|Die Portfolio-Demo verbindet Prognosen, Preiselastizität, Fehlbestandsrisiken, A/B-Tests, Datenqualität und Modellüberwachung. Die Berechnungen laufen im Browser; zugehöriger Python- und SQL-Code liegt auf GitHub. Der Datenbereich kennzeichnet, was implementiert und was simuliert ist.
+This demo was built as a portfolio piece for the Data & AI Specialist role: real forecasting, elasticity, stockout-risk, A/B testing, data-quality and drift mechanics in the browser, mirrored by Python and SQL in the companion repo. Implemented vs simulated is labelled honestly in the Data Room — the same standard applies to every claim behind it.|A program összekapcsolja az előrejelzést, az árazást, a készlettervezést, az A/B tesztet, az adatminőséget és a modellfigyelést. Az Adatfolyam és modellek nézetben elkülönítjük a működő számításokat és a vállalati rendszerek szemléltető példáit.|Die Portfolio-Demo verbindet Prognosen, Preiselastizität, Fehlbestandsrisiken, A/B-Tests, Datenqualität und Modellüberwachung. Die Berechnungen laufen im Browser; zugehöriger Python- und SQL-Code liegt auf GitHub. Der Datenbereich kennzeichnet, was implementiert und was simuliert ist.
 Price elasticity (log-log OLS):|Árrugalmasság (log–log lineáris regresszió):|Preiselastizität (Log-Log-Regression):
-Seasonal naive + naive + moving average + log-target ridge + gradient-boosting stumps, weights optimised on blocked out-of-fold CV (shrunk toward inverse MAPE²). Prediction|A kombinált előrejelzés öt modellt ötvöz. A súlyokat időrendi blokkokra bontott keresztvalidációval állítjuk be, a visszateszt hibáját is figyelembe véve. Becsült mennyiség:|Die kombinierte Prognose vereint fünf Modelle. Die Gewichte werden mit zeitlich geblockter Kreuzvalidierung und unter Berücksichtigung des Prognosefehlers bestimmt. Geschätzte Menge:
+Seasonal naive + naive + moving average + log-target ridge + gradient-boosting stumps, weights optimised on blocked out-of-fold CV (shrunk toward inverse MAPE²). Prediction|A kombinált előrejelzés öt modell becslését súlyozza. A súlyokat korábbi napokon hangoljuk, a sávot külön időszakon állítjuk be, a hibát pedig az utolsó, ettől elkülönített tesztidőszakon mérjük. Becsült mennyiség:|Die kombinierte Prognose vereint fünf Modelle. Die Gewichte werden mit zeitlich geblockter Kreuzvalidierung und unter Berücksichtigung des Prognosefehlers bestimmt. Geschätzte Menge:
 Naive (yesterday)|Naiv modell (tegnapi érték)|Naives Modell (Vortageswert)
 Seasonal naive (same weekday last week)|Szezonális naiv modell (az előző hét azonos napja)|Saisonales naives Modell (gleicher Wochentag der Vorwoche)
 Moving average 7d|7 napos mozgóátlag|Gleitender 7-Tage-Durchschnitt
@@ -579,7 +579,7 @@ Promo ended|Az akció véget ért|Aktion beendet
   });
   ['Fresh produce','Bakery','Dairy','Meat & cold cuts','Frozen','Drinks & snacks','Promo'].forEach(function (name) {
     window.FFL10n.pattern([
-      ['^'+escapeRx(name)+' · daily demand \\(units\\) · LÉDA Budapest pilot store · updated 07:42$', entries[name].hu+' · napi kereslet (db) · budapesti LÉDA-mintabolt · frissítve: 07:42', entries[name].de+' · Tagesnachfrage (Stk.) · Budapester LÉDA-Testmarkt · Stand: 07:42 Uhr'],
+      ['^'+escapeRx(name)+' · daily demand \\(units\\) · LÉDA Budapest pilot store · updated 07:42$', entries[name].hu+' · napi kereslet (db) · budapesti LÉDA-üzlet · frissítve: 07:42', entries[name].de+' · Tagesnachfrage (Stk.) · Budapester LÉDA-Testmarkt · Stand: 07:42 Uhr'],
       ['^'+escapeRx(name)+' stock low$', entries[name].hu+' · alacsony készlet', entries[name].de+' · niedriger Bestand'],
       ['^Restocked '+escapeRx(name)+'$', 'Feltöltve: '+entries[name].hu, 'Aufgefüllt: '+entries[name].de]
     ]);
@@ -609,7 +609,7 @@ Promo ended|Az akció véget ért|Aktion beendet
     });
     ['Naive','Moving average','Regression'].forEach(function (model) {
       entries['LÉDA Budapest pilot store · '+day+' · model '+model] = {
-        hu:'budapesti LÉDA-mintabolt · '+entries[day].hu+' · modell: '+entries[model].hu,
+        hu:'budapesti LÉDA-üzlet · '+entries[day].hu+' · modell: '+entries[model].hu,
         de:'Budapester LÉDA-Testmarkt · '+entries[day].de+' · Modell: '+entries[model].de
       };
     });
@@ -630,7 +630,7 @@ Promo ended|Az akció véget ért|Aktion beendet
     ["^Mini-incident · (.+) difficulty$", "Kisebb incidens · $1 nehézség", "Kleiner Vorfall · Schwierigkeit: $1"],
     ["^Forecast Lab · Day (\\d+) demand planning$", "Kereslettervezés · $1. nap", "Absatzplanung · Tag $1"],
     ["^Decision board · Day (\\d+)$", "Döntések · $1. nap", "Entscheidungen · Tag $1"],
-    ["^Store operations · Day (\\d+) · LÉDA Budapest pilot store$", "Üzletmenet · $1. nap · budapesti LÉDA-mintabolt", "Marktbetrieb · Tag $1 · Budapester LÉDA-Testmarkt"],
+    ["^Store operations · Day (\\d+) · LÉDA Budapest pilot store$", "Üzletmenet · $1. nap · budapesti LÉDA-üzlet", "Marktbetrieb · Tag $1 · Budapester LÉDA-Testmarkt"],
     ["^Evening dashboard · Day (\\d+) results$", "Nap végi eredmények · $1. nap", "Tagesauswertung · Tag $1"],
     ["^Boardroom review · Day (\\d+)$", "Vezetői értékelés · $1. nap", "Auswertung mit der Geschäftsleitung · Tag $1"],
     ["^Start Day (\\d+) →$", "Tovább: $1. nap →", "Weiter zu Tag $1 →"],

@@ -1,3 +1,4 @@
+import {storeLocation} from './store-locations.mjs';
 /** Deterministic portfolio fixture, not a forecasting service or live retailer data. */
 export const VERSION = 'friday-fixture-2';
 export const DATA_CLASSES = Object.freeze({ arrivals:'synthetic fixture', staffing:'synthetic capacity', products:'synthetic product attributes', stores:'illustrative catchments' });
@@ -7,11 +8,11 @@ const CHARGE = 2250;
 const OPEN_SHIFT = Object.freeze({available:[[0,DURATION]],breaks:[],limitMinutes:30});
 const BREAK_SHIFT = Object.freeze({...OPEN_SHIFT,breaks:[[3900,4500]]});
 export const STORES = Object.freeze({
-  'ff-07': { label:'07 · Városi csomópont', context:'Fiktív átszállóhely, délutáni hullám', drivers:['Átszálló gyalogos forgalom','Munka utáni bevásárlás'], arrival:[10,13,16,30,31,20,15,12], opening:[44,45,24,17,28], qualified:true, dataReady:true, walkMin:7 },
-  'ff-12': { label:'12 · Lakónegyed', context:'Fiktív lakónegyed, elnyújtott terhelés', drivers:['Lakóövezeti környezet','Egyenletesebb esti terhelés'], arrival:[12,15,18,23,26,24,17,16], opening:[48,43,20,19,32], qualified:true, dataReady:true, walkMin:12 },
-  'ff-25': { label:'25 · Korlátozott műszak', context:'Fiktív kisebb bolt, ma nincs átirányítható kasszás', drivers:['A feltöltő rendelkezésre áll','Nincs plusz kasszajogosultság'], arrival:[10,13,16,30,31,20,15,12], opening:[44,45,24,17,28], qualified:false, dataReady:true, walkMin:null },
-  'ff-26': { label:'26 · Tervezett szünet', context:'Fiktív bolt, szünettel átfedő kasszanyitás', drivers:['Tervezett szünet 16:20–16:30'], arrival:[10,13,16,30,31,20,15,12], opening:[44,45,24,17,28], qualified:true, dataReady:true, walkMin:null, coverage:BREAK_SHIFT },
-  'ff-19': { label:'19 · Előváros, hiányos adatok', context:'A bemeneti készletjel nem elég friss', drivers:['Hiányzó készletsnapshot'], arrival:[9,10,14,23,25,26,18,11], opening:[36,29,25,19,28], qualified:false, dataReady:false, walkMin:null }
+  'ff-07': { label:storeLocation('ff-07'), context:'Szimulált délutáni csúcs közlekedési csomópontnál', drivers:['Átszálló gyalogos forgalom','Munka utáni bevásárlás'], arrival:[10,13,16,30,31,20,15,12], opening:[44,45,24,17,28], qualified:true, dataReady:true, walkMin:7 },
+  'ff-12': { label:storeLocation('ff-12'), context:'Fiktív lakónegyed, elnyújtott terhelés', drivers:['Lakóövezeti környezet','Egyenletesebb esti terhelés'], arrival:[12,15,18,23,26,24,17,16], opening:[48,43,20,19,32], qualified:true, dataReady:true, walkMin:12 },
+  'ff-25': { label:storeLocation('ff-25'), context:'Fiktív kisebb bolt, ma nincs átirányítható kasszás', drivers:['A feltöltő rendelkezésre áll','Nincs plusz kasszajogosultság'], arrival:[10,13,16,30,31,20,15,12], opening:[44,45,24,17,28], qualified:false, dataReady:true, walkMin:null },
+  'ff-26': { label:storeLocation('ff-26'), context:'Fiktív bolt, szünettel átfedő kasszanyitás', drivers:['Tervezett szünet 16:20–16:30'], arrival:[10,13,16,30,31,20,15,12], opening:[44,45,24,17,28], qualified:true, dataReady:true, walkMin:null, coverage:BREAK_SHIFT },
+  'ff-19': { label:storeLocation('ff-19'), context:'A bemeneti készletjel nem elég friss', drivers:['Hiányzó készletadat'], arrival:[9,10,14,23,25,26,18,11], opening:[36,29,25,19,28], qualified:false, dataReady:false, walkMin:null }
 });
 const sku = [
   {id:'bread',label:'Kenyér',price:690,cost:420,detail:'pékáru'},

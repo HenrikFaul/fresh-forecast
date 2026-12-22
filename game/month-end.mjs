@@ -1,3 +1,4 @@
+import {storeLocation} from './store-locations.mjs';
 /** Deterministic portfolio fixtures. No production estimates or inferred customer traits. */
 export const MONTH_END_VERSION='month-end-fixtures-1';
 export const TIME_ZONE='Europe/Budapest';
@@ -7,9 +8,9 @@ export function monthEndOffset(instant){
  return new Date(Date.UTC(local.year,local.month,0)).getUTCDate()-local.day;
 }
 export const CASES=Object.freeze({
- mix:'FF-07 · Változó hétköznap–hétvége arány',
- signal:'FF-12 · Eltérés azonos összetétel mellett',
- missing:'FF-19 · Hiányos nyugtaadat'
+ mix:storeLocation('FF-07')+' · Változó hétköznap–hétvége arány',
+ signal:storeLocation('FF-12')+' · Eltérés azonos összetétel mellett',
+ missing:storeLocation('FF-19')+' · Hiányos nyugtaadat'
 });
 export const PERIODS=Object.freeze({reference:'Hó vége előtti 4–14. nap',monthEnd:'Utolsó 3 helyi naptári nap'});
 const strata=['weekday','weekend'];

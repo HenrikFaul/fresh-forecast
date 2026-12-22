@@ -9,11 +9,11 @@ window.FFL10n.add({
     "de": "Fresh Forecast – Filialentscheidungen"
   },
   "A retail portfolio by Faul Henrik. Forecast demand, test store decisions and inspect how the data is checked. The store uses synthetic data.": {
-    "hu": "Faul Henrik kiskereskedelmi esettanulmánya. Jelezd előre a keresletet, próbálj ki bolti döntéseket, és nézd meg, hogyan ellenőrzi az alkalmazás az adatokat. A bolt szintetikus adatokkal működik.",
+    "hu": "Faul Henrik kiskereskedelmi bemutatója. Tervezz rendelést, próbálj ki árváltozásokat és kövesd a bolti eredményeket! A bolti adatok kitaláltak.",
     "de": "Eine Fallstudie für den Einzelhandel von Henrik Faul. Prognostizieren Sie die Nachfrage, testen Sie Filialentscheidungen und verfolgen Sie die Datenprüfungen. Die Filiale arbeitet mit synthetischen Daten."
   },
   "Forecast demand, make a plan and see how your decisions play out in a simulated store.": {
-    "hu": "Jelezd előre a keresletet, tervezz, majd nézd meg, hogyan hatnak a döntéseid a szimulált boltban.",
+    "hu": "Becsüld meg a keresletet, készíts tervet, majd nézd meg, mi történik az üzletben.",
     "de": "Prognostizieren Sie die Nachfrage, erstellen Sie einen Plan und beobachten Sie die Auswirkungen in einer simulierten Filiale."
   },
   "Skip to content": {
@@ -85,11 +85,11 @@ window.FFL10n.add({
     "de": "Sprache"
   },
   "Fresh Forecast is an independent portfolio project by Faul Henrik. LÉDA is a fictional store. This project is not affiliated with or endorsed by Lidl.": {
-    "hu": "A Fresh Forecast Faul Henrik független portfólióprojektje. A LÉDA fiktív üzlet. A projekt nem kapcsolódik a Lidlhez, és a Lidl nem támogatja.",
+    "hu": "A Fresh Forecast Faul Henrik önálló álláspályázati bemutatója, nem a Lidl megbízásából készült. A LÉDA kitalált áruház.",
     "de": "Fresh Forecast ist ein unabhängiges Portfolioprojekt von Henrik Faul. LÉDA ist eine fiktive Filiale. Das Projekt steht in keiner Verbindung zu Lidl und wird von Lidl nicht unterstützt."
   },
   "Store transactions, prices and results are synthetic. External weather and exchange rates are marked separately.": {
-    "hu": "A bolti tranzakciók, árak és eredmények szintetikusak. A külső forrásból származó időjárási adatokat és árfolyamokat külön jelöljük.",
+    "hu": "A vásárlásokat, az árakat és az üzleti eredményeket a program szimulálja. A külső időjárási és árfolyamadatokat külön jelöljük.",
     "de": "Kassentransaktionen, Preise und Ergebnisse sind synthetisch. Wetter- und Wechselkursdaten aus externen Quellen sind gesondert gekennzeichnet."
   },
   "Portfolio case study · Faul Henrik": {
@@ -105,7 +105,7 @@ window.FFL10n.add({
     "de": "für eine gut besuchte Filiale"
   },
   "Fresh Forecast is a retail simulation. Forecast demand, decide what to order, and see how your choices affect queues, stock and waste.": {
-    "hu": "Jelezd előre a keresletet, állítsd össze a rendelést, és nézd meg, hogyan alakul a sorban állás, a készlet és a selejt a döntéseid nyomán.",
+    "hu": "Tervezz rendelést és akciót, oszd be a munkatársakat, majd figyeld, hogyan változnak a készletek, a pénztári sorok és a selejt.",
     "de": "Fragen der Filialplanung praktisch testen: Prognostizieren Sie die Nachfrage, planen Sie Bestellungen und sehen Sie, wie sich Warteschlangen, Bestände und Abschriften verändern."
   },
   "Fictional store · Synthetic retail data · No connection to Lidl systems": {
@@ -137,7 +137,7 @@ window.FFL10n.add({
     "de": "Dreitägiger Pilotlauf und Schwierigkeitsgrad"
   },
   "Try three different days: a promotion, missing sales data and a heatwave. Your decisions carry through to the final score.": {
-    "hu": "Három eltérő helyzet vár: akció, hiányos értékesítési adatok és hőhullám. A döntéseid beleszámítanak a végső értékelésbe.",
+    "hu": "Három üzletnapon próbálhatod ki, hogyan kezelsz egy akciót, egy adatfeldolgozási hibát és egy hőhullámot. A végén értékelést kapsz a döntéseidről.",
     "de": "Erproben Sie drei Situationen: eine Aktion, fehlende Verkaufsdaten und eine Hitzewelle. Ihre Entscheidungen fließen in die Abschlussbewertung ein."
   },
   "Difficulty": {
@@ -185,7 +185,7 @@ window.FFL10n.add({
     "de": "Werkzeuge direkt ausprobieren"
   },
   "No pilot required. Pick a question to investigate.": {
-    "hu": "Nem kell elindítanod a háromnapos próbát. Válassz egy kérdést, ami érdekel.",
+    "hu": "Az egyes elemzéseket önállóan is megnyithatod, nem kell hozzá végigjátszani a három napot.",
     "de": "Kein Pilotlauf nötig. Wählen Sie eine Fragestellung aus."
   },
   "What happens to the queue when you open one more checkout?": {
@@ -201,7 +201,7 @@ window.FFL10n.add({
     "de": "Sortiment und Preisgestaltung"
   },
   "How much might demand change if you change the price of one product?": {
-    "hu": "Várhatóan mennyivel változik a kereslet, ha átárazol egy terméket?",
+    "hu": "Hogyan változhat az eladás, ha emelsz vagy csökkentesz egy árat?",
     "de": "Wie stark könnte sich die Nachfrage ändern, wenn Sie den Preis eines Artikels anpassen?"
   },
   "Compare prices →": {
@@ -209,7 +209,7 @@ window.FFL10n.add({
     "de": "Preise vergleichen →"
   },
   "Where do the numbers come from, and where are they checked?": {
-    "hu": "Honnan jönnek a számok, és mely pontokon ellenőrzi őket az alkalmazás?",
+    "hu": "Honnan származnak az adatok, és hogyan szűrjük ki a hibákat?",
     "de": "Woher stammen die Zahlen, und an welchen Stellen werden sie geprüft?"
   },
   "Follow the data →": {
@@ -225,7 +225,7 @@ window.FFL10n.add({
     "de": "Übung starten →"
   },
   "What drove the forecast, and which plan stays within budget?": {
-    "hu": "Mi mozgatta az előrejelzést, és melyik terv fér bele a keretbe?",
+    "hu": "Miért változott az előrejelzés? Melyik rendelési terv fér bele a költségkeretbe?",
     "de": "Was beeinflusst die Prognose, und welcher Plan bleibt im Budget?"
   },
   "Examine a decision →": {
@@ -297,7 +297,7 @@ window.FFL10n.add({
     "de": "06 · Entscheidung erläutern"
   },
   "Use the results to choose what you would tell leadership.": {
-    "hu": "Az eredmények alapján válaszd ki, mit mondanál a vezetőségnek.",
+    "hu": "Az eredmények alapján válaszd ki a vezetőségnek szánt legfontosabb következtetést.",
     "de": "Wählen Sie anhand der Ergebnisse aus, was Sie der Geschäftsleitung berichten würden."
   },
   "Pilot summary": {
@@ -305,7 +305,7 @@ window.FFL10n.add({
     "de": "Zusammenfassung des Pilotlaufs"
   },
   "Review what worked across the pilot and where your decisions cost you.": {
-    "hu": "Nézd meg, mi vált be a próba során, és mely döntéseknek volt ára.",
+    "hu": "Nézd át, mi sikerült jól, és hol kerülhettél volna el készlethiányt vagy felesleges költséget.",
     "de": "Sehen Sie, was im Pilotlauf funktioniert hat und wo Ihre Entscheidungen Kosten verursacht haben."
   },
   "Try one more checkout or restocker. Compare the queue, shelf stock and sales as the store runs.": {
@@ -325,7 +325,7 @@ window.FFL10n.add({
     "de": "Sicherheitsübungen"
   },
   "Respond to a timed incident, then look back at the audit trail.": {
-    "hu": "Reagálj egy időre menő incidensgyakorlaton, majd nézd vissza az ellenőrzési naplót.",
+    "hu": "Hozz döntést a megadott időn belül, majd nézd meg a biztonsági naplóban, milyen következménye lett.",
     "de": "Reagieren Sie unter Zeitdruck auf einen simulierten Vorfall und prüfen Sie anschließend das Auditprotokoll."
   },
   "Help & Guide": {
@@ -341,7 +341,7 @@ window.FFL10n.add({
     "de": "Sehen Sie, was umgesetzt und was simuliert ist und wo Sie die Funktionen testen können."
   },
   "Compare two model versions, then practise promoting or rolling back a model.": {
-    "hu": "Hasonlíts össze két modellverziót, majd próbáld ki az új verzió élesítését vagy egy korábbi visszaállítását.",
+    "hu": "Vesd össze a modellverziókat, és gyakorold a jóváhagyást vagy a visszaállítást. Ez nem változtatja meg a próba tényleges előrejelző modelljét.",
     "de": "Vergleichen Sie zwei Modellversionen und üben Sie die Freigabe oder die Rückkehr zur vorherigen Version."
   },
   "Forecast and optimization models": {
@@ -349,15 +349,15 @@ window.FFL10n.add({
     "de": "Modelle für Prognose und Optimierung"
   },
   "Change a demand factor and see how it affects the forecast and its uncertainty.": {
-    "hu": "Módosíts egy keresleti tényezőt, és figyeld, hogyan változik az előrejelzés és a bizonytalansága.",
+    "hu": "Állíts át egy keresleti tényezőt, és nézd meg az új becslést, valamint a hozzá tartozó bizonytalansági sávot.",
     "de": "Ändern Sie einen Nachfragefaktor und beobachten Sie, wie sich Prognose und Unsicherheit verändern."
   },
   "Inspect an API request, simulate a failure and check how the fallback behaves.": {
-    "hu": "Vizsgálj meg egy API-kérést, szimulálj egy hibát, és nézd meg, hogyan működik a tartalék megoldás.",
+    "hu": "Futtass egy API-hívást, majd próbáld ki, hogyan kezeli a program egy adatforrás kiesését.",
     "de": "Prüfen Sie eine API-Anfrage, simulieren Sie einen Ausfall und beobachten Sie, ob der Ersatzwert greift."
   },
   "Check what runs in this app, what uses external data, and what is only a design.": {
-    "hu": "Nézd meg, mi fut az alkalmazásban, mihez használ külső adatot, és mi szerepel csak tervként.",
+    "hu": "Itt ellenőrizheted, mi működik ténylegesen, mi használ külső adatot, és mi tartozik a fejlesztési tervhez.",
     "de": "Prüfen Sie, was in der App läuft, was externe Daten nutzt und was nur als Entwurf vorliegt."
   },
   "LÉDA · Simulated store": {
@@ -365,15 +365,15 @@ window.FFL10n.add({
     "de": "LÉDA · Simulierte Filiale"
   },
   "Keep the store moving": {
-    "hu": "Tartsd mozgásban a boltot",
+    "hu": "Egy üzlet működés közben",
     "de": "Den Filialbetrieb im Blick"
   },
   "Start with one change: open another checkout and watch the queue. Then try moving staff to shelf replenishment and compare stock and sales.": {
-    "hu": "Először csak egy dolgot változtass: nyiss még egy kasszát, és figyeld a sort. Utána próbálj több embert beállítani polcfeltöltésre, és hasonlítsd össze a polckészletet és a forgalmat.",
+    "hu": "Nyiss újabb pénztárat, és figyeld, rövidül-e a sor! Ezután állíts be több árufeltöltőt, és nézd meg, mennyi áru marad a polcokon, illetve hogyan változik a forgalom.",
     "de": "Ändern Sie zunächst nur eines: Öffnen Sie eine weitere Kasse und beobachten Sie die Warteschlange. Setzen Sie danach mehr Personal zum Auffüllen ein und vergleichen Sie Regalbestand und Umsatz."
   },
   "30% off on the promotion display": {
-    "hu": "30% kedvezmény az akciós kihelyezésnél",
+    "hu": "30% kedvezmény az akciós szigeten",
     "de": "30 % Rabatt auf der Aktionsfläche"
   },
   "Fewer restockers can leave shelves empty for longer.": {
@@ -405,7 +405,7 @@ window.FFL10n.add({
     "de": "Zahl der wartenden und gerade bedienten Personen. Die Wartezeit wird anhand der Schlangenlänge und der geöffneten Kassen geschätzt."
   },
   "Average simulated shelf stock by department. This is not the share of products available in a real store.": {
-    "hu": "A szimulált osztályok polckészletének átlaga. Nem azt mutatja, hogy egy valódi üzlet termékeinek hány százaléka kapható.",
+    "hu": "A szimulációban a részlegek polckészletének átlagos aránya. Nem egy működő áruház tényleges készletmutatója.",
     "de": "Durchschnittlicher simulierter Regalbestand über die Abteilungen. Das ist nicht der Anteil verfügbarer Artikel in einer realen Filiale."
   },
   "Loading store…": {
@@ -451,7 +451,7 @@ window.FFL10n.add({
  "The pilot and request log are saved in this browser. An offline app is not provided.":{"hu":"A próba és a kérésnapló ebben a böngészőben marad meg. Az alkalmazásnak nincs offline üzemmódja.","de":"Pilotlauf und Anfrageprotokoll werden in diesem Browser gespeichert. Die App hat keinen Offline-Modus."},
  "Approve retraining in the MLOps Control Tower before the next planning cycle.":{"hu":"A következő tervezési kör előtt hagyd jóvá az újratanítást a modellüzemeltetési nézetben.","de":"Geben Sie das erneute Training vor dem nächsten Planungszyklus im Modellbetrieb frei."},
  "Keep the champion model, monitor PSI daily, and re-run the optimizer after tomorrow’s briefing.":{"hu":"Maradjon az aktív modell. Kövesd naponta a PSI-t, majd futtasd újra az optimalizálót a holnapi tájékoztató után.","de":"Behalten Sie das aktive Modell bei, prüfen Sie den PSI täglich und führen Sie die Optimierung nach dem nächsten Tagesbriefing erneut aus."},
- "Generated locally by the rule-based copilot from Gold aggregates — human review before rollout.":{"hu":"A szabályalapú asszisztens a Gold réteg összesített adataiból készítette. Éles bevezetés előtt ellenőrizd az eredményt.","de":"Lokal vom regelbasierten Assistenten aus den aggregierten Gold-Daten erstellt. Vor der Einführung manuell prüfen."}
+ "Generated locally by the rule-based copilot from Gold aggregates — human review before rollout.":{"hu":"Az asszisztens a program összesített adataiból állította össze a javaslatot. Ellenőrizd a számokat, mielőtt következtetést vonsz le.","de":"Lokal vom regelbasierten Assistenten aus den aggregierten Gold-Daten erstellt. Vor der Einführung manuell prüfen."}
 });
 window.FFL10n.pattern([
  ["^Fresh Forecast — executive summary, Day (\\d+) \\(Budapest pilot store\\)$","Fresh Forecast – Vezetői összefoglaló, $1. nap (budapesti mintabolt)","Fresh Forecast – Managementbericht, Tag $1 (Budapester Pilotfiliale)"],
@@ -511,7 +511,7 @@ window.FFL10n.add({
     "de": "▣ Unabhängiges Portfolio-Projekt · Budapest"
   },
   "A retail Data & AI simulation set in LÉDA": {
-    "hu": "Kiskereskedelmi adat- és MI-szimuláció a LÉDA üzletében",
+    "hu": "Kiskereskedelmi elemzés és üzletvezetési szimuláció",
     "de": "Data- und KI-Simulation für den Einzelhandel in der LÉDA-Filiale"
   },
   "Three days. One Budapest store.": {
@@ -627,7 +627,7 @@ window.FFL10n.add({
     "de": "🎮 Simulation · LÉDA-Filiale"
   },
   "Run the Budapest store yourself": {
-    "hu": "Vezesd te a budapesti áruházat",
+    "hu": "Te irányítod az üzletet",
     "de": "Leiten Sie die Budapester Filiale"
   },
   "Briefing → Forecast Lab → Decisions → LÉDA Live Store → Dashboard → Boardroom. See how stock, waiting times and waste change with your decisions.": {
@@ -715,7 +715,7 @@ window.FFL10n.add({
     "de": "Artikel und Preise →"
   },
   "4 · Data Room": {
-    "hu": "4 · Adatszoba",
+    "hu": "4 · Adatfolyam és modellek",
     "de": "4 · Datenraum"
   },
   "Lakehouse, model cards, SQL and lineage.": {
@@ -739,7 +739,7 @@ window.FFL10n.add({
     "de": "6 · Hilfe und Anleitung"
   },
   "Searchable guide plus the magazine manual, HU and EN.": {
-    "hu": "Kereshető súgó, valamint magyar és angol kézikönyv.",
+    "hu": "Kereshető útmutató a szimulációhoz és az elemzésekhez.",
     "de": "Durchsuchbare Hilfe sowie ein Handbuch auf Ungarisch und Englisch."
   },
   "Get help →": {
@@ -767,11 +767,11 @@ window.FFL10n.add({
     "de": "Externe Quellen, Anfrageprotokolle, Dienstübersicht, eigene REST-API und MCP. Externe Daten und Demoergebnisse sind getrennt gekennzeichnet."
   },
   "AI Decision Copilot": {
-    "hu": "Döntéstámogató",
+    "hu": "Döntési asszisztens",
     "de": "Entscheidungsassistent"
   },
   "Ask why the forecast moved, watch real tool calls with traces, then run the prescriptive optimizer and Pareto front. The assistant uses rules and tools, not a language model.": {
-    "hu": "Nézd meg, mi változtatta meg az előrejelzést, majd hasonlítsd össze a költségkeretbe férő terveket. Az asszisztens szabályokat és eszközöket használ, nem nyelvi modellt.",
+    "hu": "Kérj magyarázatot az előrejelzés változására, és hasonlíts össze különböző rendelési terveket a költségkereten belül. Az asszisztens számításokra épül, nem általános nyelvi modell.",
     "de": "Ermitteln Sie, warum sich die Prognose geändert hat, und vergleichen Sie Pläne im Rahmen des Budgets. Der Assistent verwendet Regeln und Werkzeuge, kein Sprachmodell."
   },
   "Model registry, champion/challenger shadow scoring, PSI drift with a retrain approval flow, experiment tracking and a closed-loop incident workflow.": {
@@ -795,14 +795,14 @@ window.FFL10n.add({
     "de": "Sicherheitsstatus, Ereignisse mit MITRE-Kennzeichnungen, STRIDE-Bedrohungsmodell, zeitgesteuerte Übungen und überprüfbares Auditprotokoll. Die Sicherheitszentrale ist simuliert."
   },
   "Bronze → Silver → Gold lakehouse diagram with row counts and DQ gates, five model cards, highlighted Spark SQL and a live Dynatrace-style service map with traces and lineage.": {
-    "hu": "Kövesd az adatokat a Bronze, Silver és Gold rétegen át. Ellenőrzési pontok, modelladatlapok, Spark SQL és a szolgáltatások kapcsolatai.",
+    "hu": "Kövesd a nyers adatok útját a tisztítástól az üzleti kimutatásokig. Nézd meg az ellenőrzési szabályokat, a modelladatlapokat és a Spark SQL-példákat.",
     "de": "Verfolgen Sie Daten durch die Bronze-, Silver- und Gold-Schichten. Dazu: Prüfpunkte, Modellkarten, Spark SQL und die Beziehungen zwischen Diensten."
   }
 });
 
 window.FFL10n.add({"This answer was already scored in the saved pilot.":{"hu":"Ez a válasz a mentett próbában már pontot kapott.","de":"Diese Antwort wurde im gespeicherten Pilotversuch bereits bewertet."}});
 
-window.FFL10n.add({"Illustrative quality rules & governance":{"hu":"Adatminőségi és irányítási szabályok · példa","de":"Beispielregeln für Datenqualität und Governance"},"Example production rules and KPI targets. The replay above shows actual outcomes for the synthetic browser fixture, not a live pipeline.":{"hu":"Példák üzemi szabályokra és célértékekre. A fenti futás a böngészőben feldolgozott szintetikus minta eredményét mutatja, nem egy élő adatfolyamot.","de":"Beispiele für produktive Regeln und Zielwerte. Die Wiedergabe oben zeigt Ergebnisse aus synthetischen Testdaten im Browser, nicht aus einer produktiven Pipeline."}});
+window.FFL10n.add({"Illustrative quality rules & governance":{"hu":"Adatminőségi és irányítási szabályok · példa","de":"Beispielregeln für Datenqualität und Governance"},"Example production rules and KPI targets. The replay above shows actual outcomes for the synthetic browser fixture, not a live pipeline.":{"hu":"Példák a termelési környezetben alkalmazható szabályokra és célértékekre. A fenti ellenőrzés kitalált adatokon fut a böngésződben, nem egy vállalati adatfolyamon.","de":"Beispiele für produktive Regeln und Zielwerte. Die Wiedergabe oben zeigt Ergebnisse aus synthetischen Testdaten im Browser, nicht aus einer produktiven Pipeline."}});
 window.FFL10n.add({
   "The Intelligence screen runs in your browser. The demand forecast uses separate periods for tuning, calibration and final validation.": {
     hu: "Az Elemzőközpont a böngészőben fut. A modell súlyait, az előrejelzési sávot és a végső teljesítményt külön időszakon határozzuk meg.",

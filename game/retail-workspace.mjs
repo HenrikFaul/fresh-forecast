@@ -1,5 +1,5 @@
 import {LocalizedCase,tr,escape as esc} from './i18n-cases.mjs';
-import {SAMPLE} from './retail-sample.mjs';
+import {SAMPLE,STORES} from './retail-sample.mjs?v=20261222-copy1';
 
 const options={
   forecast:[
@@ -15,14 +15,14 @@ const options={
     ['promotion','Megéri-e a hóvégi akció?','Is a month-end promotion worth it?','Lohnt sich eine Monatsendaktion?','segments','promotion'],
   ],
 };
-const version='20261221-retail2';
-const bundleVersion='20261222-plan5';
+const version='20261222-copy1';
+const bundleVersion='20261222-copy1';
 const imports={
   demand:suffix=>import('./retail-demand-ui.mjs?v='+version+suffix),
   segments:suffix=>import('./retail-segments-ui.mjs?v='+version+suffix),
   bundle:suffix=>import('./recipe-bundle-ui.mjs?v='+bundleVersion+suffix),
-  coverage:suffix=>import('./geo-coverage-ui.mjs?v=20261222-plan6'+suffix),
-  sample:()=>import('./retail-sample.mjs'),
+  coverage:suffix=>import('./geo-coverage-ui.mjs?v=20261222-copy1'+suffix),
+  sample:()=>import('./retail-sample.mjs?v=20261222-copy1'),
 };
 const panes=new Map(), failures=new Map();
 function load(key) {
@@ -42,13 +42,13 @@ function title(view){
     :tr('Bolti döntések próbája','Test a store decision','Filialentscheidungen testen');
 }
 const note=view=>view==='decision'?tr(
-  'A bolti elemzések szintetikus mintákon futnak. A készletcsomag külön pillanatképet használ. Egyik próba sem módosítja a játékban leadott rendelést.',
-  'Store analyses use synthetic samples. The bundle check uses a separate inventory snapshot. None of these checks changes your pilot order.',
-  'Die Filialanalysen nutzen synthetische Stichproben. Die Paketprüfung verwendet einen separaten Bestandsabzug. Keine dieser Prüfungen ändert Ihre Bestellung im Pilotversuch.'
+  'A helynevek valódiak, az üzletek és adataik szimuláltak. A receptcsomag önálló készletpéldán alapul. Ezek az elemzések nem változtatják meg a mentett rendelést.',
+  'Place names are real, but the stores and analysis data are fictional. The bundle check uses a separate inventory snapshot. None of these checks changes your pilot order.',
+  'Die Ortsnamen sind real, die Filialen und Analysedaten fiktiv. Die Paketprüfung verwendet einen separaten Bestandsabzug. Keine dieser Prüfungen ändert Ihre Bestellung im Pilotversuch.'
 ):tr(
-  'Négy fiktív budapesti üzlet, három hónapnyi szintetikus minta. Ezek az elemzések nem módosítják a játékban leadott rendelést.',
-  'Four fictional Budapest stores and three months of synthetic data. These analyses do not change your pilot order.',
-  'Vier fiktive Budapester Filialen, drei Monate synthetische Daten. Diese Analysen ändern Ihre Bestellung im Pilotversuch nicht.');
+  'Négy budapesti és Budapest környéki helyszín, három hónapnyi példaadat. A helynevek valódiak, az üzletek és adataik szimuláltak. A mentett rendelés nem változik.',
+  'Four example stores in Budapest and its surrounding area, with three months of simulated data. The place names are real; the stores and their data are fictional. These analyses do not change your pilot order.',
+  'Vier Beispielfilialen in Budapest und Umgebung, drei Monate simulierte Daten. Die Ortsnamen sind real, die Filialen und ihre Daten fiktiv. Diese Analysen ändern Ihre Bestellung im Pilotversuch nicht.');
 class RetailWorkspace extends HTMLElement {
   connectedCallback(){
     if(this.children.length)return;
@@ -84,7 +84,7 @@ class RetailWorkspace extends HTMLElement {
       const translate=()=>{
         details.firstElementChild.textContent=tr(hu,en,de);
         if(slot.dataset.state==='failed'){
-          slot.innerHTML='<p role="status">'+esc(tr('Az elemzés most nem tölthető be.','The analysis could not load.','Die Analyse konnte nicht geladen werden.'))+'</p><button class="btn btn-ghost" type="button">'+esc(tr('Újrapróbálkozás','Retry','Erneut versuchen'))+'</button>';
+          slot.innerHTML='<p role="status">'+esc(tr('Nem sikerült betölteni az elemzést.','The analysis could not load.','Die Analyse konnte nicht geladen werden.'))+'</p><button class="btn btn-ghost" type="button">'+esc(tr('Újrapróbálkozás','Retry','Erneut versuchen'))+'</button>';
           slot.lastElementChild.addEventListener('click',mount,{once:true});
         }
       };
@@ -128,13 +128,13 @@ class RetailEvidence extends LocalizedCase {
   paintCase(){
     this.className='ff-retail-evidence card panel';
     this.innerHTML='<h3>'+esc(tr('A bolti elemzések mintája','Store analytics data sample','Datenbasis der Filialanalysen'))+'</h3>'+
-      '<p>'+esc(tr('Külön, szintetikus adatsor: négy fiktív budapesti üzlet, 2026. szeptember–november. A bejárati számláló a vásárlás nélkül távozókat is tartalmazza; a kosárelemzés csak a fizetett nyugtákat használja.',
-        'Separate synthetic dataset: four fictional Budapest stores, September–November 2026. Door counts include non-buyers; basket analyses only use paid receipts.',
-        'Separater synthetischer Datensatz: vier fiktive Budapester Filialen, September bis November 2026. Die Eingangszählung erfasst auch Besuche ohne Kauf; die Warenkorbanalyse verwendet nur bezahlte Kassenbons.'))+'</p>'+
+      '<p>'+esc(tr('Négy budapesti és Budapest környéki helyszín külön példaadatsora, 2026. szeptember–november. A helynevek valódiak, az üzletek és adataik szimuláltak. A látogatószám a vásárlás nélkül távozókat is tartalmazza; a kosárelemzés csak fizetett nyugtákkal dolgozik.',
+        'Separate simulated dataset: four example stores in Budapest and its surrounding area, September–November 2026. Real place names; fictional stores and data. Door counts include non-buyers; basket analyses only use paid receipts.',
+        'Separater simulierter Datensatz: vier Beispielfilialen in Budapest und Umgebung, September bis November 2026. Reale Ortsnamen, fiktive Filialen und Daten. Die Eingangszählung erfasst auch Besuche ohne Kauf; die Warenkorbanalyse verwendet nur bezahlte Kassenbons.'))+'</p>'+
       '<p class="muted">'+esc(tr('A napi CSV a látogatók, nyugták, darabszám, forgalom és termékszintű fedezet összesítője. Nem tartalmaz személyes vagy valós bolti adatot.',
         'The daily CSV contains visits, receipts, units, sales and product contribution. It contains no personal or real store data.',
         'Die Tages-CSV enthält Besuche, Kassenbons, Stückzahlen, Umsatz und Produktdeckungsbeitrag. Sie enthält weder personenbezogene noch echte Filialdaten.'))+'</p>'+
-      '<button class="btn btn-ghost" type="button">'+esc(tr('Napi üzleti adatok letöltése (CSV)','Download daily store totals (CSV)','Tageswerte je Filiale herunterladen (CSV)'))+'</button><p role="status" class="muted"></p>';
+      '<p class="muted">'+esc(tr('Üzletazonosítók a CSV-ben','Store identifiers in the CSV','Filialkennungen in der CSV'))+': '+STORES.map(s=>esc(s.id+' – '+s.name)).join('; ')+'</p>'+'<button class="btn btn-ghost" type="button">'+esc(tr('Napi üzleti adatok letöltése (CSV)','Download daily store totals (CSV)','Tageswerte je Filiale herunterladen (CSV)'))+'</button><p role="status" class="muted"></p>';
     this.querySelector('button').addEventListener('click',async e=>{
       const b=e.currentTarget, status=this.querySelector('[role=status]');b.disabled=true;
       try{
@@ -142,7 +142,7 @@ class RetailEvidence extends LocalizedCase {
         const sample=makeRetailData(),url=URL.createObjectURL(new Blob([formatCSV(sample)],{type:'text/csv;charset=utf-8'}));
         const a=document.createElement('a');a.href=url;a.download=SAMPLE.id+'-daily.csv';
         document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
-        status.textContent=tr('A böngésző megkapta a napi CSV-t.','The daily CSV is ready in your browser.','Die Tages-CSV ist im Browser bereit.');
+        status.textContent=tr('A napi összesítő letöltése elindult.','The daily CSV is ready in your browser.','Die Tages-CSV ist im Browser bereit.');
       }catch{status.textContent=tr('A letöltés nem sikerült. Próbáld újra.','Download failed. Try again.','Download fehlgeschlagen. Versuchen Sie es erneut.');}
       finally{b.disabled=false;}
     });
@@ -152,7 +152,7 @@ class RetailEvidence extends LocalizedCase {
 const analysisLinks=[
  ['forecast','traffic','Forgalmi csúcsok','Traffic peaks','Spitzenzeiten','15 perc · P50/P90','15 min · P50/P90','15 Min. · P50/P90'],
  ['forecast','coverage','Vonzáskörzetek','Catchment overlap','Einzugsgebiete','Elérhetőség és átfedés','Access and overlap','Erreichbarkeit und Überlappung'],
- ['forecast','mix','Termékmix','Product mix','Sortimentsmix','Korcsoport és lokáció','Age and location','Alter und Standort'],
+ ['forecast','mix','A kosarak összetétele','Product mix','Sortimentsmix','Korcsoport és környék','Age and location','Alter und Standort'],
  ['forecast','month','Hóvégi költés','Month-end spending','Ausgaben zum Monatsende','Kiadások változása','Spending changes','Ausgabenverlauf'],
  ['decision','baskets','Kosarak és feltöltés','Baskets and restocking','Warenkörbe und Auffüllung','Készletkockázat és párok','Stock risk and pairs','Bestandsrisiko und Paare'],
  ['decision','assortment','Termékbevezetési próba','Product trial','Produkttest','Prémium termékek','Premium products','Premiumartikel'],
@@ -167,7 +167,7 @@ class AnalysisNav extends LocalizedCase{
   this.className='ff-analysis-nav card';
   const lang=globalThis.FFL10n?.locale||'hu',active=new URLSearchParams(location.search).get('analysis');
   this.innerHTML='<header><h2>'+esc(tr('Üzlethálózati elemzések','Store network analyses','Filialnetzanalysen'))+'</h2><p>'+
-   esc(tr('Válassz önálló, szintetikus példát. A megnyitása nem módosítja a mentett pilotot.','Choose an independent synthetic example. Opening it does not change your saved pilot.','Wähle ein eigenständiges synthetisches Beispiel. Beim Öffnen bleibt dein gespeicherter Pilot unverändert.'))+'</p></header>'+
+   esc(tr('Válassz elemzést! A példák szimulált adatokon futnak, és nem módosítják a mentett háromnapos próbát.','Choose an independent synthetic example. Opening it does not change your saved pilot.','Wähle ein eigenständiges synthetisches Beispiel. Beim Öffnen bleibt dein gespeicherter Pilot unverändert.'))+'</p></header>'+
    '<nav aria-label="'+esc(tr('Elemzések','Analyses','Analysen'))+'">'+analysisLinks.map(([screen,id,hu,en,de,huNote,enNote,deNote])=>
     '<a data-analysis-link="'+id+'" '+(active===id?' aria-current="location"':'')+' href="?screen='+screen+'&amp;analysis='+id+'&amp;lang='+encodeURIComponent(lang)+'#analysis-'+id+'"><b>'+
     esc(tr(hu,en,de))+'</b><small>'+esc(tr(huNote,enNote,deNote))+'</small><span aria-hidden="true">→</span></a>').join('')+'</nav>';

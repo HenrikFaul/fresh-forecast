@@ -1,4 +1,5 @@
-import {CASES,basketComparison,promotionComparison} from './month-end.mjs?v=20261221-monthend1';
+import {storeLocation} from './store-locations.mjs';
+import {CASES,basketComparison,promotionComparison} from './month-end.mjs?v=20261222-copy1';
 import {LocalizedCase,tr,number,money,signed,escape} from './i18n-cases.mjs';
 const state={caseId:'mix',run:null};
 const ft=n=>money(n,2), diff=n=>(n>0?'+':'')+ft(n);
@@ -10,9 +11,9 @@ const explanation={
  REVIEW_CONTROLLED_TEST:['A következő lépés ellenőrzött bolti teszt, nem azonnali bevezetés.','The next step is a controlled store trial, not an immediate rollout.','Als Nächstes folgt ein kontrollierter Filialtest, keine sofortige Einführung.']
 };
 const labels={
- mix:['FF-07 · Változó hétköznap–hétvége arány','FF-07 · Changing weekday/weekend mix','FF-07 · Wechselnder Anteil von Wochentagen und Wochenenden'],
- signal:['FF-12 · Eltérés azonos súlyozás mellett','FF-12 · Difference remains with equal weights','FF-12 · Unterschied trotz gleicher Gewichtung'],
- missing:['FF-19 · Hiányos nyugtaadat','FF-19 · Missing receipt data','FF-19 · Unvollständige Kassenbondaten']
+ mix:[storeLocation('FF-07')+' · Változó hétköznap–hétvége arány',storeLocation('FF-07')+' · Changing weekday/weekend mix',storeLocation('FF-07')+' · Wechselnder Anteil von Wochentagen und Wochenenden'],
+ signal:[storeLocation('FF-12')+' · Eltérés azonos súlyozás mellett',storeLocation('FF-12')+' · Difference remains with equal weights',storeLocation('FF-12')+' · Unterschied trotz gleicher Gewichtung'],
+ missing:[storeLocation('FF-19')+' · Hiányos nyugtaadat',storeLocation('FF-19')+' · Missing receipt data',storeLocation('FF-19')+' · Unvollständige Kassenbondaten']
 };
 function line(parent,label,value){
  const row=document.createElement('div'), head=document.createElement('strong'), body=document.createElement('span');
@@ -27,9 +28,9 @@ customElements.define('ff-month-end',class extends LocalizedCase{
    review:tr('Hó végi akció: vezetői értékelés','Month-end promotion: decision review','Monatsendaktion: Entscheidung prüfen')
   }[view];
   this.innerHTML=`<details class="card ff-shift" ${view==='review'?'open':''}><summary>${title}</summary>
-   <p class="ff-shift-source">${tr('Szimulált minta, nem élő forgalom. Nem állít összefüggést fizetésnappal vagy életkorral. Nem változtatja meg a játék állását.','Simulated data, not live sales. It does not infer a payday or age effect and does not change your game state.','Simulierte Daten, keine tatsächlichen Umsätze. Daraus wird kein Einfluss von Zahltag oder Alter abgeleitet. Der Spielstand bleibt unverändert.')}</p>
-   ${view==='forecast'?`<label class="ff-shift-store">${tr('Mintabolt','Sample store','Beispielfiliale')}<select data-month="case">${Object.keys(CASES).map(k=>'<option value="'+k+'">'+escape(tr(...labels[k]))+'</option>').join('')}</select></label><p>${tr('Hasonlítsd össze a hó vége előtti 4–14. napot a hónap utolsó három napjával (budapesti idő szerint). Egy kosár egy teljes, fizetett nyugta. Az összevetésben azonos, 50–50 százalékos súlyt kapnak a hétköznapok és a hétvégék.','Compare days 4–14 before month-end with the last three calendar days (Budapest time). Each basket is one complete, paid receipt. The adjusted average gives weekdays and weekends equal weight.','Vergleichen Sie den 4. bis 14. Tag vor Monatsende mit den letzten drei Kalendertagen (Ortszeit Budapest). Ein Warenkorb entspricht einem vollständigen bezahlten Kassenbon. Für den Vergleich werden Wochentage und Wochenenden jeweils mit 50 Prozent gewichtet.')}</p>`:''}
-   ${view==='decision'?`<p>${tr('Az előrejelzési nézetben kiválasztott mintabolton próbálhatod ki az akciót. Mindkét változat ugyanannyi jogosult látogatóval számol. A kedvezmény az egységfedezetben, a kihelyezés költsége külön szerepel.','Try a promotion at the sample store selected in Forecast. Both scenarios assume the same number of eligible visitors. Unit contribution includes the discount; display costs are deducted separately.','Testen Sie die Aktion für die im Prognosebereich gewählte Beispielfiliale. Beide Varianten rechnen mit gleich vielen teilnahmeberechtigten Besuchern. Der Stückdeckungsbeitrag enthält bereits den Rabatt. Die Platzierungskosten werden separat abgezogen.')}</p><button class="btn btn-blue" type="button" data-month="run">${tr('Akciós próba futtatása','Run promotion trial','Aktionstest starten')}</button>`:''}
+   <p class="ff-shift-source">${tr('A helynevek valódiak, a bolti adatok szimuláltak. Ezekből nem lehet igazolni a fizetésnap vagy életkor hatását.','Real place names, fictional stores and sales data. It does not infer a payday or age effect and does not change your game state.','Reale Ortsnamen, fiktive Filialen und Umsatzdaten. Daraus wird kein Einfluss von Zahltag oder Alter abgeleitet. Der Spielstand bleibt unverändert.')}</p>
+   ${view==='forecast'?`<label class="ff-shift-store">${tr('Üzlet','Sample store','Beispielfiliale')}<select data-month="case">${Object.keys(CASES).map(k=>'<option value="'+k+'">'+escape(tr(...labels[k]))+'</option>').join('')}</select></label><p>${tr('Hasonlítsd össze a hó vége előtti 4–14. napot a hónap utolsó három napjával (budapesti idő szerint). Egy kosár egy teljes, fizetett nyugta. Az összevetésben azonos, 50–50 százalékos súlyt kapnak a hétköznapok és a hétvégék.','Compare days 4–14 before month-end with the last three calendar days (Budapest time). Each basket is one complete, paid receipt. The adjusted average gives weekdays and weekends equal weight.','Vergleichen Sie den 4. bis 14. Tag vor Monatsende mit den letzten drei Kalendertagen (Ortszeit Budapest). Ein Warenkorb entspricht einem vollständigen bezahlten Kassenbon. Für den Vergleich werden Wochentage und Wochenenden jeweils mit 50 Prozent gewichtet.')}</p>`:''}
+   ${view==='decision'?`<p>${tr('Próbáld ki az akciót az Előrejelzésben kiválasztott üzleten. Mindkét változat ugyanannyi érintett látogatóval számol. A kedvezmény csökkenti az egységenkénti fedezetet, a kihelyezés költségét külön vonjuk le.','Try a promotion at the sample store selected in Forecast. Both scenarios assume the same number of eligible visitors. Unit contribution includes the discount; display costs are deducted separately.','Testen Sie die Aktion für die im Prognosebereich gewählte Beispielfiliale. Beide Varianten rechnen mit gleich vielen teilnahmeberechtigten Besuchern. Der Stückdeckungsbeitrag enthält bereits den Rabatt. Die Platzierungskosten werden separat abgezogen.')}</p><button class="btn btn-blue" type="button" data-month="run">${tr('Akciós próba futtatása','Run promotion trial','Aktionstest starten')}</button>`:''}
    <p data-month="case-label"></p><p data-month="status" role="status"></p><div data-month="numbers" class="trace"></div>
    ${view==='review'?`<button class="btn btn-blue" type="button" data-month="export" hidden>${tr('Hó végi eredmény letöltése · JSON','Download month-end result · JSON','Monatsendergebnis herunterladen · JSON')}</button>`:''}
    </details>`;
@@ -38,7 +39,7 @@ customElements.define('ff-month-end',class extends LocalizedCase{
    const base=basketComparison(state.caseId), report=state.run;
    q('case-label').textContent=tr(...labels[state.caseId]);
    q('numbers').replaceChildren();
-   q('status').textContent=view==='forecast'?tr(...explanation[base.reason]):report?tr(...explanation[report.reason]):tr('Ehhez a mintabolthoz még nem futott le akciós próba.','No promotion trial has been run for this sample store.','Für diese Beispielfiliale wurde noch kein Aktionstest durchgeführt.');
+   q('status').textContent=view==='forecast'?tr(...explanation[base.reason]):report?tr(...explanation[report.reason]):tr('Ehhez az üzlethez még nem számoltunk akciós eredményt.','No promotion trial has been run for this sample store.','Für diese Beispielfiliale wurde noch kein Aktionstest durchgeführt.');
    if(view==='forecast'){
     const print=b=>b?ft(b.reference)+' → '+ft(b.monthEnd)+' ('+diff(b.delta)+')':tr('Nem számolható','Cannot be calculated','Nicht berechenbar');
     line(q('numbers'),tr('Nyers átlag','Raw average','Unbereinigter Durchschnitt'),print(base.raw));

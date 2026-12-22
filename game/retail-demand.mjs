@@ -1,5 +1,5 @@
 /** Descriptive diagnostics on a single, fictional receipt/footfall fixture. */
-import {makeRetailData,SAMPLE} from './retail-sample.mjs';
+import {makeRetailData,SAMPLE} from './retail-sample.mjs?v=20261222-copy1';
 let fixture;
 const data=()=>fixture??=(makeRetailData());
 export const VALUE_BANDS=Object.freeze([[0,2500],[2500,5000],[5000,7500],[7500,10000],[10000,null]].map(Object.freeze));

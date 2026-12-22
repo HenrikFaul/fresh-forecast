@@ -1,12 +1,13 @@
-import {POLICIES,locationComparison,shiftReceiptName,compare,receipt,basketProfile,verifyReceipt,MAX_RECEIPT_BYTES} from './decision-lab-engine.mjs?v=20261222-plan4';
+import {storeLocation} from './store-locations.mjs';
+import {POLICIES,locationComparison,shiftReceiptName,compare,receipt,basketProfile,verifyReceipt,MAX_RECEIPT_BYTES} from './decision-lab-engine.mjs?v=20261222-copy1';
 import {LocalizedCase,tr,number,percent,money,escape} from './i18n-cases.mjs';
 const seed=42;
 const labels={
- 'ff-07':['07 · Városi csomópont','07 · Urban transport hub','07 · Städtischer Verkehrsknoten'],
- 'ff-12':['12 · Lakónegyed','12 · Residential district','12 · Wohngebiet'],
- 'ff-25':['25 · Korlátozott műszak','25 · Limited staffing','25 · Begrenzte Personalbesetzung'],
- 'ff-26':['26 · Tervezett szünet','26 · Scheduled break','26 · Geplante Pause'],
- 'ff-19':['19 · Hiányos készletadat','19 · Incomplete stock data','19 · Unvollständige Bestandsdaten']
+ 'ff-07':['Közlekedési csomópont','Transport hub','Verkehrsknoten'],
+ 'ff-12':['Lakóövezet','Residential area','Wohngebiet'],
+ 'ff-25':['Korlátozott műszak','Limited staffing','Begrenzte Personalbesetzung'],
+ 'ff-26':['Tervezett szünet','Scheduled break','Geplante Pause'],
+ 'ff-19':['Hiányos készletadat','Incomplete stock data','Unvollständige Bestandsdaten']
 };
 const contexts={
  'ff-07':[['Fiktív átszállóhely, délutáni hullám','Fictional transport hub with an afternoon rush','Fiktiver Verkehrsknoten mit Nachmittagsandrang'],['Átszálló gyalogos forgalom','Foot traffic from transfers','Fußverkehr durch Umsteigende'],['Munka utáni bevásárlás','After-work shopping','Einkauf nach Feierabend']],
@@ -23,8 +24,8 @@ const choices={
 const products={
  bread:['Kenyér','Bread','Brot'],tomato:['Paradicsom','Tomatoes','Tomaten'],pasta:['Tészta','Pasta','Nudeln'],sauce:['Paradicsomszósz','Tomato sauce','Tomatensoße'],milk:['Tej','Milk','Milch']
 };
-const storeOptions=()=>Object.entries(labels).map(([id,label])=>'<option value="'+id+'">'+escape(tr(...label))+'</option>').join('');
-const storeLabel=id=>tr(...labels[id]);
+const storeOptions=()=>Object.entries(labels).map(([id,label])=>'<option value="'+id+'">'+escape(storeLocation(id)+' · '+tr(...label))+'</option>').join('');
+const storeLabel=id=>storeLocation(id)+' · '+tr(...labels[id]);
 
 const scenario={store:'ff-07',reference:'ff-12',policy:'cashier'};
 const replayCopy={
@@ -43,11 +44,11 @@ customElements.define('ff-shift-panel',class extends LocalizedCase {
   paintCase(){
     const node=this;
     const decision=node.getAttribute('view')==='decision';
-    const common=`<label class="ff-shift-store">${tr("Mintabolt","Sample store","Beispielfiliale")}<select data-shift="store">
+    const common=`<label class="ff-shift-store">${tr("Üzlet","Sample store","Beispielfiliale")}<select data-shift="store">
       ${storeOptions()}
     </select></label>`;
-    node.innerHTML=`<details class="card ff-shift" open><summary>${decision?tr('Péntek 16:00: kasszát nyissunk vagy töltsünk polcot?','Friday at 16:00: open a checkout or restock?','Freitag, 16 Uhr: Kasse öffnen oder Regale auffüllen?'):tr('Péntek 16:00: hol nagyobb a bolti csúcs?','Friday at 16:00: which store gets busier?','Freitag, 16 Uhr: Welche Filiale hat mehr Andrang?')}</summary>
-      <p class="ff-shift-source">${tr('Szimulált délután, 15:15–17:15. A próba nem változtat a játék előrejelzésén, rendelésén vagy műszakján.','Simulated afternoon, 15:15–17:15. This trial does not change your forecast, order or shift in the game.','Simulierter Nachmittag, 15:15–17:15 Uhr. Der Versuch ändert im Spiel weder Prognose noch Bestellung oder Schicht.')}</p>
+    node.innerHTML=`<details class="card ff-shift" open><summary>${decision?tr('Péntek 16:00: kasszát nyissunk vagy töltsünk polcot?','Friday at 16:00: open a checkout or restock?','Freitag, 16 Uhr: Kasse öffnen oder Regale auffüllen?'):tr('Péntek 16:00: melyik üzlet forgalmasabb?','Friday at 16:00: which store gets busier?','Freitag, 16 Uhr: Welche Filiale hat mehr Andrang?')}</summary>
+      <p class="ff-shift-source">${tr('15:15–17:15 közötti bolti próba. Valódi helyneveket használunk, a bolti adatok szimuláltak. A próba nem módosítja a háromnapos bemutató előrejelzését, rendelését vagy műszakját.','Simulated afternoon, 15:15–17:15. Real place names, fictional stores and data. This trial does not change your forecast, order or shift in the game.','Simulierter Nachmittag, 15:15–17:15 Uhr. Reale Ortsnamen, fiktive Filialen und Daten. Der Versuch ändert im Spiel weder Prognose noch Bestellung oder Schicht.')}</p>
       ${common}${decision?`
       <fieldset class="choices"><legend>${tr("Szabadon átcsoportosítható munkaidő: 30 perc","You can reassign up to 30 minutes of staff time","Bis zu 30 Minuten Personalzeit stehen zur Verfügung")}</legend>
         <label><input type="radio" name="ff-shift-policy" value="cashier"> ${tr(...choices.cashier[0])} <small>16:00–16:30</small></label>
@@ -59,28 +60,27 @@ customElements.define('ff-shift-panel',class extends LocalizedCase {
       <p data-shift="scope" class="ff-shift-source"></p>
       <details data-shift="basket-insights" hidden><summary>${tr("Kosarak és műszak alakulása","Basket values and shift activity","Warenkorbwerte und Schichtverlauf")}</summary>
        <div data-shift="basket-summary" class="trace"></div><p data-shift="basket-pairs"></p>
-       <p class="ff-shift-source">${tr("Együtt vásárolt termékek, nem oksági állítás.","Items purchased together; this does not prove that one purchase caused the other.","Gemeinsam gekaufte Artikel. Daraus lässt sich keine Ursache ableiten.")}</p><div data-shift="ops-slots" class="trace"></div></details>
+       <p class="ff-shift-source">${tr("Ezek a termékek gyakran kerülnek egy kosárba; az okát ebből nem tudjuk meg.","Items purchased together; this does not prove that one purchase caused the other.","Gemeinsam gekaufte Artikel. Daraus lässt sich keine Ursache ableiten.")}</p><div data-shift="ops-slots" class="trace"></div></details>
       <details id="analysis-replay" ${new URLSearchParams(location.search).get('analysis')==='replay'?'open':''}><summary>${tr("Számítás és ellenőrzés","Calculation and evidence","Berechnung und Belege")}</summary><div data-shift="trace" class="trace"></div>
        <dl><dt>${tr("Soridő P90","Checkout wait · P90","Kassenwartezeit · P90")}</dt><dd>${tr("A fizető vásárlók nagyjából 90%-a eddig vagy ennél rövidebb ideig várt a kiszolgálás kezdetéig.","Around 90% of paying shoppers waited this long or less before checkout service began.","Rund 90 % der zahlenden Kunden warteten höchstens so lange, bis sie an der Kasse bedient wurden.")}</dd>
-       <dt>${tr("Elérhetőség","Availability","Verfügbarkeit")}</dt><dd>${tr("Az azonnal megtalált kért egységek aránya; a helyettesítés külön tétel.","Share of requested units found in stock immediately. Substitutes are counted separately.","Anteil der gewünschten Stücke, die sofort verfügbar waren. Ersatzartikel werden separat gezählt.")}</dd>
-       <dt>${tr("Nettó hozzájárulás","Net contribution","Nettodeckungsbeitrag")}</dt><dd>${tr("Nyugtabevétel mínusz beszerzés és többletmunka; nem üzleti profit.","Sales on paid receipts less product and extra labour costs. This is not store profit.","Umsatz aus bezahlten Kassenbons abzüglich Wareneinsatz und zusätzlicher Personalkosten. Kein Filialgewinn.")}</dd></dl>
+       <dt>${tr("Elérhetőség","Availability","Verfügbarkeit")}</dt><dd>${tr("Az igényelt termékmennyiségből ennyi volt azonnal elérhető. A helyettesítő terméket külön számoljuk.","Share of requested units found in stock immediately. Substitutes are counted separately.","Anteil der gewünschten Stücke, die sofort verfügbar waren. Ersatzartikel werden separat gezählt.")}</dd>
+       <dt>${tr("Nettó hozzájárulás","Net contribution","Nettodeckungsbeitrag")}</dt><dd>${tr("A fizetett vásárlások bevételéből levonjuk az áru beszerzési költségét és a többletmunka költségét. Ez nem az áruház teljes nyeresége.","Sales on paid receipts less product and extra labour costs. This is not store profit.","Umsatz aus bezahlten Kassenbons abzüglich Wareneinsatz und zusätzlicher Personalkosten. Kein Filialgewinn.")}</dd></dl>
        <p data-shift="provenance" class="ff-shift-source"></p>
        <button class="btn btn-blue" type="button" data-shift="export">${tr("Futás letöltése · JSON","Download run · JSON","Simulationslauf herunterladen · JSON")}</button>
        <label class="ff-shift-store">${tr("Letöltött futás ellenőrzése","Check a downloaded run","Heruntergeladenen Lauf prüfen")}
          <input data-shift="replay-file" type="file" accept=".json,application/json" style="max-width:100%">
        </label>
        <p data-shift="replay-result" aria-live="polite"></p>
-       <p class="ff-shift-source">${tr("A fájl helyben marad, az ellenőrzés a böngészőben fut. Az egyezés nem hitelesíti a fájl eredetét, és nem igazol éles bolti eredményt.","The file stays on this device. The browser reruns the trial locally. A match does not authenticate the file or validate results from a real store.","Die Datei bleibt auf diesem Gerät. Der Browser berechnet den Lauf lokal neu. Eine Übereinstimmung bestätigt weder die Herkunft der Datei noch Ergebnisse einer realen Filiale.")}</p></details>
+       <p class="ff-shift-source">${tr("Az ellenőrzéshez nem kell feltölteni a fájlt: minden számítás a böngésződben történik. Az egyezés a számítás megismételhetőségét jelzi, nem a fájl eredetét vagy egy valós áruház eredményét.","The file stays on this device. The browser reruns the trial locally. A match does not authenticate the file or validate results from a real store.","Die Datei bleibt auf diesem Gerät. Der Browser berechnet den Lauf lokal neu. Eine Übereinstimmung bestätigt weder die Herkunft der Datei noch Ergebnisse einer realen Filiale.")}</p></details>
       `:`
       <label class="ff-shift-store">${tr("Összehasonlított bolt","Comparison store","Vergleichsfiliale")}<select data-shift="reference">
-        <option value="ff-07">07 · Városi csomópont</option><option value="ff-12">12 · Lakónegyed</option>
-        <option value="ff-25">25 · Korlátozott műszak</option><option value="ff-19">19 · Hiányos adatok</option>
+        ${storeOptions()}
       </select></label>
       <p><b data-shift="catchment"></b> · <span data-shift="drivers"></span></p>
       <p data-shift="axis" class="ff-shift-source"></p>
       <div data-shift="chart" class="chart" aria-label="${tr("Negyedórás szintetikus látogatószám","Simulated visitor count per 15 minutes","Simulierte Besucherzahl je 15 Minuten")}"></div>
       <div data-shift="locations" class="trace"></div>
-      <p class="ff-shift-source">${tr("Negyedórás P90, boltonként 21 szintetikus próba. Kék: kiválasztott mintabolt; narancs: összehasonlított bolt. A kártyák azonos plusz kasszás tervet hasonlítanak az adott bolt alapműszakához. A lokáció forgatókönyv-bemenet, nem mért hatás. A műszakváltozatok a következő, meglévő döntési képernyőn érhetők el.","P90 per 15 minutes, based on 21 simulated runs per store. Blue: sample store. Orange: comparison store. Each card compares the same extra-checkout plan with that store’s own baseline. Location is a scenario input, not a measured effect. Try other plans in Decisions.","P90 je 15 Minuten, berechnet aus 21 Simulationsläufen pro Filiale. Blau: Beispielfiliale. Orange: Vergleichsfiliale. Jede Karte vergleicht dieselbe Zusatzkasse mit der Grundbesetzung der jeweiligen Filiale. Der Standort ist eine Annahme der Simulation, kein gemessener Effekt. Weitere Schichtpläne findest du unter Entscheidungen.")}</p>
+      <p class="ff-shift-source">${tr("Negyedórás P90, üzletenként 21 szimuláció alapján. Kék: kiválasztott üzlet; narancssárga: összehasonlított üzlet. A kártyák azt mutatják, mi történik egy plusz pénztár megnyitásakor az eredeti beosztáshoz képest. A helyszín csak a példa egyik feltétele, nem valós forgalmi mérés. A műszakterveket a Döntések oldalon próbálhatod ki.","P90 per 15 minutes, based on 21 simulated runs per store. Blue: sample store. Orange: comparison store. Each card compares the same extra-checkout plan with that store’s own baseline. Location is a scenario input, not a measured effect. Try other plans in Decisions.","P90 je 15 Minuten, berechnet aus 21 Simulationsläufen pro Filiale. Blau: Beispielfiliale. Orange: Vergleichsfiliale. Jede Karte vergleicht dieselbe Zusatzkasse mit der Grundbesetzung der jeweiligen Filiale. Der Standort ist eine Annahme der Simulation, kein gemessener Effekt. Weitere Schichtpläne findest du unter Entscheidungen.")}</p>
       `}</details>`;
     const $=(key)=>node.querySelector('[data-shift="'+key+'"]');
 
@@ -148,7 +148,7 @@ function showBaskets(result) {
   }
   const pair=b.links[0], sku=(id)=>products[id]?tr(...products[id]):id;
   $('basket-pairs').textContent=pair?
-    tr('Leggyakoribb megjelenített pár: ','Top displayed pair: ','Häufigstes angezeigtes Paar: ')+sku(pair.left)+' + '+sku(pair.right)+' · '+number(pair.joint)+' / '+number(b.n)+tr(' fizetett kosár · lift ',' paid baskets · lift ',' bezahlte Warenkörbe · Lift ')+fmt(pair.lift,'times')+'.':
+    tr('Leggyakrabban együtt vásárolt termékek: ','Top displayed pair: ','Häufigstes angezeigtes Paar: ')+sku(pair.left)+' + '+sku(pair.right)+' · '+number(pair.joint)+' / '+number(b.n)+tr(' fizetett kosár · lift ',' paid baskets · lift ',' bezahlte Warenkörbe · Lift ')+fmt(pair.lift,'times')+'.':
     tr('A termékpárokhoz legalább 30 fizetett kosár és 10 közös előfordulás kell.','Product pairs require at least 30 paid baskets and 10 joint purchases.','Artikelpaare benötigen mindestens 30 bezahlte Warenkörbe und 10 gemeinsame Käufe.');
   for(const row of result.reviewed){
     const d=el('div'); d.append(el('strong',row.time),el('small',number(row.availableTills)+tr(' kassza',' open checkouts',' offene Kassen')),el('small',number(row.queueLength)+tr(' várakozó',' waiting shoppers',' Wartende')));slots.append(d);
@@ -165,9 +165,9 @@ function render(){
     ' · '+tr('Kiadás: ','Build: ','Version: ')+(proof.build||'—');
   $('export').disabled=!proof.build;
   $('staff-context').textContent=store==='ff-26'?tr('A szimulált munkatárs szünete 16:20–16:30. A szünetre nem tervezhető feladat.','The simulated worker takes a break from 16:20 to 16:30. No task can be scheduled during the break.','Die simulierte Kraft hat von 16:20 bis 16:30 Uhr Pause. In dieser Zeit kann ihr keine Aufgabe zugeteilt werden.'):
-    store==='ff-19'?tr('A példa nem igazolja az átirányítható munkaidőt.','This example does not verify how much staff time can be reassigned.','In diesem Beispiel ist die verfügbare Personalzeit nicht bestätigt.'):
-    store==='ff-25'?tr('Csak árufeltöltésre irányítható át munkatárs.','A worker can be reassigned to restocking only.','Eine Kraft kann nur zum Auffüllen der Regale eingesetzt werden.'):
-    tr('Egy szimulált munkatárs idejét osztod be, aki kasszázhat és árut is tölthet.','You are scheduling one simulated worker who can operate a checkout and restock shelves.','Du planst den Einsatz einer simulierten Kraft, die kassieren und Regale auffüllen kann.');
+    store==='ff-19'?tr('Nem áll rendelkezésre elegendő adat arról, mennyi munkaidő osztható át.','This example does not verify how much staff time can be reassigned.','In diesem Beispiel ist die verfügbare Personalzeit nicht bestätigt.'):
+    store==='ff-25'?tr('Az átcsoportosítható munkatárs csak árufeltöltést végezhet.','A worker can be reassigned to restocking only.','Eine Kraft kann nur zum Auffüllen der Regale eingesetzt werden.'):
+    tr('Egy munkatárs idejét oszthatod el a pénztár és a polcfeltöltés között.','You are scheduling one simulated worker who can operate a checkout and restock shelves.','Du planst den Einsatz einer simulierten Kraft, die kassieren und Regale auffüllen kann.');
   $('metrics').replaceChildren();$('trace').replaceChildren();$('scope').textContent='';
   const status=$('decision-status');
   const held=current.status!=='READY';
@@ -177,13 +177,13 @@ function render(){
     const reason=current.alternative.reason||current.baseline.reason;
     const reasons={
       HOLD_STALE_STOCK:[tr('készletadat','stock data','Bestandsdaten'),tr('A készletadat nem elég friss. Az érkezési grafikon csak szimulált példa.','Stock data is not recent enough. The arrivals chart only shows simulated example values.','Die Bestandsdaten sind nicht aktuell genug. Das Diagramm zeigt nur simulierte Ankünfte.')],
-      HOLD_NO_CASHIER_CERTIFICATION:[tr('műszakkorlát','staffing constraint','Personalengpass'),tr('Nincs átirányítható kasszás. A korábbi feltöltést külön kipróbálhatod.','No cashier can be reassigned. You can still try earlier restocking.','Keine Kassenkraft kann umgesetzt werden. Du kannst aber die frühere Regalauffüllung ausprobieren.')],
+      HOLD_NO_CASHIER_CERTIFICATION:[tr('műszakkorlát','staffing constraint','Personalengpass'),tr('Nem áll rendelkezésre plusz pénztáros. Próbáld ki inkább a korábbi árufeltöltést.','No cashier can be reassigned. You can still try earlier restocking.','Keine Kassenkraft kann umgesetzt werden. Du kannst aber die frühere Regalauffüllung ausprobieren.')],
       HOLD_STAFF_BREAK:[tr('munkaközi szünet','staff break','Arbeitspause'),tr('A plusz kassza nyitása átfed a 16:20–16:30 közötti szünettel. A megosztott terv kasszája 16:18-kor zár.','The extra checkout overlaps the 16:20–16:30 break. The split plan closes its extra checkout at 16:18.','Die zusätzliche Kasse überschneidet sich mit der Pause von 16:20 bis 16:30 Uhr. Beim geteilten Personaleinsatz schließt sie um 16:18 Uhr.')],
       HOLD_STAFF_CAPACITY:[tr('munkaidőkorlát','staff-time limit','Personaleinsatzgrenze'),tr('A terv több munkaidőt igényel, mint amennyi rendelkezésre áll.','The plan needs more staff time than is available.','Der Plan erfordert mehr Personalzeit als verfügbar ist.')]
     };
     const [stage,explanation]=reasons[reason]||[tr('nem végrehajtható terv','infeasible plan','Nicht umsetzbarer Plan'),tr('A változat nem futtatható.','This option cannot run.','Diese Variante kann nicht simuliert werden.')];
     status.textContent=tr('Nincs ajánlás: ','No recommendation: ','Keine Empfehlung: ')+explanation;
-    const n=el('div');n.append(el('strong',tr('Felfüggesztve','On hold','Zurückgestellt')+' · '+stage),el('span',tr('Ehhez a változathoz nincs összehasonlítható mutató.','No comparable metrics for this option.','Für diese Variante gibt es keine vergleichbaren Kennzahlen.')));
+    const n=el('div');n.append(el('strong',tr('Felfüggesztve','On hold','Zurückgestellt')+' · '+stage),el('span',tr('Ez a beosztás nem értékelhető, így nincs összehasonlítható eredménye.','No comparable metrics for this option.','Für diese Variante gibt es keine vergleichbaren Kennzahlen.')));
     $('trace').append(n);return;
   }
   const a=current.baseline.metrics,b=current.alternative.metrics,d=current.difference;
@@ -198,7 +198,7 @@ function render(){
     [tr('Helyettesített egység','Substituted units','Ersetzte Stücke'),'substitutes']].map(([label,key])=>label+': '+number(a[key])+' → '+number(b[key])).join(' · ');
   for(const [title,description] of [
     [tr('01 · Bemenet','01 · Inputs','01 · Eingaben'),tr('Fiktív bolttípus, negyedórás érkezések, öt modellezett termék. Rögzített véletlenmag: ','Fictional store type, arrivals in 15-minute slots, five modelled products. Fixed random seed: ','Fiktiver Filialtyp, Ankünfte je 15 Minuten, fünf modellierte Produkte. Fester Zufallsstartwert: ')+seed+'.'],
-    [tr('02 · Műszakterv','02 · Shift plan','02 · Schichtplan'),tr(...copy[0])+' · '+p.flexibleMinutes+tr(' / 30 perc. A forgalom és a kosarak bemenete azonos.',' / 30 min. Traffic and basket inputs are identical.',' / 30 Min. Besucherandrang und Warenkörbe sind als Eingaben identisch.')],
+    [tr('02 · Műszakterv','02 · Shift plan','02 · Schichtplan'),tr(...copy[0])+' · '+p.flexibleMinutes+tr(' / 30 perc. Mindkét beosztást azonos látogatószámmal és vásárlási igényekkel számoltuk ki.',' / 30 min. Traffic and basket inputs are identical.',' / 30 Min. Besucherandrang und Warenkörbe sind als Eingaben identisch.')],
     [tr('03 · Számítás','03 · Calculation','03 · Berechnung'),current.alternative.runId+' · '+tr('Minden nyugtát egyszer számolunk el, tételenkénti bevétellel és beszerzési költséggel.','Each receipt counted once, with line-level revenue and product cost.','Jeder Kassenbon zählt einmal, mit Umsatz und Wareneinsatz je Position.')]
   ]){
     const n=el('div');n.append(el('strong',title),el('span',description));$('trace').append(n);

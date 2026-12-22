@@ -36,12 +36,16 @@ try {
    const copy=authored[lang];
    if(!screen){
     assert.equal(await main.locator('.app-titlebar').count(),1);
+    assert.equal(await main.locator('.app-title').textContent(),'Lidl - Data & Ai Specialist job application  - Faul Henrik - 2026.12.22.');
+    assert.equal(await main.locator('.app-title-sub').count(),0);
     assert.match(await main.locator('.hero-art .frame > img').getAttribute('src'),/key-art-store/);
     const menu=p.locator('#ff-language');
     for(const trial of ['de','hu','en',lang]){
      await menu.selectOption(trial);
      assert.equal(await p.locator('html').getAttribute('lang'),trial);
      assert.equal(await main.locator('.app-titlebar').count(),1);
+    assert.equal(await main.locator('.app-title').textContent(),'Lidl - Data & Ai Specialist job application  - Faul Henrik - 2026.12.22.');
+    assert.equal(await main.locator('.app-title-sub').count(),0);
     }
    }
    if(screen==='livestore'||screen==='store')assert.equal(await main.locator('.live-dot').first().textContent(),copy.live);
@@ -51,7 +55,14 @@ try {
     assert.ok(briefing.includes(copy.ticker),lang);
     assert.ok(briefing.includes(copy.difficulty),lang);
    }
-   if(screen==='dashboard')assert.ok((await main.textContent()).includes(copy.incident),lang);
+   if(screen==='dashboard'){
+    const dashboard=await main.textContent();
+    assert.ok(dashboard.includes(copy.incident),lang);
+    if(lang!=='en'){
+     assert.doesNotMatch(dashboard,/is in today’s profit|Pilot security score:/);
+     assert.ok(dashboard.includes(lang==='hu'?'Biztonsági pontszám:':'Sicherheitspunktzahl:'),lang);
+    }
+   }
    if(screen==='ops'){
     assert.match(await main.textContent(),/GET \/api\/health|GET[\s\S]*\/api\/health/);
     assert.equal(await p.evaluate(()=>FFL10n.t('simulate_day')),'simulate_day');

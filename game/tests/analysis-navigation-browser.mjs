@@ -34,6 +34,9 @@ try{
    assert.equal(await index.locator('[data-analysis-link]').count(),10);
    assert.equal(await index.locator('[data-analysis-link=traffic] b').innerText(),labels[lang][1]);
    assert.equal(await index.locator('[data-analysis-link=replay] b').innerText(),labels[lang][2]);
+   if(lang==='hu')assert.equal(await index.locator('[data-analysis-link=mix] b').innerText(),'A kosarak összetétele');
+   assert.equal(await page.locator('.app-title').textContent(),'Lidl - Data & Ai Specialist job application  - Faul Henrik - 2026.12.22.');
+   assert.equal(await page.locator('.app-title-sub').count(),0);
    assert.equal(await page.locator('.hero-art .frame > img').count(),1,'approved hero remains');
    // Normal menu entry, then all cards through their UI links.
    await page.locator('.nav-more > summary').click();
@@ -51,6 +54,17 @@ try{
       const r=target.getBoundingClientRect(),h=document.querySelector('.topbar').getBoundingClientRect().bottom;
       return r.top>=h-4&&r.top<Math.min(innerHeight-10,h+220)&&(target.tagName!=='DETAILS'||target.open);
     },id,{timeout:10000});
+    const namesById={'FF-07':'Budapest – Örs vezér tere','FF-12':'Budapest – Gazdagrét','FF-19':'Budapest – Váci út','FF-23':'Dunakeszi – Fóti út','FF-25':'Budapest – Kelenföld','FF-26':'Budapest – Újpest-központ'};
+    const selector={traffic:'[data-config=store]',coverage:'[data-geo=a]',mix:'[data-seg-key=mixStore]',month:'[data-seg-key=store]',baskets:'[data-config=store]',bundle:'[data-recipe-store]',promotion:'[data-seg-key=store]',friday:'[data-shift=store]'}[id];
+    if(selector){
+     const options=await target.locator(selector+' option').evaluateAll(nodes=>nodes.map(n=>[n.value,n.textContent]));
+     assert.ok(options.some(([value])=>value.toUpperCase()==='FF-07'));
+     for(const [value,name] of options){
+      if(!namesById[value.toUpperCase()])continue;
+      assert.ok(name.startsWith(namesById[value.toUpperCase()]),id+' '+lang+' '+name);
+      assert.ok(!/^FF-\d+/i.test(name),'model ID is not a primary label');
+     }
+    }
     assert.equal(await saved(),original,'saved pilot must stay byte-for-byte unchanged');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no horizontal page overflow: '+id+' '+lang+' '+width);
     await checkPublic();
