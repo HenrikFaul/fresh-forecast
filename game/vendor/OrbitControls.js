@@ -414,6 +414,7 @@ class OrbitControls extends EventDispatcher {
 
 			scope.domElement.removeEventListener( 'pointerdown', onPointerDown );
 			scope.domElement.removeEventListener( 'pointercancel', onPointerUp );
+			scope.domElement.removeEventListener( 'lostpointercapture', onPointerUp );
 			scope.domElement.removeEventListener( 'wheel', onMouseWheel );
 
 			scope.domElement.removeEventListener( 'pointermove', onPointerMove );
@@ -991,12 +992,18 @@ class OrbitControls extends EventDispatcher {
 		// event handlers - FSM: listen for events and reset state
 		//
 
+		let pointerType = null;
+
 		function onPointerDown( event ) {
 
 			if ( scope.enabled === false ) return;
 
+			// A mouse/pen drag and a touch gesture cannot share pointer positions.
+			if ( pointers.includes( event.pointerId ) || ( pointers.length && pointerType !== event.pointerType ) ) return;
+
 			if ( pointers.length === 0 ) {
 
+				pointerType = event.pointerType;
 				scope.domElement.setPointerCapture( event.pointerId );
 
 				scope.domElement.addEventListener( 'pointermove', onPointerMove );
@@ -1022,7 +1029,7 @@ class OrbitControls extends EventDispatcher {
 
 		function onPointerMove( event ) {
 
-			if ( scope.enabled === false ) return;
+			if ( scope.enabled === false || !pointers.includes( event.pointerId ) ) return;
 
 			if ( event.pointerType === 'touch' ) {
 
@@ -1038,11 +1045,13 @@ class OrbitControls extends EventDispatcher {
 
 		function onPointerUp( event ) {
 
+			if ( !pointers.includes( event.pointerId ) ) return;
 			removePointer( event );
 
 			if ( pointers.length === 0 ) {
 
-				scope.domElement.releasePointerCapture( event.pointerId );
+				pointerType = null;
+				if ( scope.domElement.hasPointerCapture( event.pointerId ) ) scope.domElement.releasePointerCapture( event.pointerId );
 
 				scope.domElement.removeEventListener( 'pointermove', onPointerMove );
 				scope.domElement.removeEventListener( 'pointerup', onPointerUp );
@@ -1404,6 +1413,7 @@ class OrbitControls extends EventDispatcher {
 
 		scope.domElement.addEventListener( 'pointerdown', onPointerDown );
 		scope.domElement.addEventListener( 'pointercancel', onPointerUp );
+		scope.domElement.addEventListener( 'lostpointercapture', onPointerUp );
 		scope.domElement.addEventListener( 'wheel', onMouseWheel, { passive: false } );
 
 		// force an update at start

@@ -2127,26 +2127,40 @@ function installZoomHandlers(canvas){
   // Pinch: track two pointers ourselves (OrbitControls zoom is off);
   // ratio of finger distance drives the same smooth target.
   const pts=new Map();let pinchDist=0;
-  const onDown=e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const rebase=()=>{
+    if(pts.size!==2){pinchDist=0;return;}
+    const [a,b]=pts.values();
+    pinchDist=Math.hypot(a.x-b.x,a.y-b.y);
+  };
+  const clear=()=>{pts.clear();pinchDist=0;};
+  const hide=()=>{if(document.hidden)clear();};
+  const onDown=e=>{
     if(e.button===2||e.button===1)zoomTarget.focus=null; // manual pan wins
-    if(pts.size===2){const a=[...pts.values()];
-      pinchDist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);}};
-  const onMove=e=>{if(!pts.has(e.pointerId))return;
+    if(e.pointerType!=='touch')return;
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});rebase();
+  };
+  const onMove=e=>{
+    if(!pts.has(e.pointerId))return;
     pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(pts.size===2&&pinchDist>0){const a=[...pts.values()];
-      const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
-      if(d>0){zoomBy(pinchDist/d,(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2,canvas);
-        pinchDist=d;}}};
-  const onUp=e=>{pts.delete(e.pointerId);if(pts.size<2)pinchDist=0;};
+    if(pts.size!==2)return;
+    const [a,b]=pts.values(),d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d>0&&pinchDist>0)zoomBy(pinchDist/d,(a.x+b.x)/2,(a.y+b.y)/2,canvas);
+    pinchDist=d;
+  };
+  const onUp=e=>{if(pts.delete(e.pointerId))rebase();};
   canvas.addEventListener('pointerdown',onDown);
   canvas.addEventListener('pointermove',onMove);
-  canvas.addEventListener('pointerup',onUp);
-  canvas.addEventListener('pointercancel',onUp);
-  zoomCleanup=()=>{canvas.removeEventListener('wheel',onWheel);
+  const endEvents=['pointerup','pointercancel','lostpointercapture'];
+  endEvents.forEach(type=>canvas.addEventListener(type,onUp));
+  window.addEventListener('blur',clear);
+  document.addEventListener('visibilitychange',hide);
+  zoomCleanup=()=>{clear();canvas.removeEventListener('wheel',onWheel);
     canvas.removeEventListener('pointerdown',onDown);
     canvas.removeEventListener('pointermove',onMove);
-    canvas.removeEventListener('pointerup',onUp);
-    canvas.removeEventListener('pointercancel',onUp);};
+    endEvents.forEach(type=>canvas.removeEventListener(type,onUp));
+    window.removeEventListener('blur',clear);
+    document.removeEventListener('visibilitychange',hide);
+  };
 }
 function updateWallFade(dt){
   if(!camera||!controls)return;
@@ -2214,7 +2228,8 @@ function projectLabels(stage){
     el.style.top=((-_v.y*0.5+0.5)*r.height)+'px';
     if(el.textContent!==a.bubble)el.textContent='💬 '+a.bubble;});
 }
-let keyHandler=null,resizeObs=null,labelWrap=null;
+let keyboardCleanup=null,resizeObs=null,labelWrap=null;
+const CAMERA_KEYS=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','q','e','r','f']);
 function start(canvas,simObj,hooksObj){
   stop();
   sim=simObj;hooks=hooksObj;rng=mulberry(hooks.seed||12345);
@@ -2253,9 +2268,31 @@ function start(canvas,simObj,hooksObj){
   resize();resizeObs=new ResizeObserver(resize);resizeObs.observe(stage);
   // keyboard: WASD/arrows pan, Q/E rotate, R/F zoom
   const keys=new Set();
-  keyHandler=e=>{if(e.type==='keydown')keys.add(e.key.toLowerCase());else keys.delete(e.key.toLowerCase());};
-  canvas.addEventListener('keydown',keyHandler);canvas.addEventListener('keyup',keyHandler);
-  canvas.addEventListener('pointerdown',()=>canvas.focus());
+  const clearKeys=()=>keys.clear();
+  const hideKeys=()=>{if(document.hidden)clearKeys();};
+  const keyHandler=e=>{
+    const key=e.key.toLowerCase();
+    if(!CAMERA_KEYS.has(key))return;
+    if(e.type==='keyup'){keys.delete(key);return;}
+    if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+    e.preventDefault();keys.add(key);
+  };
+  const focusCanvas=()=>canvas.focus({preventScroll:true});
+  canvas.addEventListener('keydown',keyHandler);
+  window.addEventListener('keyup',keyHandler);
+  canvas.addEventListener('blur',clearKeys);
+  window.addEventListener('blur',clearKeys);
+  document.addEventListener('visibilitychange',hideKeys);
+  canvas.addEventListener('pointerdown',focusCanvas);
+  keyboardCleanup=()=>{
+    clearKeys();
+    canvas.removeEventListener('keydown',keyHandler);
+    window.removeEventListener('keyup',keyHandler);
+    canvas.removeEventListener('blur',clearKeys);
+    window.removeEventListener('blur',clearKeys);
+    document.removeEventListener('visibilitychange',hideKeys);
+    canvas.removeEventListener('pointerdown',focusCanvas);
+  };
   // staff + initial customers
   for(let i=0;i<4;i++){const a=spawnAgent('staff','cashier',i,TILLS[i]+1.78,11.2);a.state='staff';}
   for(let i=0;i<3;i++){const a=spawnAgent('staff','restocker',i,-20.5+i*1.2,-10.5);a.state='staff';}
@@ -2369,6 +2406,7 @@ function stop(){
   if(resizeObs)resizeObs.disconnect();resizeObs=null;
   if(labelWrap)labelWrap.remove();labelWrap=null;
   if(compassEl)compassEl.remove();compassEl=null;compassNeedle=null;compassText=null;
+  if(keyboardCleanup)keyboardCleanup();keyboardCleanup=null;
   if(zoomCleanup)zoomCleanup();zoomCleanup=null;zoomTarget={dist:null,focus:null};
   if(controls)controls.dispose();controls=null;
   disposeScene();

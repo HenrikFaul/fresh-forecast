@@ -7,7 +7,7 @@
   var params = new URLSearchParams(location.search);
   var L = window.FFL10n, tr = function(text){ return L ? L.t(text) : text; };
   var ASSET_V = '?v=20261221-locations1';
-  var FF_VERSION = '20261222-plan4';
+  var FF_VERSION = '20261222-debug5';
   document.documentElement.dataset.ffBuild = FF_VERSION;
   /* Version check: if server has newer build than this cached app.js,
      reload once (guards against stale Samsung Internet cache). */
@@ -1806,7 +1806,7 @@
        older Samsung Internet lacks importmap and silently fell back). */
     (window.FF3D ? Promise.resolve() : new Promise(function (resolve, reject) {
       var sc = document.createElement('script');
-      sc.src = 'store3d.bundle.js?v=20261221-debug4' + (opts.retry ? '&r=' + Date.now() : '');
+      sc.src = 'store3d.bundle.js?v=20261222-debug5' + (opts.retry ? '&r=' + Date.now() : '');
       sc.onload = resolve;
       sc.onerror = function () { sc.remove(); reject(new Error('store3d.bundle.js failed to load')); };
       document.head.appendChild(sc);
