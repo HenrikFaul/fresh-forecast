@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateForecast,compare,run,receipt,verifyReceipt,MAX_RECEIPT_BYTES,basketProfile,PRODUCTS,SLOT_NAMES} from '../decision-lab-engine.mjs';
+import {staffConstraint,generateForecast,compare,run,receipt,verifyReceipt,MAX_RECEIPT_BYTES,basketProfile,PRODUCTS,SLOT_NAMES} from '../decision-lab-engine.mjs';
 test('same fixture replay is identical, policy changes only measured outcomes',()=>{
  const a=compare('ff-07',42,'cashier'), b=compare('ff-07',42,'cashier');
  assert.deepEqual(a,b);assert.equal(a.status,'READY');
@@ -51,7 +51,7 @@ test('qualified cashier constraint blocks only plans that require the extra cash
 test('FF-205/410: independent same-build replay checks canonical setup, KPIs and every receipt',()=>{
  const build='build-example-r1', actual=compare('ff-07',42,'cashier');
  const normal=receipt(actual,build);
- assert.equal(normal.comparisonId,'friday-fixture-1-ff-07-42-cashier');
+ assert.equal(normal.comparisonId,'friday-fixture-2-ff-07-42-cashier');
  assert.deepEqual(normal.input.openingUnits,actual.alternative.opening);
  assert.equal(normal.evidence.releaseCertification,'NOT_RUN');
  const check=r=>verifyReceipt(JSON.stringify(r),build);
@@ -90,4 +90,38 @@ test('FF-205/410: blocked or unavailable provenance cannot become a green replay
  assert.equal(verifyReceipt(JSON.stringify(ready),build).reason,'missingOrigin');
  assert.equal(verifyReceipt('not json',build).status,'FAIL');
  assert.equal(verifyReceipt('x'.repeat(MAX_RECEIPT_BYTES+1),build).reason,'tooLarge');
+});
+
+test('FF-202: one worker cannot overlap roles, work through breaks or exceed verified availability',()=>{
+ const full={available:[[0,900],[900,1800]],breaks:[],roles:['checkout','restock'],limitMinutes:15};
+ const row=(role,start,end)=>({role,start,end});
+ const a=row('checkout',0,480), b=row('restock',480,900);
+ assert.equal(staffConstraint(full,[a,b]),null);
+ assert.equal(staffConstraint(full,[a,row('restock',420,840)]),'HOLD_STAFF_OVERLAP');
+ assert.equal(staffConstraint(full,[a,row('restock',480,901)]),'HOLD_STAFF_CAPACITY');
+ assert.equal(staffConstraint(full,[row('checkout',890,910)]),null);
+ assert.equal(staffConstraint({...full,breaks:[[900,1200]]},[a,b]),null,'touching a boundary does not overlap');
+ assert.equal(staffConstraint({...full,breaks:[[800,1200]]},[a,b]),'HOLD_STAFF_BREAK');
+ assert.equal(staffConstraint({...full,available:[[0,479],[480,900]]},[a,b]),'HOLD_STAFF_UNAVAILABLE');
+ assert.equal(staffConstraint({...full,available:[]},[a,b]),'HOLD_STAFF_UNAVAILABLE');
+ assert.equal(staffConstraint(null,[a,b]),'HOLD_STAFF_UNKNOWN');
+ assert.equal(staffConstraint(full,[row('checkout',7199,7201)]),'HOLD_STAFF_WINDOW');
+ assert.equal(staffConstraint({...full,roles:['checkout']},[b]),'HOLD_NO_ROLE');
+});
+
+test('FF-202: scheduled break suppresses alternative KPIs, but shorter alternative and local replay work',()=>{
+ const build='build-example-r2';
+ const blocked=compare('ff-26',42,'cashier');
+ assert.equal(blocked.alternative.reason,'HOLD_STAFF_BREAK');
+ assert.equal(blocked.difference,null);
+ assert.equal(Object.hasOwn(blocked.alternative,'metrics'),false);
+ const restored=compare('ff-26',42,'balanced');
+ assert.equal(restored.status,'READY');
+ assert.deepEqual(restored.alternative.metrics,compare('ff-07',42,'balanced').alternative.metrics);
+ const data=receipt(blocked,build);
+ assert.deepEqual(data.input.staffCoverage.breaks,[[3900,4500]]);
+ assert.deepEqual(data.input.alternativePlan.staffTasks,[{role:'checkout',start:2700,end:4500}]);
+ assert.equal(verifyReceipt(JSON.stringify(data),build).status,'HOLD');
+ data.input.staffCoverage.breaks=[];
+ assert.equal(verifyReceipt(JSON.stringify(data),build).reason,'inputChanged');
 });

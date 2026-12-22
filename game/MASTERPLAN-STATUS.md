@@ -15,3 +15,5 @@ Status records what has actually been exercised, not release-wide certification.
 | FF-221–223 | Product conversion and eligibility; explicitly synthetic geography. | Separate acceptance tests and deployment checks. |
 
 No confidential source, real shopper profile or commercial dataset is used by these additions.
+
+- **FF-202 (partial, Friday fixture)**: one synthetic reassignment budget now validates role eligibility, interval bounds, overlap, breaks and availability before simulating. FF-26 demonstrates a blocked third checkout and a feasible split plan in the existing Decisions view. Replay includes staffing inputs. No actual roster, observation, approval workflow, UTC/DST or time-tracking service is validated.

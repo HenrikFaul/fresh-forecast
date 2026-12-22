@@ -1,13 +1,16 @@
 /** Deterministic portfolio fixture, not a forecasting service or live retailer data. */
-export const VERSION = 'friday-fixture-1';
+export const VERSION = 'friday-fixture-2';
 export const DATA_CLASSES = Object.freeze({ arrivals:'synthetic fixture', staffing:'synthetic capacity', products:'synthetic product attributes', stores:'illustrative catchments' });
 export const SLOT_NAMES = ['15:15','15:30','15:45','16:00','16:15','16:30','16:45','17:00'];
 const DURATION = SLOT_NAMES.length * 900;
 const CHARGE = 2250;
+const OPEN_SHIFT = Object.freeze({available:[[0,DURATION]],breaks:[],limitMinutes:30});
+const BREAK_SHIFT = Object.freeze({...OPEN_SHIFT,breaks:[[3900,4500]]});
 export const STORES = Object.freeze({
   'ff-07': { label:'07 · Városi csomópont', context:'Fiktív átszállóhely, délutáni hullám', drivers:['Átszálló gyalogos forgalom','Munka utáni bevásárlás'], arrival:[10,13,16,30,31,20,15,12], opening:[44,45,24,17,28], qualified:true, dataReady:true, walkMin:7 },
   'ff-12': { label:'12 · Lakónegyed', context:'Fiktív lakónegyed, elnyújtott terhelés', drivers:['Lakóövezeti környezet','Egyenletesebb esti terhelés'], arrival:[12,15,18,23,26,24,17,16], opening:[48,43,20,19,32], qualified:true, dataReady:true, walkMin:12 },
   'ff-25': { label:'25 · Korlátozott műszak', context:'Fiktív kisebb bolt, ma nincs átirányítható kasszás', drivers:['A feltöltő rendelkezésre áll','Nincs plusz kasszajogosultság'], arrival:[10,13,16,30,31,20,15,12], opening:[44,45,24,17,28], qualified:false, dataReady:true, walkMin:null },
+  'ff-26': { label:'26 · Tervezett szünet', context:'Fiktív bolt, szünettel átfedő kasszanyitás', drivers:['Tervezett szünet 16:20–16:30'], arrival:[10,13,16,30,31,20,15,12], opening:[44,45,24,17,28], qualified:true, dataReady:true, walkMin:null, coverage:BREAK_SHIFT },
   'ff-19': { label:'19 · Előváros, hiányos adatok', context:'A bemeneti készletjel nem elég friss', drivers:['Hiányzó készletsnapshot'], arrival:[9,10,14,23,25,26,18,11], opening:[36,29,25,19,28], qualified:false, dataReady:false, walkMin:null }
 });
 const sku = [
@@ -19,10 +22,10 @@ const sku = [
 ];
 export const PRODUCTS = Object.freeze(sku.map(Object.freeze));
 export const POLICIES = Object.freeze({
-  baseline:{label:'Jelenlegi terv', extra:[0,0], stockAt:4500, refill:[35,30,24,24,28], labor:0, flexibleMinutes:0, desc:'Két alap kassza; normál feltöltés 16:30-kor.'},
-  cashier:{label:'Plusz kassza', extra:[2700,4500], stockAt:4500, refill:[35,30,24,24,28], labor:CHARGE, flexibleMinutes:30, desc:'Harmadik kassza 16:00–16:30 között; az alap feltöltés megmarad.'},
-  refill:{label:'Korábbi feltöltés', extra:[0,0], stockAt:2460, refill:[35,30,24,24,28], labor:980, flexibleMinutes:15, desc:'Ugyanaz az áru 15:56-kor kerül ki; nincs plusz kassza.'},
-  balanced:{label:'Szétosztott kapacitás', extra:[2880,3780], stockAt:2520, refill:[35,30,24,24,28], labor:1710, flexibleMinutes:30, desc:'15 perc feltöltés, utána 16:03–16:18 között harmadik kassza.'}
+  baseline:{label:'Jelenlegi terv', extra:[0,0], stockAt:4500, refill:[35,30,24,24,28], labor:0, flexibleMinutes:0, restockMinutes:0, desc:'Két alap kassza; normál feltöltés 16:30-kor.'},
+  cashier:{label:'Plusz kassza', extra:[2700,4500], stockAt:4500, refill:[35,30,24,24,28], labor:CHARGE, flexibleMinutes:30, restockMinutes:0, desc:'Harmadik kassza 16:00–16:30 között; az alap feltöltés megmarad.'},
+  refill:{label:'Korábbi feltöltés', extra:[0,0], stockAt:2460, refill:[35,30,24,24,28], labor:980, flexibleMinutes:15, restockMinutes:15, desc:'Ugyanaz az áru 15:56-kor kerül ki; nincs plusz kassza.'},
+  balanced:{label:'Szétosztott kapacitás', extra:[2880,3780], stockAt:2520, refill:[35,30,24,24,28], labor:1710, flexibleMinutes:30, restockMinutes:15, desc:'15 perc feltöltés, utána 16:03–16:18 között harmadik kassza.'}
 });
 function rng(seed) { let a=seed>>>0;return ()=>{ a=(1664525*a+1013904223)>>>0;return a/4294967296; }; }
 function randInt(r, a,b){return a+Math.floor(r()*(b-a+1));}
@@ -52,11 +55,42 @@ export function generateForecast(storeId,seed) {
     return {time,p50:q(counts,.5),p90:q(counts,.9)};
   });
 }
+function shiftCoverage(s){
+  if (!s.dataReady) return null;
+  const c=s.coverage||OPEN_SHIFT;
+  return {available:c.available.map(x=>[...x]),breaks:c.breaks.map(x=>[...x]),
+    limitMinutes:c.limitMinutes,roles:s.qualified?['checkout','restock']:['restock']};
+}
+function shiftTasks(p){
+  return [
+    ...(p.extra[0]!==p.extra[1]?[{role:'checkout',start:p.extra[0],end:p.extra[1]}]:[]),
+    ...(p.restockMinutes?[{role:'restock',start:p.stockAt-p.restockMinutes*60,end:p.stockAt}]:[])
+  ];
+}
+/** A single synthetic worker; half-open intervals in seconds from 15:15. */
+export function staffConstraint(coverage,tasks){
+  if (!tasks.length) return null;
+  if (!coverage) return 'HOLD_STAFF_UNKNOWN';
+  const {available,breaks,limitMinutes,roles}=coverage;
+  const valid=(start,end)=>Number.isInteger(start)&&Number.isInteger(end)&&start>=0&&start<end&&end<=DURATION;
+  if(tasks.some(({start,end})=>!valid(start,end))) return 'HOLD_STAFF_WINDOW';
+  if(tasks.some(({role})=>!roles.includes(role))) return tasks.some(t=>t.role==='checkout'&&!roles.includes('checkout'))?'HOLD_NO_CASHIER_CERTIFICATION':'HOLD_NO_ROLE';
+  const sorted=[...tasks].sort((a,b)=>a.start-b.start);
+  if(sorted.some((t,i)=>i>0&&t.start<sorted[i-1].end)) return 'HOLD_STAFF_OVERLAP';
+  if(sorted.reduce((sum,t)=>sum+t.end-t.start,0)>limitMinutes*60) return 'HOLD_STAFF_CAPACITY';
+  if(sorted.some(t=>breaks.some(([a,b])=>t.start<b&&t.end>a))) return 'HOLD_STAFF_BREAK';
+  const windows=[...available].sort(([a],[b])=>a-b).reduce((acc,[a,b])=>{
+    const last=acc.at(-1);
+    if(last&&a<=last[1]) last[1]=Math.max(last[1],b);
+    else acc.push([a,b]);
+    return acc;
+  },[]);
+  if(sorted.some(t=>!windows.some(([a,b])=>t.start>=a&&t.end<=b))) return 'HOLD_STAFF_UNAVAILABLE';
+  return null;
+}
 function canRun(s,p){
   if (!s.dataReady) return 'HOLD_STALE_STOCK';
-  if (p.extra[1]>p.extra[0] && !s.qualified) return 'HOLD_NO_CASHIER_CERTIFICATION';
-  if (p.flexibleMinutes>30) return 'HOLD_STAFF_CAPACITY';
-  return null;
+  return staffConstraint(shiftCoverage(s),shiftTasks(p));
 }
 export function run(storeId,seed,policyId) {
   const s=store(storeId);
@@ -115,18 +149,18 @@ export function compare(storeId,seed,policyId){
     difference:baseline.status==='READY'&&alternative.status==='READY'?
       Object.fromEntries(['waitSeconds','availability','contribution','paid','abandoned'].map(k=>[k, Number.isFinite(baseline.metrics[k])&&Number.isFinite(alternative.metrics[k])?alternative.metrics[k]-baseline.metrics[k]:null])):null};
 }
-const RECEIPT_SCHEMA='2.0';
+const RECEIPT_SCHEMA='2.1';
 export const MAX_RECEIPT_BYTES=512*1024;
 function comparisonInput({storeId,seed,policyId}){
   const s=store(storeId);
   const plan=id=>{
     const p=POLICIES[id];
     return {extraTillSeconds:[...p.extra],restockSecond:p.stockAt,
-      refill:[...p.refill],laborHuf:p.labor,flexibleMinutes:p.flexibleMinutes};
+      refill:[...p.refill],laborHuf:p.labor,flexibleMinutes:p.flexibleMinutes,staffTasks:shiftTasks(p)};
   };
   return {
     fixtureVersion:VERSION,storeId,seed,policyId,durationSeconds:DURATION,
-    nominalArrivals:[...s.arrival],openingUnits:[...s.opening],stockReady:s.dataReady,extraCashierQualified:s.qualified,
+    nominalArrivals:[...s.arrival],openingUnits:[...s.opening],stockReady:s.dataReady,staffCoverage:shiftCoverage(s),
     catalog:PRODUCTS.map(({id,price,cost})=>({id,priceHuf:price,costHuf:cost})),
     baselinePlan:plan('baseline'),alternativePlan:plan(policyId)
   };

@@ -72,7 +72,7 @@ try {
   const save=p.waitForEvent('download');
   await p.locator('[data-shift=export]').click();
   const d=await save;
-  assert.match(d.suggestedFilename(),/friday-fixture-1-ff-07-refill-seed-42/);
+  assert.match(d.suggestedFilename(),/friday-fixture-2-ff-07-refill-seed-42/);
   const receipt=JSON.parse(await readFile(await d.path(),'utf-8'));
   assert.equal(receipt.dataClass,'synthetic');assert.equal(receipt.result.alternative.policyId,'refill');
   assert.equal(receipt.result.alternative.metrics.paid,110);

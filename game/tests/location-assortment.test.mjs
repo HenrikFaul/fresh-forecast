@@ -20,7 +20,7 @@ test('same added labor has different synthetic wait effects by location',()=>{
   assert.equal(x.a.cashier.alternative.metrics.staffingCost,x.b.cashier.alternative.metrics.staffingCost);
 });
 test('download file names retain fixture, scenario, store and seed identity',()=>{
-  assert.equal(shiftReceiptName(compare('ff-07',42,'refill')),'fresh-forecast-friday-fixture-1-ff-07-refill-seed-42.json');
+  assert.equal(shiftReceiptName(compare('ff-07',42,'refill')),'fresh-forecast-friday-fixture-2-ff-07-refill-seed-42.json');
   assert.match(shiftReceiptName(compare('ff-19',49,'cashier')),/ff-19-cashier-seed-49/);
 });
 test('matched pilot keeps the control and audience assignment unchanged in placebo',()=>{

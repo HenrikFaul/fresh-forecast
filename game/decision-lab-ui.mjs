@@ -1,16 +1,18 @@
-import {POLICIES,locationComparison,shiftReceiptName,compare,receipt,basketProfile,verifyReceipt,MAX_RECEIPT_BYTES} from './decision-lab-engine.mjs?v=20261222-plan3';
+import {POLICIES,locationComparison,shiftReceiptName,compare,receipt,basketProfile,verifyReceipt,MAX_RECEIPT_BYTES} from './decision-lab-engine.mjs?v=20261222-plan4';
 import {LocalizedCase,tr,number,percent,money,escape} from './i18n-cases.mjs';
 const seed=42;
 const labels={
  'ff-07':['07 · Városi csomópont','07 · Urban transport hub','07 · Städtischer Verkehrsknoten'],
  'ff-12':['12 · Lakónegyed','12 · Residential district','12 · Wohngebiet'],
  'ff-25':['25 · Korlátozott műszak','25 · Limited staffing','25 · Begrenzte Personalbesetzung'],
+ 'ff-26':['26 · Tervezett szünet','26 · Scheduled break','26 · Geplante Pause'],
  'ff-19':['19 · Hiányos készletadat','19 · Incomplete stock data','19 · Unvollständige Bestandsdaten']
 };
 const contexts={
  'ff-07':[['Fiktív átszállóhely, délutáni hullám','Fictional transport hub with an afternoon rush','Fiktiver Verkehrsknoten mit Nachmittagsandrang'],['Átszálló gyalogos forgalom','Foot traffic from transfers','Fußverkehr durch Umsteigende'],['Munka utáni bevásárlás','After-work shopping','Einkauf nach Feierabend']],
  'ff-12':[['Fiktív lakónegyed, elnyújtott terhelés','Fictional residential district with a longer peak','Fiktives Wohngebiet mit längerer Stoßzeit'],['Lakóövezeti környezet','Residential area','Wohngebiet'],['Egyenletesebb esti terhelés','Steadier evening traffic','Gleichmäßigerer Abendandrang']],
  'ff-25':[['Fiktív kisebb üzlet átirányítható kasszás nélkül','Fictional small store with no cashier to reassign','Fiktive Kleinfiliale ohne versetzbare Kassenkraft'],['Van árufeltöltő','A stocker is available','Eine Kraft für die Regalauffüllung ist verfügbar'],['Nincs átirányítható kasszás','No cashier can be reassigned','Keine Kassenkraft kann umgesetzt werden']],
+ 'ff-26':[['Fiktív üzlet tervezett munkaközi szünettel','Fictional store with a scheduled staff break','Fiktive Filiale mit geplanter Arbeitspause'],['Szünet: 16:20–16:30','Break: 16:20–16:30','Pause: 16:20–16:30']],
  'ff-19':[['Nem elég friss a készletadat','Stock data is not recent enough','Bestandsdaten sind nicht aktuell genug'],['Hiányzik a készletpillanatkép','Stock snapshot missing','Bestandsaufnahme fehlt']]
 };
 const choices={
@@ -52,6 +54,7 @@ customElements.define('ff-shift-panel',class extends LocalizedCase {
         <label><input type="radio" name="ff-shift-policy" value="refill"> ${tr(...choices.refill[0])} <small>15:56</small></label>
         <label><input type="radio" name="ff-shift-policy" value="balanced"> ${tr(...choices.balanced[0])} <small>${tr("15 + 15 perc","15 + 15 min","15 + 15 Min.")}</small></label>
       </fieldset>
+      <p data-shift="staff-context" class="ff-shift-source"></p>
       <p data-shift="decision-status" role="status"></p><div data-shift="metrics" class="metrics"></div>
       <p data-shift="scope" class="ff-shift-source"></p>
       <details data-shift="basket-insights" hidden><summary>${tr("Kosarak és műszak alakulása","Basket values and shift activity","Warenkorbwerte und Schichtverlauf")}</summary>
@@ -161,6 +164,10 @@ function render(){
   $('provenance').textContent=tr('Futás: ','Run: ','Lauf: ')+proof.comparisonId+
     ' · '+tr('Kiadás: ','Build: ','Version: ')+(proof.build||'—');
   $('export').disabled=!proof.build;
+  $('staff-context').textContent=store==='ff-26'?tr('A szimulált munkatárs szünete 16:20–16:30. A szünetre nem tervezhető feladat.','The simulated worker takes a break from 16:20 to 16:30. No task can be scheduled during the break.','Die simulierte Kraft hat von 16:20 bis 16:30 Uhr Pause. In dieser Zeit kann ihr keine Aufgabe zugeteilt werden.'):
+    store==='ff-19'?tr('A példa nem igazolja az átirányítható munkaidőt.','This example does not verify how much staff time can be reassigned.','In diesem Beispiel ist die verfügbare Personalzeit nicht bestätigt.'):
+    store==='ff-25'?tr('Csak árufeltöltésre irányítható át munkatárs.','A worker can be reassigned to restocking only.','Eine Kraft kann nur zum Auffüllen der Regale eingesetzt werden.'):
+    tr('Egy szimulált munkatárs idejét osztod be, aki kasszázhat és árut is tölthet.','You are scheduling one simulated worker who can operate a checkout and restock shelves.','Du planst den Einsatz einer simulierten Kraft, die kassieren und Regale auffüllen kann.');
   $('metrics').replaceChildren();$('trace').replaceChildren();$('scope').textContent='';
   const status=$('decision-status');
   const held=current.status!=='READY';
@@ -171,6 +178,7 @@ function render(){
     const reasons={
       HOLD_STALE_STOCK:[tr('készletadat','stock data','Bestandsdaten'),tr('A készletadat nem elég friss. Az érkezési grafikon csak szimulált példa.','Stock data is not recent enough. The arrivals chart only shows simulated example values.','Die Bestandsdaten sind nicht aktuell genug. Das Diagramm zeigt nur simulierte Ankünfte.')],
       HOLD_NO_CASHIER_CERTIFICATION:[tr('műszakkorlát','staffing constraint','Personalengpass'),tr('Nincs átirányítható kasszás. A korábbi feltöltést külön kipróbálhatod.','No cashier can be reassigned. You can still try earlier restocking.','Keine Kassenkraft kann umgesetzt werden. Du kannst aber die frühere Regalauffüllung ausprobieren.')],
+      HOLD_STAFF_BREAK:[tr('munkaközi szünet','staff break','Arbeitspause'),tr('A plusz kassza nyitása átfed a 16:20–16:30 közötti szünettel. A megosztott terv kasszája 16:18-kor zár.','The extra checkout overlaps the 16:20–16:30 break. The split plan closes its extra checkout at 16:18.','Die zusätzliche Kasse überschneidet sich mit der Pause von 16:20 bis 16:30 Uhr. Beim geteilten Personaleinsatz schließt sie um 16:18 Uhr.')],
       HOLD_STAFF_CAPACITY:[tr('munkaidőkorlát','staff-time limit','Personaleinsatzgrenze'),tr('A terv több munkaidőt igényel, mint amennyi rendelkezésre áll.','The plan needs more staff time than is available.','Der Plan erfordert mehr Personalzeit als verfügbar ist.')]
     };
     const [stage,explanation]=reasons[reason]||[tr('nem végrehajtható terv','infeasible plan','Nicht umsetzbarer Plan'),tr('A változat nem futtatható.','This option cannot run.','Diese Variante kann nicht simuliert werden.')];
