@@ -7,7 +7,7 @@
   var params = new URLSearchParams(location.search);
   var L = window.FFL10n, tr = function(text){ return L ? L.t(text) : text; };
   var ASSET_V = '?v=20261221-locations1';
-  var FF_VERSION = '20261222-debug6';
+  var FF_VERSION = '20261222-basket1';
   document.documentElement.dataset.ffBuild = FF_VERSION;
   /* Version check: if server has newer build than this cached app.js,
      reload once (guards against stale Samsung Internet cache). */
@@ -33,7 +33,7 @@
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function productById(id) { return E.PRODUCTS.find(function (p) { return p.id === id; }); }
   function deptById(id) { return E.DEPARTMENTS.find(function (d) { return d.id === id; }); }
-  function productImg(p) { return assetUrl('assets/product-' + p.id + '.svg'); }
+  function productImg(p) { return assetUrl(window.FFBasket?.image(p.id)||'assets/product-' + p.id + '.svg'); }
   function pName(p) { return p.nameEn || p.name; }
   function dName(d) { return d.nameEn || d.name; }
   var WEEKDAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
@@ -1437,6 +1437,10 @@
       hudCard('#d97706', '≡', 'Queue', 'lsQueue', '0', 'wait ≈ —') +
       hudCard('#b4232a', '▥', 'Shelf availability', 'lsAvail', '100%', 'lost sales 0') +
     '</div>' +
+    '<div class="hud ls-basket-hud">' +
+      hudCard('#166534','🛒','Unpaid baskets','lsUnpaid','€0.00','Picked but not yet paid') +
+      hudCard('#1d4ed8','↗','Day revenue forecast','lsDayForecast','—','Pilot plan · 12 modelled SKUs · HUF') +
+    '</div><details class="card panel ff-store-data"><summary>Active basket values</summary><div id="lsBasketList"></div><p class="muted">Basket artwork represents the department; live prices are simulated in euros. The separate HUF pilot projection is not an extrapolation of live sales.</p></details>' +
     '<div class="store-layout ls-layout">' +
       '<div class="store-stage ls-stage" id="stage"><canvas id="storeCanvas" aria-label="Live store simulation with walking customers, scanning checkouts and restockers"></canvas>' +
         '<div class="store-clock"><span id="clockLabel">LÉDA Live Store · open</span>' +
@@ -1806,7 +1810,7 @@
        older Samsung Internet lacks importmap and silently fell back). */
     (window.FF3D ? Promise.resolve() : new Promise(function (resolve, reject) {
       var sc = document.createElement('script');
-      sc.src = 'store3d.bundle.js?v=20261222-debug6' + (opts.retry ? '&r=' + Date.now() : '');
+      sc.src = 'store3d.bundle.js?v=20261222-basket1' + (opts.retry ? '&r=' + Date.now() : '');
       sc.onload = resolve;
       sc.onerror = function () { sc.remove(); reject(new Error('store3d.bundle.js failed to load')); };
       document.head.appendChild(sc);
@@ -2064,7 +2068,7 @@
     var dept = a.currentDept || 'produce';
     if (sim.stock[dept] > 2) {
       sim.stock[dept] = Math.max(0, sim.stock[dept] - (dept === 'promo' ? 3.4 : 1.7));
-      a.pickedItems = (a.pickedItems || 0) + 1; sim.picked++;
+      var unit=(2.2+(a.seed??0.5)*3.4)*(1+(sim.sandbox?LS.price:0)/100); window.FFBasket.record(a,dept,unit); a.pickVisual={index:a.cargoItems.length-1,at:sim.t}; sim.picked++;
       if (sim.stock[dept] < 22 && sim.t - (sim._eventAt[dept] || -99999) > 20000) {
         sim._eventAt[dept] = sim.t;
         lsEvent((dept === 'promo' ? 'Promo' : dName(deptById(dept))) + ' stock low',
@@ -2222,7 +2226,15 @@
       var availAvg = Object.keys(sim.stock).reduce(function (sum, k) { return sum + sim.stock[k]; }, 0) /
         Object.keys(sim.stock).length;
       var waitMin = queueAgents.length / Math.max(1, openTills()) * 1.4;
-      setText('lsSales', '€' + Math.round(sim.salesEur).toLocaleString('en-US'));
+      setText('lsSales', window.FFL10n.currency(sim.salesEur,'EUR',2));
+      var openBaskets=window.FFBasket.snapshot(customers);
+      setText('lsUnpaid',window.FFL10n.currency(openBaskets.reduce(function(sum,b){return sum+b.value;},0),'EUR',2));
+      if(sim.revenueForecastHuf==null)sim.revenueForecastHuf=expectedCurrent().totals.revenue;
+      setText('lsDayForecast',sim.revenueForecastHuf==null?'—':window.FFL10n.currency(sim.revenueForecastHuf,'HUF'));
+      var basketList=document.getElementById('lsBasketList');
+      if(basketList){var key=JSON.stringify(openBaskets)+window.FFL10n.locale;if(key!==sim._basketListKey){
+        sim._basketListKey=key;basketList.innerHTML=openBaskets.map(function(b){return '<div class="ls-basket-row"><b>#'+b.id+'</b><span>'+b.count+' · '+(b.phase==='queue'?tr('Waiting for payment'):tr('Shopping'))+'</span><strong>'+window.FFL10n.currency(b.value,'EUR',2)+'</strong><span class="ls-basket-images">'+b.images.slice(0,6).map(function(id){var src=window.FFBasket.image(id);return src?'<img loading="lazy" src="'+esc(assetUrl(src))+'" alt="">':'';}).join('')+(b.count>6?'+'+(b.count-6):'')+'</span></div>';}).join('')||'<p class="muted">'+tr('No unpaid baskets yet')+'</p>';
+      }}
       setText('lsCustomers', String(customers.length));
       setText('lsQueue', String(queueAgents.length));
       setText('lsAvail', fmtPct(availAvg, 0));
@@ -2596,7 +2608,7 @@
     plateGo(a, plateDeptSpot(a, a.currentDept));
   }
   function plateLeaveQueue(a) {
-    a.till = -1; a.slot = -1; a.pickedItems = 0;
+    a.till = -1; a.slot = -1; window.FFBasket.clear(a);
     a.state = 'exit'; a.pose = 'walk'; a.wait = 0;
     plateGo(a, PLATE.entrance);
   }
@@ -2617,8 +2629,7 @@
     a.till = till; a.slot = counts[till];
     a.state = 'queue'; a.pose = 'idle'; a.wait = 0; a.checkoutPhase = 'waiting';
     a.items = a.pickedItems; a.scanned = 0; a.scanT = 0; a.paymentT = 0;
-    if (!transfer) a.basketEur = a.items * (2.2 + (a.seed ?? 0.5) * 3.4) *
-      (1 + (sim.sandbox ? LS.price : 0) / 100);
+    if (!transfer) a.basketEur = a.checkoutPrices?.length===a.items ? a.spent : a.items * (2.2 + (a.seed ?? 0.5) * 3.4) * (1 + (sim.sandbox ? LS.price : 0) / 100);
     plateGo(a, plateQueueSlot(till, a.slot));
   }
   function plateAdvanceQueues(open) {
@@ -2656,6 +2667,7 @@
       speed: 0.084 + rng() * 0.030, cart: rng() > 0.58, basket: rng() > 0.45,
       meshy: MESHY_CUSTOMERS[id % 4], photo: id % 6, stride: rng() * 0.07, svx: 0, svy: 0, archetype: id % 8, dir: 1, pose: 'walk',
       moving: false, frameDist: rng() * 4, color: '#33465f' };
+    a.basket=!a.cart;
     if (initial) {
       var depts = ['produce', 'bakery', 'dairy', 'meat', 'frozen', 'drinks', 'promo'];
       var spots = [
@@ -2848,7 +2860,7 @@
             if (a.scanT >= 0.42) {
               a.scanT -= 0.42; a.scanned++;
               sim.scanFx[a.till] = { at: performance.now(), owner: a,
-                price: a.basketEur / a.items, scanned: a.scanned, items: a.items };
+                price: a.checkoutPrices?.[a.scanned-1]??(a.basketEur / a.items), scanned: a.scanned, items: a.items };
               if (a.scanned === a.items) a.checkoutPhase = 'payment';
             }
           } else {
@@ -3233,6 +3245,17 @@
       ctx.save(); ctx.globalAlpha = 0.94;
       drawMeshy(ctx, basketImg, cx + frontX * w * 0.40, groundY - h * 0.16, h * 0.17, frontX < 0, 0);
       ctx.restore();
+    }
+    if(!a.staff && (a.basket||a.cart)){
+      var imgs=(a.cargoImages||[]).slice(a.state==='queue'?(a.scanned||0):0).slice(0,6);
+      var lift=a.cart?h*.29:h*.29,baseX=cx+frontX*w*.46,baseY=groundY-lift;
+      imgs.forEach(function(id,i){
+        var im=CATALOG_IMG[id];if(!im){im=new Image();im.src=window.FFBasket.image(id)||'';CATALOG_IMG[id]=im;}
+        var p=(a.pickVisual?.index===i&&a.state!=='queue')?clamp((sim.t-a.pickVisual.at)/750,0,1):1;
+        if(meshyReady(im))ctx.drawImage(im,baseX+(i%3-1)*w*.11+frontX*w*.34*(1-p),baseY-(i>=3?h*.04:0)-h*.22*(1-p),w*.11,h*.085);
+      });
+      var value=window.FFBasket.value(a);
+      if(value&&sim.labels){var label=window.FFL10n.currency(value,'EUR',2);ctx.font='bold 11px system-ui';var lw=ctx.measureText(label).width+8;ctx.fillStyle='#0b2a52';ctx.fillRect(cx-lw/2,groundY-h-16,lw,15);ctx.fillStyle='white';ctx.textAlign='center';ctx.fillText(label,cx,groundY-h-5);}
     }
     if (a.staff && a.role === 'restocker' && a.restockDept) {
       // Crate with photoreal packshots in hands.

@@ -29,7 +29,8 @@ try {
   const evidence=await page.evaluate(()=>{
     const sim=window.__ffSim;
     sim.speed=0;
-    const a=sim.agents.find(a=>!a.staff&&a.body.glb&&!a.prop);
+    // All shoppers now use carts or baskets; gait still applies to planted feet.
+    const a=sim.agents.find(a=>!a.staff&&a.body.glb&&a.basket);
     const v=n=>a.body.glb.getObjectByName(n).getWorldPosition(a.body.glb.position.clone());
     const pose=()=>({offset:a.body.glb.position.y,ground:a.body.glbGroundY,x:a.x,z:a.z,
       speed:a.dispSpeed,gait:a.body.walkWeight,clip:a.body.action.time,

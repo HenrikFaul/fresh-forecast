@@ -226,6 +226,15 @@ Near-expiry markdown|Leárazás lejárat előtt|Preisnachlass vor Ablauf
 Skip to results →|Ugrás az eredményekhez →|Zu den Ergebnissen →
 Action|Beavatkozás|Maßnahme
 Paused — Space to resume.|Szünetel. Folytatás a szóközzel.|Pausiert. Mit der Leertaste fortsetzen.
+Unpaid baskets|Még ki nem fizetett kosarak|Unbezahlte Warenkörbe
+Picked but not yet paid|Kosárban, fizetés előtt|Im Korb, noch nicht bezahlt
+Day revenue forecast|Napi bevétel előrejelzése|Tagesumsatzprognose
+Pilot plan · 12 modelled SKUs · HUF|Pilotterv · 12 modellezett termék · Ft|Pilotplan · 12 modellierte Artikel · HUF
+Active basket values|Aktív kosarak értéke|Wert aktiver Warenkörbe
+Basket artwork represents the department; live prices are simulated in euros. The separate HUF pilot projection is not an extrapolation of live sales.|A kosárképek az áruosztály jellemző termékeit mutatják; a bolti árak szimulált euróértékek. A külön forintalapú pilot-előrejelzés nem az élő bevétel kivetítése.|Die Korbbilder zeigen typische Artikel der Abteilung; die Live-Preise sind simulierte Eurobeträge. Die separate HUF-Pilotprognose ist keine Hochrechnung der Live-Umsätze.
+Waiting for payment|Fizetésre vár|Wartet auf Zahlung
+Shopping|Vásárol|Beim Einkauf
+No unpaid baskets yet|Még nincs fizetésre váró kosár|Noch keine unbezahlten Warenkörbe
 Sales rate|Forgalom percenként|Umsatz pro Minute
 Conversion|Vásárlási arány|Kaufquote
 Items picked|Kosárba tett tételek|In den Korb gelegte Artikel

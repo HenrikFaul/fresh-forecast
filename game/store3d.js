@@ -93,7 +93,8 @@ const ZOOM_MIN=3.2,ZOOM_MAX=62;
 let zoomTarget={dist:null,focus:null};
 let zoomCleanup=null;
 let debugOn=false,debugGroup=null,bubblePool=[],penetrationEvents=0,maxPenDepth=0,overlapPairs=0;
-let congestion={deadlocks:0,yields:0,sidesteps:0,replans:0,stuckNow:0,spawnHeld:0,deptReroutes:0};
+const newCongestion=()=>({deadlocks:0,yields:0,sidesteps:0,replans:0,stuckNow:0,spawnHeld:0,deptReroutes:0});
+let congestion=newCongestion();
 function econ(){if(!sim.econ)sim.econ={reputation:0.75,satisfaction:0.78,abandoned:0,
   substitutions:0,compares:0,rejects:0,talks:0,stockouts:0,marginEur:0,promoItems:0,
   basketSum:0,basketN:0,decisions:{}};
@@ -1211,6 +1212,13 @@ const PROP_MATS={
 };
 const CARGO_STYLE={produce:'leaf',bakery:'yellow',dairy:'white',meat:'red',frozen:'blue',drinks:'orange',promo:'red'};
 const cargoBox=new THREE.BoxGeometry(1,1,1),cargoBottle=new THREE.CylinderGeometry(0.5,0.5,1,8);
+const cargoMats=new Map();
+function cargoMaterial(id,dept){
+ const src=window.FFBasket?.image(id);if(!src)return PROP_MATS[CARGO_STYLE[dept]||'white'];
+ if(cargoMats.has(id))return cargoMats.get(id);
+ const tex=new THREE.TextureLoader().load(src+ASSET_V);tex.colorSpace=THREE.SRGBColorSpace;tex.userData.shared=true;
+ const mat=new THREE.MeshStandardMaterial({map:tex,color:0xffffff,roughness:.72});mat.userData.shared=true;cargoMats.set(id,mat);return mat;
+}
 function addCargoSlots(g,kind){
  const cart=kind==='cart',crate=kind==='crate';
  const cargo=new THREE.Group();cargo.name='cargo';
@@ -1220,7 +1228,7 @@ function addCargoSlots(g,kind){
      (cart?0.42:0)+(i<3?-1:1)*(cart?0.13:0.065));
    mesh.scale.set(crate?0.102:0.084,cart?0.19:crate?0.18:0.14,crate?0.108:0.087);
    mesh.rotation.y=(i%3-1)*0.11;
-   mesh.visible=false;mesh.userData.sharedGeo=true;cargo.add(mesh);
+   mesh.visible=false;mesh.userData.sharedGeo=true;mesh.userData.home=mesh.position.toArray();cargo.add(mesh);
  }
  g.add(cargo);
 }
@@ -1232,9 +1240,32 @@ function cargoState(a){
 function syncCargo(a){
  const slots=a.prop.getObjectByName('cargo').children;
  const load=cargoState(a);
+ const offset=!a.crate&&a.state!=='queue'?Math.max(0,load.length-slots.length):0;
  for(let i=0;i<slots.length;i++){
    slots[i].visible=i<load.length;
-   if(slots[i].visible)slots[i].material=PROP_MATS[CARGO_STYLE[load[i]]||'white'];
+   const slot=slots[i];slot.position.fromArray(slot.userData.home);
+   if(slot.visible){
+     const idx=i+offset+(a.state==='queue'?(a.scanned||0):0);
+     const dept=load[i+offset];
+     const id=a.cargoImages?.[idx]||window.FFBasket?.itemId(dept,a.id,idx);
+     slot.material=cargoMaterial(id,dept);
+     // Accepted pick animates from shelf-facing reach to final cargo slot.
+     // Slot is owned by cart/basket throughout; no free-floating object.
+     if(!a.crate&&a.pickVisual?.index===idx&&a.state!=='queue'){
+       const t=clamp((sim.t-a.pickVisual.at)/750,0,1);
+       const e=t*t*(3-2*t);
+       slot.position.z+=.52*(1-e);
+       slot.position.x+=(a.basket?.36:-.18)*(1-e);
+       slot.position.y+=.36*(1-e)+Math.sin(Math.PI*t)*.16;
+       // Basket grip remains in the right hand; other hand follows the item.
+       // Cart keeps its left-hand grip during the brief right-hand reach.
+       if(t<.88&&!a.moving&&a.body.bones){
+         const hand=a.basket?'Left':'Right';a.body.group.updateMatrixWorld(true);
+         const target=slot.getWorldPosition(new THREE.Vector3());
+         aimHandAt(a,hand,target);
+       }
+     }
+   }
  }
 }
 function buildCart(){
@@ -1445,7 +1476,7 @@ function spawnAgent(kind,role,idx,x,z){
     cart:false,basket:false,prop:null,cargoItems:[],till:-1,slot:-1,faceTarget:null,phase:rng()*6.28,
     radius:AGENT_RADIUS.staff,fixed:false,visualHalfWidth:body.visualHalfWidth,spent:0,checkoutPrices:[],queueWaited:0,talkWith:null,bubble:null,bubbleUntil:0,
     mode:staff?(role==='cashier'?'till':'work'):'shop',idleAt:0,fatigue:params.fatigue||0};
-  if(!staff){a.cart=params.basketTarget>=8?rng()<0.75:rng()<0.35;a.basket=!a.cart&&rng()<0.6;
+  if(!staff){a.cart=params.basketTarget>=8?rng()<0.75:rng()<0.35;if(!a.cart)rng();a.basket=!a.cart;
     a.radius=a.cart?AGENT_RADIUS.cart:(a.basket?AGENT_RADIUS.basket:AGENT_RADIUS.customer);
     if(a.cart)ownProp(a,buildCart());
     else if(a.basket)ownProp(a,buildBasket());}
@@ -1468,7 +1499,7 @@ function expectedWaits(){
 function sendUnserved(a){
   econ().abandoned++;decideCount('queue-full');satisfy(a,-0.22);
   sim.lostSales+=a.pickedItems;
-  a.till=-1;a.slot=-1;a.state='exit';a.pickedItems=0;a.spent=0;a.cargoItems=[];
+  a.till=-1;a.slot=-1;a.state='exit';window.FFBasket.clear(a);
   a.checkoutPrices=[];a.wait=0;goTo(a,17+rng()*2-1,14.6);
 }
 function joinQueue(a,transfer=false){
@@ -1518,7 +1549,7 @@ function pick(a){
     return false;}
   if(sim.stock[dept]>2){
     sim.stock[dept]=Math.max(0,sim.stock[dept]-(dept==='promo'?3.2:1.6));
-    a.pickedItems++;a.cargoItems.push(dept);a.spent+=dec.shelfPrice;a.checkoutPrices.push(dec.shelfPrice);sim.picked++;
+    window.FFBasket.record(a,dept,dec.shelfPrice);a.pickVisual={index:a.cargoItems.length-1,at:sim.t};sim.picked++;
     if(dept==='promo')e.promoItems++;
     satisfy(a,dept==='promo'?0.03:0.012);decideCount('pick');
     if(sim.stock[dept]<22&&sim.t-(sim._eventAt[dept]||-99999)>20000){sim._eventAt[dept]=sim.t;
@@ -1666,7 +1697,7 @@ function decide(a,dt){
         sim.lostSales+=Math.max(1,a.pickedItems);
         if(sim.t-(sim._eventAt.abandon||-99999)>20000){sim._eventAt.abandon=sim.t;
           hooks.event('Queue abandoned','A '+a.params.segment+' customer left after '+Math.round(a.queueWaited)+'s wait with €'+a.spent.toFixed(0)+' basket.','#b4232a','↩');}
-        a.till=-1;a.slot=-1;a.state='exit';a.pickedItems=0;a.spent=0;a.cargoItems=[];a.checkoutPrices=[];
+        a.till=-1;a.slot=-1;a.state='exit';window.FFBasket.clear(a);a.checkoutPrices=[];
         goTo(a,17+rng()*2-1,14.6);return;}}
   }
   if(a.wait>0){a.wait-=dt;return;}
@@ -1675,9 +1706,15 @@ function decide(a,dt){
     if(a.state==='shop'&&!a.browsed&&!a.justTalked){
       a.browsed=true;a.wait=0.7+rng()*1.6*(1.2-a.params.timePressure*0.5);
       a.faceTarget=a.faceTarget;return;}
-    if(a.state==='shop'&&!a.justTalked){
+    if(a.pickPending){
+      a.pickPending=false;
+      if(tryTalk(a))return;
+    }else if(a.state==='shop'&&!a.justTalked){
       const res=pick(a);
       if(res==='sub')return; // heading to substitute department
+      // Even the final accepted purchase gets a complete placement pose
+      // before selecting the next shelf or joining the checkout.
+      if(res===true){a.pickPending=true;a.wait=.78;return;}
       if(tryTalk(a))return;
     }
     a.visits++;
@@ -1719,7 +1756,7 @@ function decide(a,dt){
     satisfy(a,a.queueWaited<a.params.patience*0.4?0.06:-0.04);
     decideCount('checkout');
     delete scanFx[a.till];
-    a.pickedItems=0;a.spent=0;a.cargoItems=[];a.checkoutPrices=[];a.till=-1;a.slot=-1;a.state='pack';a.wait=0.9;
+    window.FFBasket.clear(a);a.checkoutPrices=[];a.till=-1;a.slot=-1;a.state='pack';a.wait=0.9;
     return;
   }
   if(a.state==='pack'){a.state='exit';goTo(a,17+rng()*2-1,14.6);return;}
@@ -1733,7 +1770,7 @@ function decide(a,dt){
     // recycle as a fresh customer with fresh parameters (new person)
     a.params=customerParams(rng);a.speed=a.params.speed;
     a.x=slot;a.z=14.7;a.vx=a.vz=0;a.state='enter';a.visits=0;
-    a.pickedItems=0;a.spent=0;a.cargoItems=[];a.checkoutPrices=[];resolvePolygons(a);
+    window.FFBasket.clear(a);a.checkoutPrices=[];resolvePolygons(a);
     if(sim.sandbox)sim.entered++;
     shopTarget(a);a.state='enter';a.wait=rng()*0.7;
   }
@@ -2188,8 +2225,22 @@ function updateWallFade(dt){
     compassNeedle.style.transform='rotate('+(-deg)+'deg)';
     if(compassText)compassText.textContent=Math.round(deg)+'°';}
 }
+function projectBasketLabels(stage,r){
+ const alive=new Set();
+ for(const a of agents){
+   const value=window.FFBasket.value(a);if(!value||!labelsOn)continue;
+   alive.add(a.id);let el=basketLabels.get(a.id);
+   if(!el){el=document.createElement('span');el.className='ff3d-basket-value';el.dataset.basketOwner=a.id;labelWrap.appendChild(el);basketLabels.set(a.id,el);}
+   _v.set(a.x,1.9,a.z).project(camera);
+   el.style.display=_v.z>1||Math.abs(_v.x)>1||Math.abs(_v.y)>1?'none':'block';
+   el.style.left=((_v.x*.5+.5)*r.width)+'px';el.style.top=((-_v.y*.5+.5)*r.height)+'px';
+   el.textContent='🛒 '+a.pickedItems+' · '+saleCurrency(value);
+ }
+ for(const [id,el] of basketLabels)if(!alive.has(id)){el.remove();basketLabels.delete(id);}
+}
 function projectLabels(stage){
   const r=stage.getBoundingClientRect();
+  projectBasketLabels(stage,r);
   const dist=camDistance();
   // Labels scale/fade continuously with distance: full at overview,
   // shrinking and fading as you dolly into an aisle (no pop in/out).
@@ -2228,12 +2279,15 @@ function projectLabels(stage){
     el.style.top=((-_v.y*0.5+0.5)*r.height)+'px';
     if(el.textContent!==a.bubble)el.textContent='💬 '+a.bubble;});
 }
-let keyboardCleanup=null,resizeObs=null,labelWrap=null;
+let keyboardCleanup=null,resizeObs=null,labelWrap=null;const basketLabels=new Map();
 const CAMERA_KEYS=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','q','e','r','f']);
 function start(canvas,simObj,hooksObj){
   stop();
   sim=simObj;hooks=hooksObj;rng=mulberry(hooks.seed||12345);
   agents=[];violations=0;worstOverlap=0;scanFx={};nextId=1;qualityDropped=false;
+  // Run-local state must not survive navigation; GLB templates remain cached.
+  congestion=newCongestion();sim.congestion=congestion;crowdGrid.fill(0);crowdAt=0;
+  camTween=null;presetIdx=0;debugOn=false;labelsOn=true;clock={last:0,fps:60,frames:0,fpsAt:0};
   penetrationEvents=0;maxPenDepth=0;overlapPairs=0;debugGroup=null;sim.econ=null;econ();
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -2409,7 +2463,7 @@ function disposeScene(){
 function stop(){
   if(raf)cancelAnimationFrame(raf);raf=null;
   if(resizeObs)resizeObs.disconnect();resizeObs=null;
-  if(labelWrap)labelWrap.remove();labelWrap=null;
+  if(labelWrap)labelWrap.remove();labelWrap=null;basketLabels.clear();
   if(compassEl)compassEl.remove();compassEl=null;compassNeedle=null;compassText=null;
   if(keyboardCleanup)keyboardCleanup();keyboardCleanup=null;
   if(zoomCleanup)zoomCleanup();zoomCleanup=null;zoomTarget={dist:null,focus:null};

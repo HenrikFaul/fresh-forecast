@@ -6,6 +6,7 @@ import { scanIntervalSec } from '../brain.js';
 
 // Run the actual 3D store customer brain without constructing a WebGL scene.
 const source = readFileSync(new URL('../store3d.js', import.meta.url), 'utf8');
+const basketSource=readFileSync(new URL('../live-basket.js', import.meta.url), 'utf8');
 const logic = source.slice((source.includes('const PAYMENT_SECONDS=') ? source.indexOf('const PAYMENT_SECONDS=') : source.indexOf('function decide(a,dt)')), source.indexOf('function restockBrain('));
 const dt = 1 / 60;
 
@@ -29,10 +30,10 @@ function fixture(options = {}) {
     satisfy() {}, rng: () => 0.5, goTo(a) { a.path = [1]; }, marginRate: () => 0.25,
     decideCount(type) { if (type === 'checkout') checkoutEvents++; },
   });
-  runInContext(logic, ctx);
+  runInContext('globalThis.window=globalThis;',ctx);runInContext(basketSource,ctx);runInContext(logic, ctx);
   const decide = runInContext('decide', ctx);
   return {
-    agent, cashier, agents, sim, e, scanFx, get checkoutEvents() { return checkoutEvents; },
+    agent, cashier, agents, sim, e, scanFx, unpaid(){return ctx.FFBasket.value(agent)}, get checkoutEvents() { return checkoutEvents; },
     setOpen(n) { openTills = n; },
     tick(n = 1) { for (let i = 0; i < n; i++) decide(agent, dt); },
     until(predicate) { for (let i = 0; i < 1000 && !predicate(); i++) decide(agent, dt); assert.ok(predicate()); },
@@ -40,6 +41,7 @@ function fixture(options = {}) {
 }
 
 function assertUnpaid(f) {
+  assert.equal(f.unpaid(),40,'all scans belong to the still-unpaid basket until settlement');
   assert.deepEqual([f.sim.salesEur, f.sim.served, f.e.marginEur, f.e.basketSum, f.e.basketN, f.checkoutEvents], [0, 0, 0, 0, 0, 0]);
 }
 
@@ -57,6 +59,7 @@ test('8 items with slow cashier cannot book an incomplete scan or a pending paym
   f.tick();
   assert.equal(f.agent.checkoutPhase, 'complete');
   assert.equal(f.agent.state, 'pack');
+  assert.equal(f.unpaid(),0,'paid basket is removed from open value');
   f.tick(240); // continue through packing and departure
   assert.deepEqual([f.sim.salesEur, f.sim.served, f.e.marginEur, f.e.basketSum, f.e.basketN, f.checkoutEvents], [40, 1, 10, 40, 1, 1]);
 });
